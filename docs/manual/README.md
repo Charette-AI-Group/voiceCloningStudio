@@ -24,10 +24,10 @@ on your PC.
 Tips for a good clone: one speaker, a quiet room, no music, and natural sentences rather than
 single words. The status bar tells you when a clip is shorter or longer than ideal.
 
-### Voice profiles
+### Saved voices
 
-- **Save Clip As Profile...** keeps the current clip under a name.
-- **Use Selected Voice** (or a double-click) makes a saved voice the current one.
+- **Save Voice...** keeps the current clip under a name, in the **Saved Voices** list.
+- **Use Voice** (or a double-click) makes a saved voice the current one.
 - **Rename...** and **Delete** manage the list.
 
 ## 2. Write and generate (Generate tab)
@@ -56,7 +56,7 @@ File...** (Ctrl+O) loads a voice clip, and **Export Result...** (Ctrl+S) saves t
 
 **Options > Language** switches between **English** and **Français**. Menus, buttons, labels,
 and messages change right away, and the next generation speaks the new language. The choice is
-kept for the next launch. Messages already shown and voice profile names stay as they were.
+kept for the next launch. Messages already shown and the names of saved voices stay as they were.
 
 ## Status bar and errors
 

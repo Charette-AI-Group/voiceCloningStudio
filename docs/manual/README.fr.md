@@ -25,10 +25,11 @@ Pour un bon clonage : une seule personne, une pièce calme, pas de musique, et d
 naturelles plutôt que des mots isolés. La barre d'état vous prévient si l'extrait est plus
 court ou plus long que l'idéal.
 
-### Profils de voix
+### Voix sauvegardées
 
-- **Enregistrer l'extrait comme profil...** conserve l'extrait actuel sous un nom.
-- **Utiliser la voix choisie** (ou un double-clic) rend une voix enregistrée active.
+- **Sauvegarder la voix...** conserve l'extrait actuel sous un nom, dans la liste **Voix
+  sauvegardées**.
+- **Utiliser la voix** (ou un double-clic) rend une voix sauvegardée active.
 - **Renommer...** et **Supprimer** gèrent la liste.
 
 ## 2. Écrire et générer (onglet Générer)

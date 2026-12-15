@@ -80,3 +80,21 @@ def testDeletingTheProfileInUseClearsTheReference(qtbot, toneClip, fakePlayback)
 
     assert blocker.args == [None, ""]
     assert tab.referenceView.clip is None
+
+
+def testTheWordingIsSavedVoicesNotProfiles(qtbot) -> None:
+    from voiceCloningStudio.services import languageService, stringTable
+
+    view = VoiceProfilesView(lambda: None)
+    qtbot.addWidget(view)
+
+    assert view.group.title() == "Saved Voices"
+    assert [b.text() for b in (view.useButton, view.saveButton, view.renameButton,
+                               view.deleteButton)] == ["Use Voice", "Save Voice...", "Rename...",
+                                                       "Delete"]
+    languageService.setLanguage(languageService.french, persist=False)
+    assert view.group.title() == "Voix sauvegardées"
+    assert view.saveButton.text() == "Sauvegarder la voix..."
+    for englishText, frenchText in stringTable.strings.values():
+        assert "profile" not in englishText.lower()
+        assert "profil" not in frenchText.lower()

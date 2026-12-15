@@ -58,8 +58,8 @@ The status bar shows which device is used, for example **Device: GPU - NVIDIA TI
    own text, remembered between runs) for 6 to 30 seconds, then **Stop Recording**. Use **Play** to check it. The
    **Microphone** list picks which input to record from (System Default or a specific mic,
    remembered between runs); **Refresh** finds a USB microphone plugged in later.
-2. Optionally click **Save Clip As Profile...** to keep the voice under a name. Pick a saved
-   voice later with **Use Selected Voice** (or double-click it); rename or delete it there too.
+2. Optionally click **Save Voice...** under **Saved Voices** to keep the voice under a name.
+   Pick a saved voice later with **Use Voice** (or double-click it); rename or delete it there too.
 3. **Generate tab:** type or paste your text, choose the speed, tick the consent
    box, and click **Generate Speech**. Long text is spoken sentence by sentence; the progress
    bar counts sentences and **Cancel** stops after the current one.
