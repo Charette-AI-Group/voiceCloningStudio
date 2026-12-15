@@ -126,3 +126,28 @@ def testADownloadResumesWhereItStopped(monkeypatch) -> None:
     assert ranges == ["bytes=4000-", "bytes=4000-"]
     assert target.read_bytes() == payload
     assert not target.with_name("torch.whl.part").exists()
+
+
+def testAnArchiveIsUnpackedNextToTheWorker() -> None:
+    import zipfile
+
+    appConfig.engineDownloadsDir.mkdir(parents=True)
+    with zipfile.ZipFile(appConfig.engineDownloadsDir / "code.zip", "w") as bundle:
+        bundle.writestr("Zonos-abc/zonos/__init__.py", "")
+    runner = Runner("zonos", Recorder().callbacks)
+
+    runner.runStep(SetupStep("setupStepPackages", "extractZip", ("code.zip", "source")))
+
+    unpacked = engineCatalog.engineDir("zonos") / "source" / "Zonos-abc" / "zonos"
+    assert (unpacked / "__init__.py").is_file()
+
+
+def testABrokenArchiveIsDiscardedSoItDownloadsAgain() -> None:
+    appConfig.engineDownloadsDir.mkdir(parents=True)
+    archive = appConfig.engineDownloadsDir / "code.zip"
+    archive.write_bytes(b"cut short")
+    runner = Runner("zonos", Recorder().callbacks)
+
+    with pytest.raises(SetupError):
+        runner.runStep(SetupStep("setupStepPackages", "extractZip", ("code.zip", "source")))
+    assert not archive.exists()

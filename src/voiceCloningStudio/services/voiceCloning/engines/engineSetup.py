@@ -17,6 +17,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+import zipfile
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -115,6 +116,7 @@ class Runner:
             "download": self.download,
             "pip": self.pipInstall,
             "extractMsi": self.extractMsi,
+            "extractZip": self.extractZip,
             "prefetch": self.prefetch,
         }
         handler = handlers.get(step.kind)
@@ -139,6 +141,17 @@ class Runner:
         target.mkdir(parents=True, exist_ok=True)
         # An administrative image: unpacks the files, registers nothing.
         self.runWithRetries(["msiexec", "/a", str(msi), "/qn", f"TARGETDIR={target}"])
+
+    def extractZip(self, arguments: Sequence[str]) -> None:
+        archive = appConfig.engineDownloadsDir / arguments[0]
+        target = engineCatalog.engineDir(self.engineId) / arguments[1]
+        self.log(f"Unpacking {archive.name} into {target}")
+        try:
+            with zipfile.ZipFile(archive) as bundle:
+                bundle.extractall(target)
+        except zipfile.BadZipFile as error:
+            archive.unlink(missing_ok=True)  # Downloaded again next time.
+            raise SetupError(tr("setupStepFailed", log=logPath(self.engineId))) from error
 
     def prefetch(self, _arguments: Sequence[str]) -> None:
         python = str(engineCatalog.venvPython(self.engineId))

@@ -50,7 +50,7 @@ def prefetch() -> None:
     from chatterbox import mtl_tts
 
     snapshot_download(mtl_tts.REPO_ID, allow_patterns=[
-        "ve.pt", mtl_tts.DEFAULT_MULTILINGUAL_T3_MODEL, "s3gen.pt",
+        "ve.pt", "t3_mtl23ls_v2.safetensors", "s3gen.pt",
         "grapheme_mtl_merged_expanded_v1.json", "conds.pt", "Cangjie5_TC.json",
     ])
 

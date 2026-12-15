@@ -16,6 +16,11 @@ here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here.parent / "common"))
 from workerProtocol import EngineBase, main  # noqa: E402
 
+# Zyphra's code is unpacked by setup rather than installed: its package list
+# leaves out zonos.backbone, so an installed copy cannot load the model.
+for source in sorted((here / "source").glob("Zonos-*")):
+    sys.path.insert(0, str(source))
+
 espeakDir = here / "espeak" / "eSpeak NG"
 os.environ.setdefault("PHONEMIZER_ESPEAK_LIBRARY", str(espeakDir / "libespeak-ng.dll"))
 os.environ.setdefault("ESPEAK_DATA_PATH", str(espeakDir / "espeak-ng-data"))
@@ -40,7 +45,27 @@ class ZonosEngine(EngineBase):
         self.channel.status("Loading Zonos...")
         self.device = device
         self.model = Zonos.from_pretrained(modelRepo, device=device)
+        self.useFastestPrecision()
         self.sampleRate = int(self.model.autoencoder.sampling_rate)
+
+    def useFastestPrecision(self) -> None:
+        """Zonos runs in bfloat16, which cards before the RTX 30 series only emulate.
+
+        On those (the TITAN RTX among them) float32 is several times faster and
+        fits easily, so the model and its generation cache switch to it.
+        """
+        import functools
+
+        import torch
+
+        if self.device != "cuda" or torch.cuda.get_device_capability()[0] >= 8:
+            self.dtype = torch.bfloat16
+            return
+        self.dtype = torch.float32
+        self.model.to(dtype=self.dtype)
+        self.model.setup_cache = functools.partial(self.model.setup_cache, dtype=self.dtype)
+        if os.environ.get("ZONOS_CUDA_GRAPHS") == "1":
+            self.model.can_use_cudagraphs = lambda: True
 
     def prepare(self, referencePath: str) -> None:
         if referencePath == self.referencePath:
@@ -49,8 +74,15 @@ class ZonosEngine(EngineBase):
         import torch
 
         samples, rate = soundfile.read(referencePath, dtype="float32", always_2d=True)
+        if self.model.spk_clone_model is None:
+            from zonos.speaker_cloning import SpeakerEmbeddingLDA
+
+            # Built on the processor: on the graphics card, torchaudio 2.6 mixes
+            # devices while building its filters. It runs once per voice.
+            self.model.spk_clone_model = SpeakerEmbeddingLDA(device="cpu")
         wav = torch.from_numpy(samples.mean(axis=1)).unsqueeze(0)
-        self.speaker = self.model.make_speaker_embedding(wav, rate)
+        speaker = self.model.make_speaker_embedding(wav, rate)
+        self.speaker = speaker.to(self.device, dtype=self.dtype)
         self.referencePath = referencePath
 
     def speak(self, text: str, language: str, speed: float) -> np.ndarray:
