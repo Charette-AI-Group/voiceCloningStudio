@@ -22,6 +22,6 @@ info = EngineInfo(
 def steps() -> tuple[SetupStep, ...]:
     return (
         *baseSteps(),
-        SetupStep("setupStepPackages", "pip", (*torchRequirements(), "chatterbox-tts==0.1.7")),
+        SetupStep("setupStepPackages", "pip", (*torchRequirements(), "chatterbox-tts==0.1.7", "setuptools<81")),
         SetupStep("setupStepModel", "prefetch"),
     )
