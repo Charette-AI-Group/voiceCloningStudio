@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+import threading
+from pathlib import Path
+
+import numpy as np
 import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
 from voiceCloningStudio import appConfig
+from voiceCloningStudio.models.voiceModels import AudioClip, DeviceInfo
+from voiceCloningStudio.services.voiceCloning import deviceService
 
 
 @pytest.fixture(scope="session")
@@ -21,6 +27,95 @@ def qapp() -> QApplication:
 def isolatedSettings(tmp_path, monkeypatch):
     """Keep tests out of the real %APPDATA% settings file."""
     monkeypatch.setattr(appConfig, "settingsFile", tmp_path / "settings.ini")
+
+
+@pytest.fixture(autouse=True)
+def isolatedVoiceData(tmp_path, monkeypatch):
+    """Keep saved voices, working clips, and the log out of the real %APPDATA%."""
+    monkeypatch.setattr(appConfig, "voicesDir", tmp_path / "voices")
+    monkeypatch.setattr(appConfig, "workingDir", tmp_path / "working")
+    monkeypatch.setattr(
+        appConfig, "workingReferenceFile", tmp_path / "working" / "currentReference.wav"
+    )
+    monkeypatch.setattr(appConfig, "logFile", tmp_path / "test.log")
+
+
+@pytest.fixture(autouse=True)
+def fakeDeviceCheck(monkeypatch):
+    """The real check imports torch, which takes seconds; windows under test get a CPU."""
+    monkeypatch.setattr(deviceService, "detectDevice", lambda: DeviceInfo("cpu", "CPU (Test)"))
+
+
+def makeTone(seconds: float = 1.0, sampleRate: int = 24000) -> AudioClip:
+    times = np.arange(int(seconds * sampleRate)) / sampleRate
+    return AudioClip((0.5 * np.sin(2 * np.pi * 220 * times)).astype(np.float32), sampleRate)
+
+
+@pytest.fixture
+def toneClip():
+    """A factory for sine-wave clips: toneClip(seconds)."""
+    return makeTone
+
+
+class FakeEngine:
+    """Stands in for XttsEngine: no model, no torch, instant answers."""
+
+    def __init__(self) -> None:
+        self.isLoaded = False
+        self.sampleRate = 100
+        self.loadCount = 0
+        self.voices: list[Path] = []
+        self.spoken: list[tuple[str, str, float]] = []
+        self.failWith: Exception | None = None
+        # When set, speak() waits for it - lets a test cancel mid-run.
+        self.gate: threading.Event | None = None
+        self.speakStarted = threading.Event()
+
+    def load(self, device: DeviceInfo) -> None:
+        self.loadCount += 1
+        self.isLoaded = True
+
+    def prepareVoice(self, referencePath: Path) -> None:
+        self.voices.append(referencePath)
+
+    def speak(self, text: str, language: str, speed: float) -> np.ndarray:
+        self.speakStarted.set()
+        if self.gate is not None:
+            self.gate.wait(5)
+        if self.failWith is not None:
+            raise self.failWith
+        self.spoken.append((text, language, speed))
+        return np.full(50, 0.5, dtype=np.float32)
+
+
+@pytest.fixture
+def fakeEngine() -> FakeEngine:
+    return FakeEngine()
+
+
+class FakePlayback:
+    def __init__(self) -> None:
+        self.played: list[AudioClip] = []
+        self.stopCount = 0
+
+    def play(self, clip: AudioClip) -> None:
+        self.played.append(clip)
+
+    def stop(self) -> None:
+        self.stopCount += 1
+
+
+@pytest.fixture
+def fakePlayback() -> FakePlayback:
+    return FakePlayback()
+
+
+@pytest.fixture
+def referenceWav(tmp_path, toneClip) -> Path:
+    """A real 8-second WAV on disk to use as a reference clip."""
+    from voiceCloningStudio.services.voiceCloning.audioFileService import saveWav
+
+    return saveWav(toneClip(8.0), tmp_path / "reference.wav")
 
 
 @pytest.fixture(autouse=True)
