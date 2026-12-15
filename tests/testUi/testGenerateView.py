@@ -7,6 +7,7 @@ import threading
 import pytest
 
 from voiceCloningStudio.models.voiceModels import DeviceInfo
+from voiceCloningStudio.services import languageService
 from voiceCloningStudio.services.voiceCloning.synthesisService import SynthesisService
 from voiceCloningStudio.ui.voiceCloning.generateView import GenerateView
 
@@ -21,7 +22,7 @@ def view(qtbot, fakeEngine, fakePlayback) -> GenerateView:
 
 def readyToGenerate(view: GenerateView, referenceWav, text: str = "Hello. World.") -> None:
     view.setReference(referenceWav, "Anna")
-    view.setDevice(DeviceInfo("cpu", "CPU"))
+    view.setDevice(DeviceInfo("cpu"))
     view.scriptEdit.setPlainText(text)
     view.consentCheck.setChecked(True)
 
@@ -32,10 +33,47 @@ def testGenerateWaitsForConsent(view) -> None:
     assert view.generateButton.isEnabled()
 
 
-def testDefaultsToEnglishWithFrenchAvailable(view) -> None:
-    assert view.languageCombo.currentData() == "en"
-    assert view.languageCombo.findData("fr") >= 0
+def testThereIsNoSeparateLanguagePicker(view) -> None:
+    """The voice speaks the interface language; Options > Language sets both."""
+    assert not hasattr(view, "languageCombo")
+    assert "English" in view.languageLabel.text()
     assert view.speedSpin.value() == 1.0
+
+
+def testGenerationSpeaksTheInterfaceLanguage(view, qtbot, referenceWav, fakeEngine) -> None:
+    languageService.setLanguage(languageService.french, persist=False)
+    readyToGenerate(view, referenceWav, "Bonjour. M. Roy est là.")
+
+    view.generateButton.click()
+    qtbot.waitUntil(lambda: view.worker is None and view.result is not None, timeout=5000)
+
+    assert fakeEngine.spoken == [("Bonjour.", "fr", 1.0), ("M. Roy est là.", "fr", 1.0)]
+
+
+def testEnglishIsSentAsEn(view, qtbot, referenceWav, fakeEngine) -> None:
+    readyToGenerate(view, referenceWav, "Hello.")
+
+    view.generateButton.click()
+    qtbot.waitUntil(lambda: view.worker is None and view.result is not None, timeout=5000)
+
+    assert fakeEngine.spoken == [("Hello.", "en", 1.0)]
+
+
+def testSwitchingLanguageRetranslatesTheTab(view, referenceWav) -> None:
+    view.setReference(referenceWav, "Anna")
+
+    languageService.setLanguage(languageService.french, persist=False)
+
+    assert view.generateButton.text() == "Générer la parole"
+    assert view.consentCheck.text() == "J'ai l'autorisation de cloner cette voix"
+    assert view.voiceLabel.text() == "Voix : Anna"
+    assert "usage non commercial" in view.licenseLabel.text()
+    assert view.scriptEdit.placeholderText().startswith("Tapez ou collez")
+    assert "français" in view.languageLabel.text()
+    assert view.progressBar.format() == "%v / %m phrases"
+
+    languageService.setLanguage(languageService.english, persist=False)
+    assert view.generateButton.text() == "Generate Speech"
 
 
 def testWithoutAVoiceItGivesGuidance(view, qtbot) -> None:
@@ -109,3 +147,4 @@ def testExportBeforeGeneratingGivesGuidance(view, qtbot) -> None:
         view.onExportClicked()
 
     assert "Generate speech first" in blocker.args[0]
+

@@ -12,7 +12,9 @@ import numpy as np
 
 from voiceCloningStudio import appConfig
 from voiceCloningStudio.models.voiceModels import AudioClip, DeviceInfo, SynthesisRequest
+from voiceCloningStudio.services.languageService import tr
 from voiceCloningStudio.services.voiceCloning import audioFileService, xttsEngine
+from voiceCloningStudio.services.voiceCloning.deviceService import describeDevice
 from voiceCloningStudio.services.voiceCloning.textSplitter import splitIntoChunks
 
 logger = logging.getLogger(__name__)
@@ -59,14 +61,14 @@ class SynthesisService:
     def synthesize(
         self, request: SynthesisRequest, device: DeviceInfo, callbacks: SynthesisCallbacks
     ) -> AudioClip:
-        chunks = splitIntoChunks(request.text)
+        chunks = splitIntoChunks(request.text, request.language)
         if not chunks:
-            raise ValueError("The script is empty. Type the text you want spoken.")
+            raise ValueError(tr("errorEmptyScript"))
         if not request.referencePath.is_file():
-            raise FileNotFoundError(f"The reference clip is missing:\n{request.referencePath}")
+            raise FileNotFoundError(tr("errorMissingReference", path=request.referencePath))
         self.ensureLoaded(device, callbacks)
         self.checkCancelled(callbacks)
-        callbacks.onStatus("Analyzing the reference voice...")
+        callbacks.onStatus(tr("statusAnalyzingVoice"))
         self.engine.prepareVoice(request.referencePath)
         pieces = self.speakChunks(chunks, request, callbacks)
         rate = self.engine.sampleRate
@@ -76,12 +78,9 @@ class SynthesisService:
         if self.engine.isLoaded:
             return
         if self.isModelDownloaded():
-            callbacks.onStatus(f"Loading the voice model on the {device.label}...")
+            callbacks.onStatus(tr("statusLoadingModel", device=describeDevice(device)))
         else:
-            callbacks.onStatus(
-                f"Downloading the voice model ({appConfig.xttsModelSize}). "
-                "This happens only once and can take a while..."
-            )
+            callbacks.onStatus(tr("statusDownloadingModel"))
         self.engine.load(device)
 
     def speakChunks(
@@ -92,7 +91,7 @@ class SynthesisService:
         callbacks.onProgress(0, total)
         for index, chunk in enumerate(chunks):
             self.checkCancelled(callbacks)
-            callbacks.onStatus(f"Generating sentence {index + 1} of {total}...")
+            callbacks.onStatus(tr("statusGeneratingSentence", index=index + 1, total=total))
             pieces.append(self.engine.speak(chunk, request.language, request.speed))
             callbacks.onProgress(index + 1, total)
         return pieces
@@ -107,16 +106,12 @@ def describeFailure(error: BaseException) -> str:
     text = str(error) or type(error).__name__
     lowered = text.lower()
     if "out of memory" in lowered:
-        return ("The graphics card ran out of memory while generating.\n\n"
-                "Close other programs that use the GPU or shorten the script, then try again."
-                f"\n\nDetails: {text}")
+        return tr("failureOutOfMemory", detail=text)
     networkWords = ("connection", "timed out", "urlopen", "name resolution", "ssl", "http")
     if any(word in lowered for word in networkWords):
-        return ("Could not download the voice model. Check your internet connection and "
-                f"try again.\n\nDetails: {text}")
+        return tr("failureDownload", detail=text)
     if isinstance(error, ImportError):
-        return (f"A required package is missing: {text}\n\n"
-                "Run setupEnv.cmd again (see README.md).")
+        return tr("failureMissingPackage", detail=text)
     if isinstance(error, (ValueError, FileNotFoundError)):
         return text
     return f"{type(error).__name__}: {text}"

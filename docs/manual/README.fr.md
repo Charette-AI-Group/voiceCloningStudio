@@ -1,0 +1,67 @@
+# Voice Cloning Studio — manuel d'utilisation
+
+Voice Cloning Studio lit un texte à voix haute avec une voix clonée à partir d'un court
+enregistrement. Tout se passe sur votre PC.
+
+**Ne clonez que des voix que vous avez l'autorisation d'utiliser**, comme la vôtre. Le modèle
+de voix (Coqui XTTS v2) est sous licence d'usage non commercial uniquement.
+
+## 1. Choisir une voix (onglet Voix)
+
+- **Charger un fichier audio...** ouvre un enregistrement de la voix : WAV, MP3, M4A, FLAC ou OGG.
+- **Enregistrer** enregistre depuis votre micro. Parlez naturellement de 6 à 30 secondes, puis
+  appuyez sur **Arrêter l'enregistrement**.
+- **Écouter** et **Arrêter** permettent d'écouter l'extrait.
+
+Pour un bon clonage : une seule personne, une pièce calme, pas de musique, et des phrases
+naturelles plutôt que des mots isolés. La barre d'état vous prévient si l'extrait est plus
+court ou plus long que l'idéal.
+
+### Profils de voix
+
+- **Enregistrer l'extrait comme profil...** conserve l'extrait actuel sous un nom.
+- **Utiliser la voix choisie** (ou un double-clic) rend une voix enregistrée active.
+- **Renommer...** et **Supprimer** gèrent la liste.
+
+## 2. Écrire et générer (onglet Générer)
+
+1. Tapez ou collez votre texte. Chaque ligne et chaque phrase est dite à tour de rôle, avec une
+   courte pause entre les phrases.
+2. Choisissez la **Vitesse** (1,00x est normal). Le texte est dit dans la langue de
+   l'interface ; changez-la dans **Options > Langue**.
+3. Cochez **J'ai l'autorisation de cloner cette voix**. La génération reste désactivée tant
+   que la case n'est pas cochée.
+4. Cliquez sur **Générer la parole**. La barre de progression compte les phrases ; **Annuler**
+   s'arrête après la phrase en cours.
+
+La toute première fois, l'application télécharge le modèle de voix (environ 2 Go) ; la barre
+d'état l'indique. Ensuite, il se charge en quelques secondes et reste chargé tant que
+l'application est ouverte.
+
+## 3. Écouter et enregistrer
+
+- **Écouter le résultat** lit la parole générée ; **Arrêter** l'interrompt.
+- **Exporter...** l'enregistre en WAV, ou en MP3 si ffmpeg est installé.
+
+Le menu **Fichier** offre des raccourcis : **Nouveau texte** (Ctrl+N), **Ouvrir un audio de
+référence...** (Ctrl+O) et **Exporter le résultat...** (Ctrl+S).
+
+## Langue
+
+**Options > Langue** bascule entre **English** et **Français**. Les menus, boutons, libellés
+et messages changent tout de suite, et la génération suivante parle la nouvelle langue. Le
+choix est conservé au prochain lancement.
+
+## Barre d'état et erreurs
+
+La droite de la barre d'état indique où tourne le modèle : **GPU - (nom de la carte)** ou
+**CPU**. Sur le processeur, chaque phrase peut prendre de 15 à 60 secondes ; sur une carte
+graphique, quelques secondes.
+
+Les problèmes (fichier illisible, micro absent, téléchargement échoué) ouvrent une fenêtre qui
+explique ce qui s'est passé et quoi essayer.
+
+## Où sont vos données
+
+Les voix enregistrées et les réglages sont dans `%APPDATA%\Voice Cloning Studio` ; le modèle
+de voix est dans `%USERPROFILE%\.cache\huggingface\hub`. Rien n'est envoyé nulle part.

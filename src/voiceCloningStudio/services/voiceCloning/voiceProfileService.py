@@ -17,6 +17,7 @@ from pathlib import Path
 
 from voiceCloningStudio import appConfig
 from voiceCloningStudio.models.voiceModels import AudioClip, VoiceProfile
+from voiceCloningStudio.services.languageService import tr
 from voiceCloningStudio.services.voiceCloning import audioFileService
 
 logger = logging.getLogger(__name__)
@@ -67,7 +68,7 @@ class VoiceProfileService:
     def saveProfile(self, name: str, clip: AudioClip) -> VoiceProfile:
         cleanName = self.validateName(name)
         if clip.durationSeconds <= 0:
-            raise VoiceProfileError("There is no audio to save. Load or record a clip first.")
+            raise VoiceProfileError(tr("profileNoAudio"))
         folder = self.rootDir / uuid.uuid4().hex
         createdAt = datetime.datetime.now().isoformat(timespec="seconds")
         try:
@@ -75,7 +76,7 @@ class VoiceProfileService:
             self.writeMeta(folder, cleanName, createdAt, clip.durationSeconds)
         except (OSError, audioFileService.AudioFileError) as error:
             shutil.rmtree(folder, ignore_errors=True)
-            raise VoiceProfileError(f"Could not save the voice profile.\n\n{error}") from error
+            raise VoiceProfileError(tr("profileSaveFailed", detail=error)) from error
         return VoiceProfile(folder.name, cleanName, folder / audioFileName, createdAt,
                             clip.durationSeconds)
 
@@ -85,35 +86,32 @@ class VoiceProfileService:
             self.writeMeta(profile.audioPath.parent, cleanName, profile.createdAt,
                            profile.durationSeconds)
         except OSError as error:
-            raise VoiceProfileError(f"Could not rename the voice profile.\n\n{error}") from error
+            raise VoiceProfileError(tr("profileRenameFailed", detail=error)) from error
         return dataclasses.replace(profile, name=cleanName)
 
     def deleteProfile(self, profile: VoiceProfile) -> None:
         folder = profile.audioPath.parent
         # Never delete anything outside the voices folder, whatever the profile says.
         if folder.parent.resolve() != self.rootDir.resolve():
-            raise VoiceProfileError(
-                f"Refusing to delete a folder outside the voices folder:\n{folder}"
-            )
+            raise VoiceProfileError(tr("profileOutside", path=folder))
         try:
             shutil.rmtree(folder)
         except OSError as error:
-            raise VoiceProfileError(f"Could not delete the voice profile.\n\n{error}") from error
+            raise VoiceProfileError(tr("profileDeleteFailed", detail=error)) from error
 
     def validateName(self, name: str, ignoreId: str | None = None) -> str:
         cleanName = " ".join(name.split())
         if not cleanName:
-            raise VoiceProfileError("Give the voice profile a name.")
+            raise VoiceProfileError(tr("profileNameEmpty"))
         if len(cleanName) > maxNameLength:
-            raise VoiceProfileError(f"Keep the name to {maxNameLength} characters or fewer.")
+            raise VoiceProfileError(tr("profileNameTooLong", max=maxNameLength))
         for profile in self.listProfiles():
             if profile.profileId != ignoreId and profile.name.casefold() == cleanName.casefold():
-                raise VoiceProfileError(
-                    f'A voice profile named "{cleanName}" already exists. Choose another name.'
-                )
+                raise VoiceProfileError(tr("profileNameTaken", name=cleanName))
         return cleanName
 
     def writeMeta(self, folder: Path, name: str, createdAt: str, durationSeconds: float) -> None:
         folder.mkdir(parents=True, exist_ok=True)
         data = {"name": name, "createdAt": createdAt, "durationSeconds": durationSeconds}
         (folder / profileFileName).write_text(json.dumps(data, indent=2), encoding="utf-8")
+

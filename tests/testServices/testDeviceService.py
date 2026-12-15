@@ -5,6 +5,7 @@ from __future__ import annotations
 import sys
 from types import SimpleNamespace
 
+from voiceCloningStudio.services import languageService
 from voiceCloningStudio.services.voiceCloning import deviceService
 
 # conftest replaces detectDevice for windows under test; these test the real one.
@@ -27,7 +28,7 @@ def testUsesTheGraphicsCardWhenAvailable(monkeypatch) -> None:
     device = realDetectDevice()
 
     assert device.isGpu
-    assert "TITAN RTX" in device.label
+    assert deviceService.describeDevice(device) == "GPU - NVIDIA TITAN RTX"
 
 
 def testFallsBackToTheCpu(monkeypatch) -> None:
@@ -42,4 +43,8 @@ def testACardThisTorchCannotDriveFallsBackToTheCpu(monkeypatch) -> None:
     device = realDetectDevice()
 
     assert device.kind == "cpu"
-    assert "Not Supported" in device.label
+    assert device.reason == "unsupported"
+    assert "Not Supported" in deviceService.describeDevice(device)
+    languageService.setLanguage(languageService.french, persist=False)
+    assert "non pris en charge" in deviceService.describeDevice(device)
+

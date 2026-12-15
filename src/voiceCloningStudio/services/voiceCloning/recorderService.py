@@ -15,6 +15,7 @@ import numpy as np
 
 from voiceCloningStudio import appConfig
 from voiceCloningStudio.models.voiceModels import AudioClip
+from voiceCloningStudio.services.languageService import tr
 
 logger = logging.getLogger(__name__)
 
@@ -65,11 +66,7 @@ class RecorderService:
             stream = self.streamFactory(self.sampleRate, self.onAudio)
             stream.start()
         except Exception as error:  # PortAudio raises its own types and OSError.
-            raise RecordingError(
-                f"Could not open the microphone.\n\n{error}\n\n"
-                "Check that a microphone is connected and that Windows lets apps use it "
-                "(Settings > Privacy & Security > Microphone)."
-            ) from error
+            raise RecordingError(tr("microphoneFailed", detail=error)) from error
         self.stream = stream
 
     def onAudio(self, indata: np.ndarray, frames: int, timeInfo: object, status: object) -> None:
@@ -91,3 +88,4 @@ class RecorderService:
             blocks, self.blocks = self.blocks, []
         samples = np.concatenate(blocks) if blocks else np.zeros(0, dtype=np.float32)
         return AudioClip(samples, self.sampleRate)
+

@@ -16,39 +16,44 @@ from voiceCloningStudio import appConfig
 sentencePattern = re.compile(r".+?(?:[.!?…]+(?:\s?[»”\"')\]])*(?=\s|$)|$)", re.DOTALL)
 clauseBreak = re.compile(r"(?<=[,;:])\s+")
 
-# Words whose trailing period is not the end of a sentence (English and French).
-abbreviations = frozenset(
-    {"mr", "mrs", "ms", "dr", "prof", "st", "jr", "sr", "vs", "e.g", "i.e", "cf", "fig",
-     "vol", "m", "mm", "mme", "mlle", "mgr"}
-)
+# Words whose trailing period is not the end of a sentence, per language.
+abbreviationsByLanguage: dict[str, frozenset[str]] = {
+    "en": frozenset({"mr", "mrs", "ms", "dr", "prof", "st", "jr", "sr", "vs", "e.g", "i.e",
+                     "cf", "fig", "vol", "no", "approx"}),
+    "fr": frozenset({"m", "mm", "mme", "mmes", "mlle", "mlles", "mgr", "dr", "pr", "me",
+                     "st", "ste", "cf", "p", "ex", "env", "fig", "vol", "av", "apr", "j.-c"}),
+}
 
 
-def splitIntoChunks(text: str, maxCharacters: int = appConfig.maxChunkCharacters) -> list[str]:
+def splitIntoChunks(
+    text: str, language: str = "en", maxCharacters: int = appConfig.maxChunkCharacters
+) -> list[str]:
     """Sentences short enough to speak, in reading order. Each line is its own paragraph."""
     chunks: list[str] = []
     for line in text.splitlines():
         paragraph = " ".join(line.split())
         if not paragraph:
             continue
-        for sentence in splitSentences(paragraph):
+        for sentence in splitSentences(paragraph, language):
             chunks.extend(fitToLength(sentence, maxCharacters))
     return chunks
 
 
-def splitSentences(paragraph: str) -> list[str]:
+def splitSentences(paragraph: str, language: str = "en") -> list[str]:
+    abbreviations = abbreviationsByLanguage.get(language, abbreviationsByLanguage["en"])
     pieces = [match.group().strip() for match in sentencePattern.finditer(paragraph)]
     sentences: list[str] = []
     for piece in pieces:
         if not piece:
             continue
-        if sentences and endsWithAbbreviation(sentences[-1]):
+        if sentences and endsWithAbbreviation(sentences[-1], abbreviations):
             sentences[-1] = f"{sentences[-1]} {piece}"
         else:
             sentences.append(piece)
     return sentences
 
 
-def endsWithAbbreviation(sentence: str) -> bool:
+def endsWithAbbreviation(sentence: str, abbreviations: frozenset[str]) -> bool:
     if not sentence.endswith("."):
         return False
     lastWord = sentence.split()[-1].rstrip(".").lower()
@@ -81,3 +86,4 @@ def packPieces(pieces: list[str], maxCharacters: int) -> list[str]:
     if current:
         chunks.append(current)
     return chunks
+

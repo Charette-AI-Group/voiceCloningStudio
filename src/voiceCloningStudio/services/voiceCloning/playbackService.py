@@ -6,6 +6,7 @@ import logging
 from typing import Any
 
 from voiceCloningStudio.models.voiceModels import AudioClip
+from voiceCloningStudio.services.languageService import tr
 
 logger = logging.getLogger(__name__)
 
@@ -34,10 +35,7 @@ class PlaybackService:
             backend.stop()
             backend.play(clip.samples, clip.sampleRate)
         except Exception as error:  # PortAudio raises its own types.
-            raise PlaybackError(
-                f"Could not play the audio.\n\n{error}\n\n"
-                "Check that speakers or headphones are connected."
-            ) from error
+            raise PlaybackError(tr("playbackFailed", detail=error)) from error
 
     def stop(self) -> None:
         if self.backend is None:
@@ -46,3 +44,4 @@ class PlaybackService:
             self.backend.stop()
         except Exception:
             logger.exception("Stopping playback failed")
+

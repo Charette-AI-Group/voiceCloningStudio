@@ -42,6 +42,16 @@ manualUrl = ""
 # How long to wait for the published copy before falling back to the local one.
 manualTimeoutSeconds = 3.0
 
+
+def localManualPath(language: str) -> Path:
+    """The manual in the interface language when there is one, else the English copy."""
+    if language == "fr":
+        frenchManual = manualPath.with_name("README.fr.md")
+        if frenchManual.exists():
+            return frenchManual
+    return manualPath
+
+
 appDataDir = Path(os.environ.get("APPDATA", str(Path.home()))) / appName
 settingsFile = appDataDir / "settings.ini"
 windowTitle = appName
@@ -50,44 +60,21 @@ defaultWindowHeight = 720
 logFile = appDataDir / "voiceCloningStudio.log"
 
 # Voice cloning. Saved voices live with the settings; the model itself is
-# downloaded by coqui-tts into %LOCALAPPDATA%\tts on first use.
+# downloaded by coqui-tts from Hugging Face (tts-hub/XTTS-v2) on first use, into
+# the Hugging Face cache (%USERPROFILE%\.cache\huggingface\hub).
 voicesDir = appDataDir / "voices"
 workingDir = appDataDir / "working"
 workingReferenceFile = workingDir / "currentReference.wav"
 xttsModelName = "tts_models/multilingual/multi-dataset/xtts_v2"
 xttsRepoId = "tts-hub/XTTS-v2"
-xttsModelSize = "about 2 GB"
 modelLicenseUrl = "https://tts-hub.github.io/cpml"
-modelLicenseNote = (
-    "The XTTS v2 voice model is licensed for non-commercial use only (Coqui Public Model "
-    "License). Only clone voices you have permission to use, such as your own."
-)
 recordSampleRate = 44100
 minReferenceSeconds = 6.0
 maxReferenceSeconds = 30.0
 maxRecordSeconds = 60.0
 sentencePauseSeconds = 0.25
 maxChunkCharacters = 240
-defaultLanguage = "en"
 defaultSpeed = 1.0
 speedMinimum = 0.5
 speedMaximum = 2.0
-# XTTS v2 languages that work without extra packages. Chinese, Japanese and
-# Korean need additional text tools and are left out until they are installed.
-languageChoices: dict[str, str] = {
-    "en": "English",
-    "fr": "French",
-    "es": "Spanish",
-    "de": "German",
-    "it": "Italian",
-    "pt": "Portuguese",
-    "nl": "Dutch",
-    "pl": "Polish",
-    "cs": "Czech",
-    "hu": "Hungarian",
-    "tr": "Turkish",
-    "ru": "Russian",
-    "ar": "Arabic",
-    "hi": "Hindi",
-}
-audioFileFilter = "Audio Files (*.wav *.mp3 *.m4a *.flac *.ogg);;All Files (*)"
+

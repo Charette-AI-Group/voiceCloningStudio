@@ -26,8 +26,8 @@ single words. The status bar tells you when a clip is shorter or longer than ide
 
 1. Type or paste your text. Each line and each sentence is spoken in turn, with a short pause
    between sentences.
-2. Choose the **Language** of the text (English by default; French and 12 others available) and
-   the **Speed** (1.00x is normal).
+2. Choose the **Speed** (1.00x is normal). The text is spoken in the interface language,
+   English or French; change it with **Options > Language**.
 3. Tick **I Have Permission To Clone This Voice**. Generating stays disabled until you do.
 4. Click **Generate Speech**. The progress bar counts sentences; **Cancel** stops after the
    sentence being spoken.
@@ -44,6 +44,12 @@ After that it loads in a few seconds and stays loaded while the app is open.
 The **File** menu has shortcuts: **New Script** (Ctrl+N) clears the text, **Open Reference
 Audio...** (Ctrl+O) loads a voice clip, and **Export Result...** (Ctrl+S) saves the result.
 
+## Language
+
+**Options > Language** switches between **English** and **Français**. Menus, buttons, labels,
+and messages change right away, and the next generation speaks the new language. The choice is
+kept for the next launch. Messages already shown and voice profile names stay as they were.
+
 ## Status bar and errors
 
 The right side of the status bar shows where the model runs: **GPU - (card name)** or
@@ -56,3 +62,4 @@ that explains what happened and what to try.
 
 Saved voices and settings are in `%APPDATA%\Voice Cloning Studio`; the voice model is in
 `%USERPROFILE%\.cache\huggingface\hub`. Nothing is uploaded anywhere.
+

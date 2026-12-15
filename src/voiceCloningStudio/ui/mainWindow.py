@@ -20,8 +20,9 @@ from PySide6.QtWidgets import (
 
 from voiceCloningStudio import appConfig
 from voiceCloningStudio.models.voiceModels import DeviceInfo
-from voiceCloningStudio.services import themeService, windowStateService
+from voiceCloningStudio.services import languageService, themeService, windowStateService
 from voiceCloningStudio.services.backgroundTask import TaskTracker
+from voiceCloningStudio.services.languageService import tr
 from voiceCloningStudio.services.manualWorker import ManualWorker
 from voiceCloningStudio.services.voiceCloning import deviceService
 from voiceCloningStudio.ui.dialogs.aboutDialog import showAbout
@@ -30,6 +31,17 @@ from voiceCloningStudio.ui.voiceCloning.generateView import GenerateView
 from voiceCloningStudio.ui.voiceCloning.voiceTab import VoiceTab
 from voiceCloningStudio.ui.widgets.fullWidthTabWidget import FullWidthTabWidget
 from voiceCloningStudio.ui.widgets.reportingView import ReportingView
+
+# Menu text keys, so the menus can be rebuilt in another language.
+themeTextKeys = {
+    themeService.systemTheme: "themeSystem",
+    themeService.lightTheme: "themeLight",
+    themeService.darkTheme: "themeDark",
+}
+languageTextKeys = {
+    languageService.english: "languageEnglish",
+    languageService.french: "languageFrench",
+}
 
 
 class MainWindow(QMainWindow):
@@ -42,25 +54,59 @@ class MainWindow(QMainWindow):
 
         self.voiceTab = VoiceTab()
         self.generateView = GenerateView()
+        self.device: DeviceInfo | None = None
         self.buildMenuBar()
         self.buildTabs()
         self.buildDeviceLabel()
-        self.showStatus("Ready")
+        self.retranslate()
+        self.showStatus(tr("statusReady"))
         self.restoreWindow()
+        languageService.notifier.languageChanged.connect(self.onLanguageChanged)
         self.startDeviceCheck()
+
+    def retranslate(self) -> None:
+        """Every text this window owns, in the current language."""
+        self.fileMenu.setTitle(tr("menuFile"))
+        self.newAction.setText(tr("actionNewScript"))
+        self.openAction.setText(tr("actionOpenReference"))
+        self.saveAction.setText(tr("actionExportResult"))
+        self.exitAction.setText(tr("actionExit"))
+        self.optionsMenu.setTitle(tr("menuOptions"))
+        self.languageMenu.setTitle(tr("menuLanguage"))
+        for language, action in self.languageActions.items():
+            action.setText(tr(languageTextKeys[language]))
+            action.setChecked(language == languageService.currentLanguage())
+        self.helpMenu.setTitle(tr("menuHelp"))
+        self.themeMenu.setTitle(tr("menuTheme"))
+        for theme, action in self.themeActions.items():
+            action.setText(tr(themeTextKeys[theme]))
+        self.manualAction.setText(tr("actionManual"))
+        self.aboutAction.setText(tr("actionAbout"))
+        self.tabs.setTabText(self.tabs.indexOf(self.voiceTab), tr("tabVoice"))
+        self.tabs.setTabText(self.tabs.indexOf(self.generateView), tr("tabGenerate"))
+        self.showDevice()
+
+    def onLanguageChanged(self, _language: str) -> None:
+        self.retranslate()
+        self.showStatus(tr("languageSwitched"))
+
+    def onLanguageChosen(self, language: str) -> None:
+        languageService.setLanguage(language)
+        # Re-check in case the language was already active and nothing was announced.
+        self.languageActions[language].setChecked(True)
 
     def buildTabs(self) -> None:
         self.tabs = FullWidthTabWidget()
         self.tabs.setObjectName("mainTabs")
-        self.tabs.addTab(self.voiceTab, "Voice")
-        self.tabs.addTab(self.generateView, "Generate")
+        self.tabs.addTab(self.voiceTab, "")
+        self.tabs.addTab(self.generateView, "")
         for view in (*self.voiceTab.views(), self.generateView):
             self.connectView(view)
         self.voiceTab.referenceReady.connect(self.generateView.setReference)
         self.setCentralWidget(self.tabs)
 
     def buildDeviceLabel(self) -> None:
-        self.deviceLabel = QLabel("Device: Checking...")
+        self.deviceLabel = QLabel()
         self.deviceLabel.setObjectName("deviceLabel")
         self.statusBar().addPermanentWidget(self.deviceLabel)
 
@@ -73,15 +119,20 @@ class MainWindow(QMainWindow):
     def onDeviceDetected(self, device: object) -> None:
         if not isinstance(device, DeviceInfo):
             return
-        self.deviceLabel.setText(f"Device: {device.label}")
+        self.device = device
+        self.showDevice()
         self.generateView.setDevice(device)
 
+    def showDevice(self) -> None:
+        if self.device is None:
+            self.deviceLabel.setText(tr("deviceChecking"))
+        else:
+            described = deviceService.describeDevice(self.device)
+            self.deviceLabel.setText(tr("deviceLabel", device=described))
+
     def onDeviceCheckFailed(self, message: str) -> None:
-        self.onDeviceDetected(DeviceInfo("cpu", "CPU"))
-        self.showError(
-            "Graphics Card Check Failed",
-            f"Could not check for a graphics card, so the CPU will be used.\n\n{message}",
-        )
+        self.onDeviceDetected(DeviceInfo("cpu"))
+        self.showError(tr("deviceCheckFailedTitle"), tr("deviceCheckFailed", detail=message))
 
     def restoreWindow(self) -> None:
         """Reopen where the user left it; the defaults above stand on first run."""
@@ -95,39 +146,41 @@ class MainWindow(QMainWindow):
     def buildMenuBar(self) -> None:
         # Menus are kept as attributes: features can extend them later, and it
         # prevents the Python wrappers from being garbage-collected.
-        fileMenu = self.fileMenu = self.menuBar().addMenu("&File")
+        fileMenu = self.fileMenu = self.menuBar().addMenu("")
 
-        self.newAction = QAction("&New Script", self)
+        self.newAction = QAction(self)
         self.newAction.setShortcut(QKeySequence.StandardKey.New)
         self.newAction.triggered.connect(self.onFileNew)
         fileMenu.addAction(self.newAction)
 
-        self.openAction = QAction("&Open Reference Audio...", self)
+        self.openAction = QAction(self)
         self.openAction.setShortcut(QKeySequence.StandardKey.Open)
         self.openAction.triggered.connect(self.onFileOpen)
         fileMenu.addAction(self.openAction)
 
-        self.saveAction = QAction("&Export Result...", self)
+        self.saveAction = QAction(self)
         self.saveAction.setShortcut(QKeySequence.StandardKey.Save)
         self.saveAction.triggered.connect(self.onFileSave)
         fileMenu.addAction(self.saveAction)
 
         fileMenu.addSeparator()
 
-        self.exitAction = QAction("E&xit", self)
+        self.exitAction = QAction(self)
         self.exitAction.setShortcut(QKeySequence("Ctrl+Q"))
         self.exitAction.triggered.connect(self.close)
         fileMenu.addAction(self.exitAction)
 
-        helpMenu = self.helpMenu = self.menuBar().addMenu("&Help")
+        self.buildOptionsMenu()
 
-        self.themeMenu = helpMenu.addMenu("&Theme")
+        helpMenu = self.helpMenu = self.menuBar().addMenu("")
+
+        self.themeMenu = helpMenu.addMenu("")
         self.themeGroup = QActionGroup(self)
         self.themeGroup.setExclusive(True)
         self.themeActions: dict[str, QAction] = {}
         activeTheme = themeService.loadTheme()
         for theme in themeService.themeChoices:
-            action = QAction(themeService.themeLabels[theme], self)
+            action = QAction(self)
             action.setCheckable(True)
             action.setChecked(theme == activeTheme)
             action.triggered.connect(partial(self.onThemeChosen, theme))
@@ -137,14 +190,29 @@ class MainWindow(QMainWindow):
 
         helpMenu.addSeparator()
 
-        self.manualAction = QAction("User &Manual...", self)
+        self.manualAction = QAction(self)
         self.manualAction.setShortcut(QKeySequence.StandardKey.HelpContents)  # F1
         self.manualAction.triggered.connect(self.onHelpManual)
         helpMenu.addAction(self.manualAction)
 
-        self.aboutAction = QAction("&About", self)
+        self.aboutAction = QAction(self)
         self.aboutAction.triggered.connect(self.onHelpAbout)
         helpMenu.addAction(self.aboutAction)
+
+    def buildOptionsMenu(self) -> None:
+        """Options > Language: English or French, for the interface and the voice."""
+        self.optionsMenu = self.menuBar().addMenu("")
+        self.languageMenu = self.optionsMenu.addMenu("")
+        self.languageGroup = QActionGroup(self)
+        self.languageGroup.setExclusive(True)
+        self.languageActions: dict[str, QAction] = {}
+        for language in languageService.languageChoices:
+            action = QAction(self)
+            action.setCheckable(True)
+            action.triggered.connect(partial(self.onLanguageChosen, language))
+            self.languageGroup.addAction(action)
+            self.languageMenu.addAction(action)
+            self.languageActions[language] = action
 
     def connectView(self, view: ReportingView) -> None:
         """Wire a view's status and failures into this window.
@@ -166,9 +234,11 @@ class MainWindow(QMainWindow):
         themeService.saveTheme(theme)
         themeService.applyTheme(theme)
         if theme == themeService.systemTheme:
-            self.showStatus("Theme follows the Windows setting.")
+            self.showStatus(tr("themeFollowsSystem"))
+        elif theme == themeService.darkTheme:
+            self.showStatus(tr("themeAppliedDark"))
         else:
-            self.showStatus(f"{theme.capitalize()} theme applied.")
+            self.showStatus(tr("themeAppliedLight"))
 
     def onFileNew(self) -> None:
         self.tabs.setCurrentWidget(self.generateView)
@@ -194,7 +264,7 @@ class MainWindow(QMainWindow):
         if self.manualWorker is not None:
             return
         self.manualAction.setEnabled(False)
-        self.showStatus("Looking for the manual...")
+        self.showStatus(tr("manualLooking"))
         worker = ManualWorker(parent=self)
         worker.resolved.connect(self.openManual)
         worker.finished.connect(self.onManualCheckFinished)
@@ -205,18 +275,18 @@ class MainWindow(QMainWindow):
         if publishedIsReachable and QDesktopServices.openUrl(
             QUrl(appConfig.manualUrl)
         ):
-            self.showStatus("The manual is opening in your browser.")
+            self.showStatus(tr("manualOpeningBrowser"))
             return
-        local = appConfig.manualPath
+        local = appConfig.localManualPath(languageService.currentLanguage())
         if local.exists() and QDesktopServices.openUrl(QUrl.fromLocalFile(str(local))):
-            self.showStatus(f"Opening the local copy, {local}")
+            self.showStatus(tr("manualOpeningLocal", path=local))
             return
         # Leaving the reader with nothing is worse than making them copy a path.
         QMessageBox.information(
             self,
-            "User Manual",
-            "Could not open the manual. It is at:\n\n"
-            f"{appConfig.manualUrl or '(nothing published)'}\n\n{local}",
+            tr("manualTitle"),
+            tr("manualMissing", url=appConfig.manualUrl or tr("manualNothingPublished"),
+               path=local),
         )
 
     def onManualCheckFinished(self) -> None:
@@ -239,6 +309,5 @@ class MainWindow(QMainWindow):
 
     def onHelpAbout(self) -> None:
         if showAbout(self):
-            self.showStatus(
-                "Thank you - the donation page is opening in your browser."
-            )
+            self.showStatus(tr("donationOpening"))
+

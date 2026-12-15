@@ -6,7 +6,7 @@ from voiceCloningStudio.models.voiceModels import AudioClip, DeviceInfo, Synthes
 from voiceCloningStudio.services.voiceCloning.synthesisService import SynthesisService
 from voiceCloningStudio.services.voiceCloning.synthesisWorker import SynthesisWorker
 
-cpu = DeviceInfo("cpu", "CPU")
+cpu = DeviceInfo("cpu")
 
 
 def makeWorker(engine, referenceWav, text: str = "One. Two.") -> SynthesisWorker:
@@ -44,3 +44,4 @@ def testWorkerHonoursCancel(qtbot, fakeEngine, referenceWav) -> None:
     worker.wait()
 
     assert fakeEngine.spoken == []
+

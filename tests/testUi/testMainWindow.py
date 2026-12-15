@@ -6,7 +6,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence
 
 from voiceCloningStudio import appConfig
-from voiceCloningStudio.services import themeService
+from voiceCloningStudio.services import languageService, themeService
 from voiceCloningStudio.ui.mainWindow import MainWindow
 
 
@@ -67,7 +67,7 @@ def testMenuBarStructure(qtbot) -> None:
     qtbot.addWidget(mainWindow)
 
     menuTitles = [action.text() for action in mainWindow.menuBar().actions()]
-    assert menuTitles == ["&File", "&Help"]
+    assert menuTitles == ["&File", "&Options", "&Help"]
 
     fileItems = [a.text() for a in mainWindow.fileMenu.actions() if not a.isSeparator()]
     assert fileItems == [
@@ -77,6 +77,62 @@ def testMenuBarStructure(qtbot) -> None:
 
     helpItems = [a.text() for a in mainWindow.helpMenu.actions() if not a.isSeparator()]
     assert helpItems == ["&Theme", "User &Manual...", "&About"]
+
+    assert [a.text() for a in mainWindow.optionsMenu.actions()] == ["&Language"]
+
+
+def testLanguageMenuOffersEnglishAndFrench(qtbot) -> None:
+    mainWindow = MainWindow()
+    qtbot.addWidget(mainWindow)
+
+    actions = mainWindow.languageMenu.actions()
+    assert [a.text() for a in actions] == ["&English", "&Français"]
+    assert all(a.isCheckable() for a in actions)
+    assert mainWindow.languageGroup.isExclusive()
+    assert mainWindow.languageActions[languageService.english].isChecked()
+
+
+def testChoosingFrenchRetranslatesTheWholeWindow(qtbot) -> None:
+    mainWindow = MainWindow()
+    qtbot.addWidget(mainWindow)
+    qtbot.waitUntil(lambda: mainWindow.generateView.device is not None, timeout=5000)
+
+    mainWindow.languageActions[languageService.french].trigger()
+
+    assert languageService.currentLanguage() == languageService.french
+    assert mainWindow.languageActions[languageService.french].isChecked()
+    assert [a.text() for a in mainWindow.menuBar().actions()] == ["&Fichier", "&Options", "&Aide"]
+    assert mainWindow.languageMenu.title() == "&Langue"
+    assert mainWindow.newAction.text() == "&Nouveau texte"
+    assert mainWindow.themeActions[themeService.darkTheme].text() == "&Sombre"
+    tabs = mainWindow.tabs
+    assert [tabs.tabText(i) for i in range(tabs.count())] == ["Voix", "Générer"]
+    assert mainWindow.deviceLabel.text() == "Processeur : CPU (Test)"
+    reference = mainWindow.voiceTab.referenceView
+    assert reference.loadButton.text() == "Charger un fichier audio..."
+    assert reference.recordButton.text() == "Enregistrer"
+    assert mainWindow.voiceTab.profilesView.deleteButton.text() == "Supprimer"
+    assert "français" in mainWindow.statusBar().currentMessage()
+
+    mainWindow.languageActions[languageService.english].trigger()
+    assert mainWindow.newAction.text() == "&New Script"
+    assert [tabs.tabText(i) for i in range(tabs.count())] == ["Voice", "Generate"]
+
+
+def testTheLanguageChoiceIsRememberedAndRestored(qtbot) -> None:
+    first = MainWindow()
+    qtbot.addWidget(first)
+    first.languageActions[languageService.french].trigger()
+
+    assert languageService.loadLanguage() == languageService.french
+    # A new launch: main.py applies the saved choice before building the window.
+    languageService.setLanguage(languageService.english, persist=False)
+    languageService.setLanguage(languageService.loadLanguage(), persist=False)
+    reopened = MainWindow()
+    qtbot.addWidget(reopened)
+
+    assert reopened.languageActions[languageService.french].isChecked()
+    assert reopened.fileMenu.title() == "&Fichier"
 
 
 def testThemeMenuOffersSystemLightDark(qtbot) -> None:
@@ -261,3 +317,4 @@ def testTheCheckRunsOffTheInterfaceThread(qtbot, monkeypatch) -> None:
     mainWindow.manualWorker.wait(5000)
     qtbot.waitUntil(lambda: mainWindow.manualWorker is None, timeout=5000)
     assert mainWindow.manualAction.isEnabled()
+

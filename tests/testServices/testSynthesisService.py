@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from voiceCloningStudio.models.voiceModels import DeviceInfo, SynthesisRequest
+from voiceCloningStudio.services import languageService
 from voiceCloningStudio.services.voiceCloning.synthesisService import (
     SynthesisCallbacks,
     SynthesisCancelled,
@@ -12,7 +13,7 @@ from voiceCloningStudio.services.voiceCloning.synthesisService import (
     describeFailure,
 )
 
-cpu = DeviceInfo("cpu", "CPU")
+cpu = DeviceInfo("cpu")
 
 
 class Recorder:
@@ -83,3 +84,24 @@ def testFailuresSayWhatToDo() -> None:
     assert "internet" in describeFailure(OSError("Connection reset by peer"))
     assert "setupEnv.cmd" in describeFailure(ImportError("No module named TTS"))
     assert describeFailure(KeyError("x")).startswith("KeyError")
+
+
+
+def testFrenchScriptsAreSplitWithFrenchRules(fakeEngine, referenceWav) -> None:
+    service = SynthesisService(fakeEngine, isModelDownloaded=lambda: True)
+
+    request = SynthesisRequest("M. Roy arrive. Bonjour !", "fr", referenceWav)
+    service.synthesize(request, cpu, Recorder().callbacks)
+
+    assert fakeEngine.spoken == [("M. Roy arrive.", "fr", 1.0), ("Bonjour !", "fr", 1.0)]
+
+
+def testStatusMessagesFollowTheInterfaceLanguage(fakeEngine, referenceWav) -> None:
+    languageService.setLanguage(languageService.french, persist=False)
+    service = SynthesisService(fakeEngine, isModelDownloaded=lambda: False)
+    recorder = Recorder()
+
+    service.synthesize(SynthesisRequest("Un.", "fr", referenceWav), cpu, recorder.callbacks)
+
+    assert any("Téléchargement du modèle" in status for status in recorder.statuses)
+    assert any("Génération de la phrase 1 sur 1" in status for status in recorder.statuses)

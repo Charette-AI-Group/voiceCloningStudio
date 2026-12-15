@@ -17,6 +17,7 @@ import soundfile
 
 from voiceCloningStudio import appConfig
 from voiceCloningStudio.models.voiceModels import AudioClip
+from voiceCloningStudio.services.languageService import tr
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +36,7 @@ def findFfmpeg() -> str | None:
 
 def loadAudio(path: Path) -> AudioClip:
     if not path.is_file():
-        raise AudioFileError(f"The file does not exist:\n{path}")
+        raise AudioFileError(tr("audioFileMissing", path=path))
     try:
         samples, sampleRate = soundfile.read(str(path), dtype="float32", always_2d=True)
     except (RuntimeError, OSError, ValueError, TypeError) as error:
@@ -47,16 +48,13 @@ def loadAudio(path: Path) -> AudioClip:
 def decodeWithFfmpeg(path: Path) -> AudioClip:
     ffmpeg = findFfmpeg()
     if ffmpeg is None:
-        raise AudioFileError(
-            f"Could not read {path.name}.\n\nThis format needs ffmpeg, which was not found. "
-            "Install ffmpeg and make sure it is on your PATH, or convert the file to WAV."
-        )
+        raise AudioFileError(tr("audioNeedsFfmpeg", name=path.name))
     command = [ffmpeg, "-v", "error", "-i", str(path), "-f", "f32le", "-ac", "1",
                "-ar", str(decodeSampleRate), "pipe:1"]
     result = subprocess.run(command, capture_output=True, creationflags=noWindowFlags, check=False)
     if result.returncode != 0 or not result.stdout:
-        detail = result.stderr.decode(errors="replace").strip() or "no audio found"
-        raise AudioFileError(f"Could not read {path.name}.\n\nffmpeg said: {detail}")
+        detail = result.stderr.decode(errors="replace").strip() or tr("ffmpegNoAudio")
+        raise AudioFileError(tr("audioFfmpegFailed", name=path.name, detail=detail))
     samples = np.frombuffer(result.stdout, dtype=np.float32).copy()
     return AudioClip(samples, decodeSampleRate)
 
@@ -74,17 +72,14 @@ def saveWav(clip: AudioClip, path: Path) -> Path:
         samples = np.clip(clip.samples, -1.0, 1.0)
         soundfile.write(str(path), samples, clip.sampleRate, subtype="PCM_16")
     except (RuntimeError, OSError, ValueError) as error:
-        raise AudioFileError(f"Could not save the audio to:\n{path}\n\n{error}") from error
+        raise AudioFileError(tr("audioSaveFailed", path=path, detail=error)) from error
     return path
 
 
 def exportMp3(clip: AudioClip, path: Path) -> Path:
     ffmpeg = findFfmpeg()
     if ffmpeg is None:
-        raise AudioFileError(
-            "MP3 export needs ffmpeg, which was not found.\n\n"
-            "Install ffmpeg and put it on your PATH, or export as WAV instead."
-        )
+        raise AudioFileError(tr("mp3NeedsFfmpeg"))
     with tempfile.TemporaryDirectory() as folder:
         wavPath = saveWav(clip, Path(folder) / "export.wav")
         command = [ffmpeg, "-y", "-v", "error", "-i", str(wavPath), "-codec:a", "libmp3lame",
@@ -94,7 +89,7 @@ def exportMp3(clip: AudioClip, path: Path) -> Path:
         )
     if result.returncode != 0:
         detail = result.stderr.decode(errors="replace").strip()
-        raise AudioFileError(f"Could not export the MP3 to:\n{path}\n\nffmpeg said: {detail}")
+        raise AudioFileError(tr("mp3ExportFailed", path=path, detail=detail))
     return path
 
 
@@ -141,11 +136,10 @@ def formatDuration(seconds: float) -> str:
 def referenceAdvice(seconds: float, label: str) -> str:
     """What the status bar says once a reference clip is ready."""
     length = formatDuration(seconds)
-    shortest = appConfig.minReferenceSeconds
-    longest = appConfig.maxReferenceSeconds
-    if seconds < shortest:
-        return (f"{label} is ready ({length}), but it is short; "
-                f"{shortest:g} to {longest:g} seconds of speech clones better.")
-    if seconds > longest:
-        return f"{label} is ready ({length}); only about the first {longest:g} seconds are used."
-    return f"{label} is ready ({length}). Write your script on the Generate tab."
+    shortest = f"{appConfig.minReferenceSeconds:g}"
+    longest = f"{appConfig.maxReferenceSeconds:g}"
+    if seconds < appConfig.minReferenceSeconds:
+        return tr("referenceShort", label=label, length=length, min=shortest, max=longest)
+    if seconds > appConfig.maxReferenceSeconds:
+        return tr("referenceLong", label=label, length=length, max=longest)
+    return tr("referenceOk", label=label, length=length)

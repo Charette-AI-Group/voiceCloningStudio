@@ -12,6 +12,7 @@ from PySide6.QtWidgets import QApplication
 
 from voiceCloningStudio import appConfig
 from voiceCloningStudio.models.voiceModels import AudioClip, DeviceInfo
+from voiceCloningStudio.services import languageService
 from voiceCloningStudio.services.voiceCloning import deviceService
 
 
@@ -43,7 +44,15 @@ def isolatedVoiceData(tmp_path, monkeypatch):
 @pytest.fixture(autouse=True)
 def fakeDeviceCheck(monkeypatch):
     """The real check imports torch, which takes seconds; windows under test get a CPU."""
-    monkeypatch.setattr(deviceService, "detectDevice", lambda: DeviceInfo("cpu", "CPU (Test)"))
+    monkeypatch.setattr(deviceService, "detectDevice", lambda: DeviceInfo("cpu", "Test"))
+
+
+@pytest.fixture(autouse=True)
+def englishInterface(qapp):
+    """Every test starts, and ends, in English; the language is app-wide state."""
+    languageService.setLanguage(languageService.english, persist=False)
+    yield
+    languageService.setLanguage(languageService.english, persist=False)
 
 
 def makeTone(seconds: float = 1.0, sampleRate: int = 24000) -> AudioClip:
@@ -140,3 +149,4 @@ def observableColorScheme(qapp) -> bool:
     supported = hints.colorScheme() == Qt.ColorScheme.Dark
     hints.unsetColorScheme()
     return supported
+

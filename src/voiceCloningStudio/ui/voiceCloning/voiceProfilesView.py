@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from functools import partial
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
@@ -19,7 +18,9 @@ from PySide6.QtWidgets import (
 )
 
 from voiceCloningStudio.models.voiceModels import AudioClip, VoiceProfile
+from voiceCloningStudio.services import languageService
 from voiceCloningStudio.services.backgroundTask import TaskTracker
+from voiceCloningStudio.services.languageService import tr
 from voiceCloningStudio.services.voiceCloning.audioFileService import formatDuration
 from voiceCloningStudio.services.voiceCloning.voiceProfileService import (
     VoiceProfileError,
@@ -46,20 +47,22 @@ class VoiceProfilesView(ReportingView):
         self.service = service or VoiceProfileService()
         self.tasks = TaskTracker(self)
         self.buildLayout()
+        self.retranslate()
         self.refreshProfiles()
+        languageService.notifier.languageChanged.connect(self.onLanguageChanged)
 
     def buildLayout(self) -> None:
         self.profileList = QListWidget()
         self.profileList.setObjectName("profileList")
         self.profileList.currentItemChanged.connect(lambda *_: self.updateButtons())
         self.profileList.itemDoubleClicked.connect(lambda _item: self.onUseClicked())
-        self.useButton = QPushButton("Use Selected Voice")
+        self.useButton = QPushButton()
         self.useButton.clicked.connect(self.onUseClicked)
-        self.saveButton = QPushButton("Save Clip As Profile...")
+        self.saveButton = QPushButton()
         self.saveButton.clicked.connect(self.onSaveClicked)
-        self.renameButton = QPushButton("Rename...")
+        self.renameButton = QPushButton()
         self.renameButton.clicked.connect(self.onRenameClicked)
-        self.deleteButton = QPushButton("Delete")
+        self.deleteButton = QPushButton()
         self.deleteButton.clicked.connect(self.onDeleteClicked)
 
         # Buttons stacked beside the list keep the window narrow enough for small screens.
@@ -67,13 +70,23 @@ class VoiceProfilesView(ReportingView):
         for button in (self.useButton, self.saveButton, self.renameButton, self.deleteButton):
             buttons.addWidget(button)
         buttons.addStretch(1)
-        group = QGroupBox("Voice Profiles")
-        groupLayout = QHBoxLayout(group)
+        self.group = QGroupBox()
+        groupLayout = QHBoxLayout(self.group)
         groupLayout.addWidget(self.profileList, 1)
         groupLayout.addLayout(buttons)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(group)
+        layout.addWidget(self.group)
+
+    def retranslate(self) -> None:
+        self.group.setTitle(tr("groupVoiceProfiles"))
+        self.useButton.setText(tr("buttonUseVoice"))
+        self.saveButton.setText(tr("buttonSaveProfile"))
+        self.renameButton.setText(tr("buttonRename"))
+        self.deleteButton.setText(tr("buttonDelete"))
+
+    def onLanguageChanged(self, _language: str) -> None:
+        self.retranslate()
 
     def selectedProfile(self) -> VoiceProfile | None:
         item = self.profileList.currentItem()
@@ -95,76 +108,76 @@ class VoiceProfilesView(ReportingView):
             button.setEnabled(hasSelection)
 
     def askName(self, title: str, text: str = "") -> str | None:
-        name, accepted = QInputDialog.getText(self, title, "Profile Name:", text=text)
+        name, accepted = QInputDialog.getText(self, title, tr("profileNameLabel"), text=text)
         return name if accepted else None
 
     def confirmDelete(self, profile: VoiceProfile) -> bool:
         answer = QMessageBox.question(
             self,
-            "Delete Voice Profile",
-            f'Delete the voice profile "{profile.name}"? This cannot be undone.',
+            tr("deleteProfileTitle"),
+            tr("deleteProfileQuestion", name=profile.name),
         )
         return answer == QMessageBox.StandardButton.Yes
 
     def onUseClicked(self) -> None:
         profile = self.selectedProfile()
         if profile is None:
-            self.reportStatus("Select a voice profile first.")
+            self.reportStatus(tr("selectProfileFirst"))
             return
         self.profileChosen.emit(profile)
 
     def onSaveClicked(self) -> None:
         clip = self.clipProvider()
         if clip is None:
-            self.reportStatus("Load or record a reference clip first, then save it as a profile.")
+            self.reportStatus(tr("needClipToSave"))
             return
-        name = self.askName("Save Voice Profile")
+        name = self.askName(tr("saveProfileTitle"))
         if name is None:
             return
         self.tasks.start(
             lambda: self.service.saveProfile(name, clip),
             self.onProfileSaved,
-            partial(self.reportError, "Could Not Save Voice Profile"),
+            lambda message: self.reportError(tr("errorSaveProfileTitle"), message),
         )
 
     def onProfileSaved(self, profile: object) -> None:
         if not isinstance(profile, VoiceProfile):
             return
         self.refreshProfiles(selectId=profile.profileId)
-        self.reportStatus(f'Saved voice profile "{profile.name}".')
+        self.reportStatus(tr("profileSaved", name=profile.name))
 
     def onRenameClicked(self) -> None:
         profile = self.selectedProfile()
         if profile is None:
-            self.reportStatus("Select a voice profile to rename.")
+            self.reportStatus(tr("selectProfileToRename"))
             return
-        name = self.askName("Rename Voice Profile", profile.name)
+        name = self.askName(tr("renameProfileTitle"), profile.name)
         if name is None or name.strip() == profile.name:
             return
         try:
             renamed = self.service.renameProfile(profile, name)
         except VoiceProfileError as error:
-            self.reportError("Could Not Rename Voice Profile", str(error))
+            self.reportError(tr("errorRenameProfileTitle"), str(error))
             return
         self.refreshProfiles(selectId=renamed.profileId)
         self.profileRenamed.emit(renamed)
-        self.reportStatus(f'Renamed the voice profile to "{renamed.name}".')
+        self.reportStatus(tr("profileRenamed", name=renamed.name))
 
     def onDeleteClicked(self) -> None:
         profile = self.selectedProfile()
         if profile is None:
-            self.reportStatus("Select a voice profile to delete.")
+            self.reportStatus(tr("selectProfileToDelete"))
             return
         if not self.confirmDelete(profile):
             return
         try:
             self.service.deleteProfile(profile)
         except VoiceProfileError as error:
-            self.reportError("Could Not Delete Voice Profile", str(error))
+            self.reportError(tr("errorDeleteProfileTitle"), str(error))
             return
         self.refreshProfiles()
         self.profileDeleted.emit(profile)
-        self.reportStatus(f'Deleted the voice profile "{profile.name}".')
+        self.reportStatus(tr("profileDeleted", name=profile.name))
 
     def shutdown(self) -> None:
         self.tasks.waitForAll()

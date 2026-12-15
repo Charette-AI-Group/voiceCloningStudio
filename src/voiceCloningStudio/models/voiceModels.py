@@ -48,8 +48,13 @@ class DeviceInfo:
     """Where the voice model runs, as torch names it, and how to say so."""
 
     kind: str  # "cuda" or "cpu"
-    label: str
+    # The graphics card's name, or a short note for a CPU; shown inside a
+    # translated phrase by deviceService.describeDevice.
+    label: str = ""
+    # Why a CPU is used despite a card: "", "noTorch" or "unsupported".
+    reason: str = ""
 
     @property
     def isGpu(self) -> bool:
         return self.kind == "cuda"
+

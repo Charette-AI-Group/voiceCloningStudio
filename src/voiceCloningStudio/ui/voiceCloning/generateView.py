@@ -1,14 +1,15 @@
-"""The Generate tab: script, language, speed, consent, then generate and export."""
+"""The Generate tab: script, speed, consent, then generate and export.
+
+The spoken language is the interface language (Options > Language).
+"""
 
 from __future__ import annotations
 
 import time
-from functools import partial
 from pathlib import Path
 
 from PySide6.QtWidgets import (
     QCheckBox,
-    QComboBox,
     QDoubleSpinBox,
     QFileDialog,
     QGroupBox,
@@ -23,7 +24,9 @@ from PySide6.QtWidgets import (
 
 from voiceCloningStudio import appConfig
 from voiceCloningStudio.models.voiceModels import AudioClip, DeviceInfo, SynthesisRequest
+from voiceCloningStudio.services import languageService
 from voiceCloningStudio.services.backgroundTask import TaskTracker
+from voiceCloningStudio.services.languageService import tr
 from voiceCloningStudio.services.voiceCloning import audioFileService
 from voiceCloningStudio.services.voiceCloning.audioFileService import formatDuration
 from voiceCloningStudio.services.voiceCloning.playbackService import (
@@ -33,8 +36,6 @@ from voiceCloningStudio.services.voiceCloning.playbackService import (
 from voiceCloningStudio.services.voiceCloning.synthesisService import SynthesisService
 from voiceCloningStudio.services.voiceCloning.synthesisWorker import SynthesisWorker
 from voiceCloningStudio.ui.widgets.reportingView import ReportingView
-
-noVoiceText = "Voice: None Selected (Choose One On The Voice Tab)"
 
 
 class GenerateView(ReportingView):
@@ -52,6 +53,7 @@ class GenerateView(ReportingView):
         self.tasks = TaskTracker(self)
         self.worker: SynthesisWorker | None = None
         self.referencePath: Path | None = None
+        self.referenceLabel = ""
         self.device: DeviceInfo | None = None
         self.result: AudioClip | None = None
         self.startedAt = 0.0
@@ -60,20 +62,19 @@ class GenerateView(ReportingView):
         layout.addWidget(self.buildScriptGroup(), 1)
         layout.addWidget(self.buildGenerateGroup())
         layout.addWidget(self.buildResultGroup())
+        self.retranslate()
         self.updateControls()
+        languageService.notifier.languageChanged.connect(self.onLanguageChanged)
 
     def buildScriptGroup(self) -> QGroupBox:
-        self.voiceLabel = QLabel(noVoiceText)
+        self.voiceLabel = QLabel()
         self.voiceLabel.setObjectName("voiceLabel")
         self.voiceLabel.setWordWrap(True)
         self.scriptEdit = QPlainTextEdit()
         self.scriptEdit.setObjectName("scriptEdit")
-        self.scriptEdit.setPlaceholderText("Type or paste the text you want the voice to say...")
-        self.languageCombo = QComboBox()
-        self.languageCombo.setObjectName("languageCombo")
-        for code, label in appConfig.languageChoices.items():
-            self.languageCombo.addItem(label, code)
-        self.languageCombo.setCurrentIndex(self.languageCombo.findData(appConfig.defaultLanguage))
+        self.languageLabel = QLabel()
+        self.languageLabel.setObjectName("languageLabel")
+        self.speedLabel = QLabel()
         self.speedSpin = QDoubleSpinBox()
         self.speedSpin.setObjectName("speedSpin")
         self.speedSpin.setRange(appConfig.speedMinimum, appConfig.speedMaximum)
@@ -82,82 +83,113 @@ class GenerateView(ReportingView):
         self.speedSpin.setSuffix("x")
         self.speedSpin.setValue(appConfig.defaultSpeed)
 
+        self.languageLabel.setWordWrap(True)
         options = QHBoxLayout()
-        options.addWidget(QLabel("Language:"))
-        options.addWidget(self.languageCombo)
-        options.addSpacing(16)
-        options.addWidget(QLabel("Speed:"))
+        options.addWidget(self.speedLabel)
         options.addWidget(self.speedSpin)
         options.addStretch(1)
-        group = QGroupBox("Script")
-        groupLayout = QVBoxLayout(group)
+        self.scriptGroup = QGroupBox()
+        groupLayout = QVBoxLayout(self.scriptGroup)
         groupLayout.addWidget(self.voiceLabel)
         groupLayout.addWidget(self.scriptEdit, 1)
         groupLayout.addLayout(options)
-        return group
+        groupLayout.addWidget(self.languageLabel)
+        return self.scriptGroup
 
     def buildGenerateGroup(self) -> QGroupBox:
-        self.consentCheck = QCheckBox("I Have Permission To Clone This Voice")
+        self.consentCheck = QCheckBox()
         self.consentCheck.setObjectName("consentCheck")
         self.consentCheck.toggled.connect(self.updateControls)
-        licenseLabel = QLabel(appConfig.modelLicenseNote)
-        licenseLabel.setWordWrap(True)
-        self.generateButton = QPushButton("Generate Speech")
+        self.licenseLabel = QLabel()
+        self.licenseLabel.setWordWrap(True)
+        self.generateButton = QPushButton()
         self.generateButton.setObjectName("generateButton")
         self.generateButton.clicked.connect(self.onGenerateClicked)
-        self.cancelButton = QPushButton("Cancel")
+        self.cancelButton = QPushButton()
         self.cancelButton.setObjectName("cancelButton")
         self.cancelButton.clicked.connect(self.onCancelClicked)
         self.progressBar = QProgressBar()
         self.progressBar.setObjectName("progressBar")
         self.progressBar.setRange(0, 1)
         self.progressBar.setValue(0)
-        self.progressBar.setFormat("%v / %m")
 
         row = QHBoxLayout()
         row.addWidget(self.generateButton)
         row.addWidget(self.cancelButton)
         row.addWidget(self.progressBar, 1)
-        group = QGroupBox("Generate")
-        groupLayout = QVBoxLayout(group)
+        self.generateGroup = QGroupBox()
+        groupLayout = QVBoxLayout(self.generateGroup)
         groupLayout.addWidget(self.consentCheck)
-        groupLayout.addWidget(licenseLabel)
+        groupLayout.addWidget(self.licenseLabel)
         groupLayout.addLayout(row)
-        return group
+        return self.generateGroup
 
     def buildResultGroup(self) -> QGroupBox:
-        self.resultInfoLabel = QLabel("No Result Yet")
+        self.resultInfoLabel = QLabel()
         self.resultInfoLabel.setObjectName("resultInfoLabel")
-        self.playResultButton = QPushButton("Play Result")
+        self.playResultButton = QPushButton()
         self.playResultButton.clicked.connect(self.onPlayResultClicked)
-        self.stopResultButton = QPushButton("Stop")
+        self.stopResultButton = QPushButton()
         self.stopResultButton.clicked.connect(self.playback.stop)
-        self.exportButton = QPushButton("Export...")
+        self.exportButton = QPushButton()
         self.exportButton.clicked.connect(self.onExportClicked)
-        hasFfmpeg = audioFileService.findFfmpeg() is not None
-        self.ffmpegLabel = QLabel(
-            "WAV And MP3 Export Available" if hasFfmpeg
-            else "MP3 Export Needs ffmpeg, Which Was Not Found - WAV Only"
-        )
-
+        self.ffmpegLabel = QLabel()
         self.ffmpegLabel.setWordWrap(True)
 
         row = QHBoxLayout()
         for widget in (self.playResultButton, self.stopResultButton, self.exportButton):
             row.addWidget(widget)
         row.addStretch(1)
-        group = QGroupBox("Result")
-        groupLayout = QVBoxLayout(group)
+        self.resultGroup = QGroupBox()
+        groupLayout = QVBoxLayout(self.resultGroup)
         groupLayout.addWidget(self.resultInfoLabel)
         groupLayout.addLayout(row)
         groupLayout.addWidget(self.ffmpegLabel)
-        return group
+        return self.resultGroup
+
+    def retranslate(self) -> None:
+        self.scriptGroup.setTitle(tr("groupScript"))
+        self.generateGroup.setTitle(tr("groupGenerate"))
+        self.resultGroup.setTitle(tr("groupResult"))
+        self.showVoice()
+        self.scriptEdit.setPlaceholderText(tr("scriptPlaceholder"))
+        self.languageLabel.setText(tr("languageInfo"))
+        self.speedLabel.setText(tr("speedLabel"))
+        self.speedSpin.setToolTip(tr("speedTooltip"))
+        self.consentCheck.setText(tr("consentCheck"))
+        self.consentCheck.setToolTip(tr("consentTooltip"))
+        self.licenseLabel.setText(tr("licenseNote"))
+        self.generateButton.setText(tr("buttonGenerate"))
+        self.cancelButton.setText(tr("buttonCancel"))
+        self.progressBar.setFormat(tr("progressFormat"))
+        self.showResultInfo()
+        self.playResultButton.setText(tr("buttonPlayResult"))
+        self.stopResultButton.setText(tr("buttonStop"))
+        self.exportButton.setText(tr("buttonExport"))
+        hasFfmpeg = audioFileService.findFfmpeg() is not None
+        self.ffmpegLabel.setText(tr("ffmpegAvailable") if hasFfmpeg else tr("ffmpegMissing"))
+
+    def onLanguageChanged(self, _language: str) -> None:
+        self.retranslate()
+
+    def showVoice(self) -> None:
+        if self.referencePath is None:
+            self.voiceLabel.setText(tr("voiceNone"))
+        else:
+            self.voiceLabel.setText(tr("voiceSelected", label=self.referenceLabel))
+
+    def showResultInfo(self) -> None:
+        if self.result is None:
+            self.resultInfoLabel.setText(tr("noResult"))
+        else:
+            length = formatDuration(self.result.durationSeconds)
+            self.resultInfoLabel.setText(tr("resultInfo", length=length))
 
     def updateControls(self) -> None:
         running = self.worker is not None
         self.generateButton.setEnabled(self.consentCheck.isChecked() and not running)
         self.cancelButton.setEnabled(running)
-        for widget in (self.scriptEdit, self.languageCombo, self.speedSpin, self.consentCheck):
+        for widget in (self.scriptEdit, self.speedSpin, self.consentCheck):
             widget.setEnabled(not running)
         hasResult = self.result is not None
         self.playResultButton.setEnabled(hasResult and not running)
@@ -166,18 +198,19 @@ class GenerateView(ReportingView):
 
     def setReference(self, path: object, label: str) -> None:
         self.referencePath = path if isinstance(path, Path) else None
-        self.voiceLabel.setText(f"Voice: {label}" if self.referencePath else noVoiceText)
+        self.referenceLabel = label if self.referencePath else ""
+        self.showVoice()
 
     def setDevice(self, device: DeviceInfo) -> None:
         self.device = device
 
     def missingInputGuidance(self) -> str | None:
         if self.referencePath is None:
-            return "Choose a voice first: load, record, or pick a profile on the Voice tab."
+            return tr("guidanceNoVoice")
         if not self.scriptEdit.toPlainText().strip():
-            return "Type the text you want the voice to say."
+            return tr("guidanceNoText")
         if self.device is None:
-            return "Still checking for a graphics card. Try again in a moment."
+            return tr("guidanceNoDevice")
         return None
 
     def onGenerateClicked(self) -> None:
@@ -189,7 +222,8 @@ class GenerateView(ReportingView):
             return
         request = SynthesisRequest(
             text=self.scriptEdit.toPlainText(),
-            language=str(self.languageCombo.currentData()),
+            # XTTS speaks, and the script is split, in the interface language.
+            language=languageService.currentLanguage(),
             referencePath=self.referencePath,
             speed=self.speedSpin.value(),
         )
@@ -200,8 +234,10 @@ class GenerateView(ReportingView):
         worker.statusChanged.connect(self.reportStatus)
         worker.progressChanged.connect(self.onProgress)
         worker.succeeded.connect(self.onGenerated)
-        worker.failed.connect(partial(self.reportError, "Generation Failed"))
-        worker.cancelled.connect(lambda: self.reportStatus("Generation cancelled."))
+        worker.failed.connect(
+            lambda message: self.reportError(tr("generationFailedTitle"), message)
+        )
+        worker.cancelled.connect(lambda: self.reportStatus(tr("generationCancelled")))
         worker.finished.connect(self.onWorkerFinished)
         self.worker = worker
         self.playback.stop()
@@ -219,10 +255,10 @@ class GenerateView(ReportingView):
         if not isinstance(clip, AudioClip):
             return
         self.result = clip
+        self.showResultInfo()
         length = formatDuration(clip.durationSeconds)
         took = formatDuration(time.monotonic() - self.startedAt)
-        self.resultInfoLabel.setText(f"Result: {length}")
-        self.reportStatus(f"Done: {length} of speech in {took}. Press Play Result to listen.")
+        self.reportStatus(tr("generationDone", length=length, took=took))
 
     def onWorkerFinished(self) -> None:
         if self.worker is not None:
@@ -235,7 +271,7 @@ class GenerateView(ReportingView):
             return
         self.worker.requestCancel()
         self.cancelButton.setEnabled(False)
-        self.reportStatus("Cancelling after the current sentence...")
+        self.reportStatus(tr("cancelling"))
 
     def onPlayResultClicked(self) -> None:
         if self.result is None:
@@ -243,24 +279,27 @@ class GenerateView(ReportingView):
         try:
             self.playback.play(self.result)
         except PlaybackError as error:
-            self.reportError("Playback Failed", str(error))
+            self.reportError(tr("playbackFailedTitle"), str(error))
 
     def askExportPath(self) -> Path | None:
-        filters = "WAV Audio (*.wav)"
+        wavFilter = tr("exportFilterWav")
+        filters = wavFilter
         if audioFileService.findFfmpeg() is not None:
-            filters += ";;MP3 Audio (*.mp3)"
-        default = str(Path.home() / "Documents" / "Cloned Speech.wav")
-        path, chosenFilter = QFileDialog.getSaveFileName(self, "Export Result", default, filters)
+            filters += ";;" + tr("exportFilterMp3")
+        default = str(Path.home() / "Documents" / tr("exportDefaultName"))
+        path, chosenFilter = QFileDialog.getSaveFileName(
+            self, tr("exportDialogTitle"), default, filters
+        )
         if not path:
             return None
         result = Path(path)
         if not result.suffix:
-            result = result.with_suffix(".mp3" if "mp3" in chosenFilter.lower() else ".wav")
+            result = result.with_suffix(".wav" if chosenFilter == wavFilter else ".mp3")
         return result
 
     def onExportClicked(self) -> None:
         if self.result is None:
-            self.reportStatus("Generate speech first, then export it.")
+            self.reportStatus(tr("exportNothing"))
             return
         path = self.askExportPath()
         if path is None:
@@ -268,14 +307,14 @@ class GenerateView(ReportingView):
         clip = self.result
         self.tasks.start(
             lambda: audioFileService.exportAudio(clip, path),
-            lambda saved: self.reportStatus(f"Exported to {saved}"),
-            partial(self.reportError, "Export Failed"),
+            lambda saved: self.reportStatus(tr("exported", path=saved)),
+            lambda message: self.reportError(tr("exportFailedTitle"), message),
         )
 
     def clearScript(self) -> None:
         self.scriptEdit.clear()
         self.scriptEdit.setFocus()
-        self.reportStatus("Script cleared.")
+        self.reportStatus(tr("scriptCleared"))
 
     def shutdown(self) -> None:
         if self.worker is not None:

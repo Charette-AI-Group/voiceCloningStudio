@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from functools import partial
 from pathlib import Path
 
 from PySide6.QtCore import QTimer, Signal
@@ -18,7 +17,9 @@ from PySide6.QtWidgets import (
 
 from voiceCloningStudio import appConfig
 from voiceCloningStudio.models.voiceModels import AudioClip, VoiceProfile
+from voiceCloningStudio.services import languageService
 from voiceCloningStudio.services.backgroundTask import TaskTracker
+from voiceCloningStudio.services.languageService import tr
 from voiceCloningStudio.services.voiceCloning import audioFileService
 from voiceCloningStudio.services.voiceCloning.audioFileService import formatDuration
 from voiceCloningStudio.services.voiceCloning.playbackService import (
@@ -31,9 +32,10 @@ from voiceCloningStudio.services.voiceCloning.recorderService import (
 )
 from voiceCloningStudio.ui.widgets.reportingView import ReportingView
 
-noClipText = "No Reference Clip Loaded"
 # Shorter than this is a slip of the button, not a voice sample.
 minRecordingSeconds = 1.0
+# The label a recording gets; a key, so it follows the interface language.
+recordingLabelKey = "microphoneRecording"
 
 
 class ReferenceVoiceView(ReportingView):
@@ -54,27 +56,26 @@ class ReferenceVoiceView(ReportingView):
         self.tasks = TaskTracker(self)
         self.clip: AudioClip | None = None
         self.sourceLabel = ""
+        self.sourceLabelKey: str | None = None
         self.referencePath: Path | None = None
         self.recordTimer = QTimer(self)
         self.recordTimer.setInterval(200)
         self.recordTimer.timeout.connect(self.onRecordTick)
         self.buildLayout()
-        self.updateButtons()
+        self.retranslate()
+        languageService.notifier.languageChanged.connect(self.onLanguageChanged)
 
     def buildLayout(self) -> None:
-        self.loadButton = self.makeButton("Load Audio File...", "loadButton", self.onLoadClicked)
-        self.recordButton = self.makeButton("Record", "recordButton", self.onRecordClicked)
-        self.playButton = self.makeButton("Play", "playButton", self.onPlayClicked)
-        self.stopButton = self.makeButton("Stop", "stopButton", self.playback.stop)
+        self.loadButton = self.makeButton("loadButton", self.onLoadClicked)
+        self.recordButton = self.makeButton("recordButton", self.onRecordClicked)
+        self.playButton = self.makeButton("playButton", self.onPlayClicked)
+        self.stopButton = self.makeButton("stopButton", self.playback.stop)
         self.recordTimeLabel = QLabel(formatDuration(0))
         self.recordTimeLabel.setObjectName("recordTimeLabel")
-        self.clipInfoLabel = QLabel(noClipText)
+        self.clipInfoLabel = QLabel()
         self.clipInfoLabel.setObjectName("clipInfoLabel")
-        hintLabel = QLabel(
-            f"Use {appConfig.minReferenceSeconds:g} to {appConfig.maxReferenceSeconds:g} "
-            "seconds of clear speech from one person, with no music or background noise."
-        )
-        hintLabel.setWordWrap(True)
+        self.hintLabel = QLabel()
+        self.hintLabel.setWordWrap(True)
 
         buttons = QHBoxLayout()
         for widget in (self.loadButton, self.recordButton, self.recordTimeLabel,
@@ -82,32 +83,61 @@ class ReferenceVoiceView(ReportingView):
             buttons.addWidget(widget)
         buttons.addStretch(1)
 
-        group = QGroupBox("Reference Clip")
-        groupLayout = QVBoxLayout(group)
+        self.group = QGroupBox()
+        groupLayout = QVBoxLayout(self.group)
         groupLayout.addLayout(buttons)
         groupLayout.addWidget(self.clipInfoLabel)
-        groupLayout.addWidget(hintLabel)
+        groupLayout.addWidget(self.hintLabel)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(group)
+        layout.addWidget(self.group)
 
-    def makeButton(self, text: str, objectName: str, slot: object) -> QPushButton:
-        button = QPushButton(text)
+    def makeButton(self, objectName: str, slot: object) -> QPushButton:
+        button = QPushButton()
         button.setObjectName(objectName)
         button.clicked.connect(slot)
         return button
+
+    def retranslate(self) -> None:
+        self.group.setTitle(tr("groupReferenceClip"))
+        self.loadButton.setText(tr("buttonLoadAudio"))
+        self.playButton.setText(tr("buttonPlay"))
+        self.stopButton.setText(tr("buttonStop"))
+        self.hintLabel.setText(tr(
+            "referenceHint",
+            min=f"{appConfig.minReferenceSeconds:g}",
+            max=f"{appConfig.maxReferenceSeconds:g}",
+        ))
+        self.showClipInfo()
+        self.updateButtons()
+
+    def onLanguageChanged(self, _language: str) -> None:
+        self.retranslate()
+        # A recording's label is itself translated, so the Generate tab hears again.
+        if self.sourceLabelKey and self.referencePath is not None:
+            self.referenceReady.emit(self.referencePath, self.displayLabel())
+
+    def displayLabel(self) -> str:
+        return tr(self.sourceLabelKey) if self.sourceLabelKey else self.sourceLabel
+
+    def showClipInfo(self) -> None:
+        if self.clip is None:
+            self.clipInfoLabel.setText(tr("noReferenceClip"))
+        else:
+            length = formatDuration(self.clip.durationSeconds)
+            self.clipInfoLabel.setText(f"{self.displayLabel()} - {length}")
 
     def updateButtons(self) -> None:
         recording = self.recorder.isRecording
         hasClip = self.clip is not None
         self.loadButton.setEnabled(not recording)
-        self.recordButton.setText("Stop Recording" if recording else "Record")
+        self.recordButton.setText(tr("buttonStopRecording") if recording else tr("buttonRecord"))
         self.playButton.setEnabled(hasClip and not recording)
         self.stopButton.setEnabled(hasClip and not recording)
 
     def askOpenPath(self) -> Path | None:
         path, _ = QFileDialog.getOpenFileName(
-            self, "Load Reference Audio", "", appConfig.audioFileFilter
+            self, tr("loadDialogTitle"), "", tr("audioFileFilter")
         )
         return Path(path) if path else None
 
@@ -117,26 +147,33 @@ class ReferenceVoiceView(ReportingView):
         path = self.askOpenPath()
         if path is None:
             return
-        self.reportStatus(f"Loading {path.name}...")
+        self.reportStatus(tr("statusLoadingFile", name=path.name))
         self.tasks.start(
             lambda: audioFileService.loadAudio(path),
             lambda clip: self.setClip(clip, path.name, None),
-            partial(self.reportError, "Could Not Load Audio"),
+            lambda message: self.reportError(tr("errorLoadAudioTitle"), message),
         )
 
     def useProfile(self, profile: VoiceProfile) -> None:
-        self.reportStatus(f'Loading voice profile "{profile.name}"...')
+        self.reportStatus(tr("statusLoadingProfile", name=profile.name))
         self.tasks.start(
             lambda: audioFileService.loadAudio(profile.audioPath),
             lambda clip: self.setClip(clip, profile.name, profile.audioPath),
-            partial(self.reportError, "Could Not Load Voice Profile"),
+            lambda message: self.reportError(tr("errorLoadProfileTitle"), message),
         )
 
-    def setClip(self, clip: AudioClip, label: str, referencePath: Path | None) -> None:
+    def setClip(
+        self,
+        clip: AudioClip,
+        label: str,
+        referencePath: Path | None,
+        labelKey: str | None = None,
+    ) -> None:
         """Show the clip; a clip with no file of its own gets a working copy first."""
         self.clip = clip
         self.sourceLabel = label
-        self.clipInfoLabel.setText(f"{label} - {formatDuration(clip.durationSeconds)}")
+        self.sourceLabelKey = labelKey
+        self.showClipInfo()
         self.updateButtons()
         if referencePath is not None:
             self.publishReference(referencePath)
@@ -144,24 +181,22 @@ class ReferenceVoiceView(ReportingView):
         self.tasks.start(
             lambda: audioFileService.saveWav(clip, appConfig.workingReferenceFile),
             self.publishReference,
-            partial(self.reportError, "Could Not Prepare The Reference Clip"),
+            lambda message: self.reportError(tr("errorPrepareReferenceTitle"), message),
         )
 
     def publishReference(self, path: object) -> None:
         if self.clip is None or not isinstance(path, Path):
             return
         self.referencePath = path
-        self.referenceReady.emit(path, self.sourceLabel)
-        self.reportStatus(
-            audioFileService.referenceAdvice(self.clip.durationSeconds, self.sourceLabel)
-        )
+        label = self.displayLabel()
+        self.referenceReady.emit(path, label)
+        self.reportStatus(audioFileService.referenceAdvice(self.clip.durationSeconds, label))
 
     def onProfileRenamed(self, profile: VoiceProfile) -> None:
         if self.referencePath == profile.audioPath and self.clip is not None:
             self.sourceLabel = profile.name
-            self.clipInfoLabel.setText(
-                f"{profile.name} - {formatDuration(self.clip.durationSeconds)}"
-            )
+            self.sourceLabelKey = None
+            self.showClipInfo()
             self.referenceReady.emit(profile.audioPath, profile.name)
 
     def onProfileDeleted(self, profile: VoiceProfile) -> None:
@@ -172,8 +207,9 @@ class ReferenceVoiceView(ReportingView):
         self.playback.stop()
         self.clip = None
         self.sourceLabel = ""
+        self.sourceLabelKey = None
         self.referencePath = None
-        self.clipInfoLabel.setText(noClipText)
+        self.showClipInfo()
         self.updateButtons()
         self.referenceReady.emit(None, "")
 
@@ -185,12 +221,12 @@ class ReferenceVoiceView(ReportingView):
         try:
             self.recorder.start()
         except RecordingError as error:
-            self.reportError("Recording Failed", str(error))
+            self.reportError(tr("recordingFailedTitle"), str(error))
             return
         self.recordTimeLabel.setText(formatDuration(0))
         self.recordTimer.start()
         self.updateButtons()
-        self.reportStatus("Recording... Speak naturally, then press Stop Recording.")
+        self.reportStatus(tr("statusRecording"))
 
     def onRecordTick(self) -> None:
         elapsed = self.recorder.elapsedSeconds
@@ -204,12 +240,13 @@ class ReferenceVoiceView(ReportingView):
         self.recordTimeLabel.setText(formatDuration(clip.durationSeconds))
         self.updateButtons()
         if clip.durationSeconds < minRecordingSeconds:
-            self.reportStatus(
-                "The recording was too short to use. Try again and speak for "
-                f"{appConfig.minReferenceSeconds:g} to {appConfig.maxReferenceSeconds:g} seconds."
-            )
+            self.reportStatus(tr(
+                "recordingTooShort",
+                min=f"{appConfig.minReferenceSeconds:g}",
+                max=f"{appConfig.maxReferenceSeconds:g}",
+            ))
             return
-        self.setClip(clip, "Microphone Recording", None)
+        self.setClip(clip, tr(recordingLabelKey), None, labelKey=recordingLabelKey)
 
     def onPlayClicked(self) -> None:
         if self.clip is None:
@@ -217,7 +254,7 @@ class ReferenceVoiceView(ReportingView):
         try:
             self.playback.play(self.clip)
         except PlaybackError as error:
-            self.reportError("Playback Failed", str(error))
+            self.reportError(tr("playbackFailedTitle"), str(error))
 
     def shutdown(self) -> None:
         self.recordTimer.stop()
