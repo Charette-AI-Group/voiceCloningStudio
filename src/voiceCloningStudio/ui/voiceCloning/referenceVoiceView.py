@@ -1,4 +1,4 @@
-"""The reference clip: load a file or record one, then listen to it."""
+"""The reference clip: load a file (File > Load Audio File...) or record one, then listen."""
 
 from __future__ import annotations
 
@@ -45,6 +45,10 @@ class ReferenceVoiceView(ReportingView):
 
     # (path of a WAV the model can read, or None when cleared; label for the user)
     referenceReady = Signal(object, str)
+    # An audio file chosen by the user became the clip (its file name).
+    audioFileLoaded = Signal(str)
+    # Recording started (True) or stopped (False); loading a file waits meanwhile.
+    recordingChanged = Signal(bool)
 
     def __init__(
         self,
@@ -74,7 +78,6 @@ class ReferenceVoiceView(ReportingView):
         self.microphonePicker.statusMessage.connect(self.statusMessage)
         self.microphonePicker.errorMessage.connect(self.errorMessage)
         self.microphonePicker.availabilityChanged.connect(self.onMicrophoneAvailability)
-        self.loadButton = self.makeButton("loadButton", self.onLoadClicked)
         self.recordButton = self.makeButton("recordButton", self.onRecordClicked)
         self.playButton = self.makeButton("playButton", self.onPlayClicked)
         self.stopButton = self.makeButton("stopButton", self.playback.stop)
@@ -86,8 +89,8 @@ class ReferenceVoiceView(ReportingView):
         self.hintLabel.setWordWrap(True)
 
         buttons = QHBoxLayout()
-        for widget in (self.loadButton, self.recordButton, self.recordTimeLabel,
-                       self.playButton, self.stopButton):
+        for widget in (self.recordButton, self.recordTimeLabel, self.playButton,
+                       self.stopButton):
             buttons.addWidget(widget)
         buttons.addStretch(1)
 
@@ -109,7 +112,6 @@ class ReferenceVoiceView(ReportingView):
 
     def retranslate(self) -> None:
         self.group.setTitle(tr("groupReferenceClip"))
-        self.loadButton.setText(tr("buttonLoadAudio"))
         self.playButton.setText(tr("buttonPlay"))
         self.stopButton.setText(tr("buttonStop"))
         self.hintLabel.setText(tr(
@@ -139,7 +141,6 @@ class ReferenceVoiceView(ReportingView):
     def updateButtons(self) -> None:
         recording = self.recorder.isRecording
         hasClip = self.clip is not None
-        self.loadButton.setEnabled(not recording)
         self.recordButton.setEnabled(recording or self.microphonePicker.isReady)
         self.recordButton.setText(tr("buttonStopRecording") if recording else tr("buttonRecord"))
         self.playButton.setEnabled(hasClip and not recording)
@@ -155,7 +156,8 @@ class ReferenceVoiceView(ReportingView):
         )
         return Path(path) if path else None
 
-    def onLoadClicked(self) -> None:
+    def loadAudioFile(self) -> None:
+        """Ask for an audio file and make it the clip; File > Load Audio File... calls this."""
         if self.recorder.isRecording:
             return
         path = self.askOpenPath()
@@ -164,9 +166,15 @@ class ReferenceVoiceView(ReportingView):
         self.reportStatus(tr("statusLoadingFile", name=path.name))
         self.tasks.start(
             lambda: audioFileService.loadAudio(path),
-            lambda clip: self.setClip(clip, path.name, None),
+            lambda clip: self.onAudioFileLoaded(clip, path),
             lambda message: self.reportError(tr("errorLoadAudioTitle"), message),
         )
+
+    def onAudioFileLoaded(self, clip: object, path: Path) -> None:
+        if not isinstance(clip, AudioClip):
+            return
+        self.setClip(clip, path.name, None)
+        self.audioFileLoaded.emit(path.name)
 
     def useProfile(self, profile: VoiceProfile) -> None:
         self.reportStatus(tr("statusLoadingProfile", name=profile.name))
@@ -238,6 +246,7 @@ class ReferenceVoiceView(ReportingView):
             self.reportError(tr("recordingFailedTitle"), str(error))
             return
         self.microphonePicker.setRecording(True)
+        self.recordingChanged.emit(True)
         self.recordTimeLabel.setText(formatDuration(0))
         self.recordTimer.start()
         self.updateButtons()
@@ -253,6 +262,7 @@ class ReferenceVoiceView(ReportingView):
         self.recordTimer.stop()
         clip = self.recorder.stop()
         self.microphonePicker.setRecording(False)
+        self.recordingChanged.emit(False)
         self.recordTimeLabel.setText(formatDuration(clip.durationSeconds))
         self.updateButtons()
         if clip.durationSeconds < minRecordingSeconds:

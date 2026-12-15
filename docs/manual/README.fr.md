@@ -8,7 +8,8 @@ de voix (Coqui XTTS v2) est sous licence d'usage non commercial uniquement.
 
 ## 1. Choisir une voix (onglet Voix)
 
-- **Charger un fichier audio...** ouvre un enregistrement de la voix : WAV, MP3, M4A, FLAC ou OGG.
+- **Fichier > Charger un fichier audio...** (Ctrl+O) ouvre un enregistrement de la voix : WAV,
+  MP3, M4A, FLAC ou OGG. Il fonctionne depuis les deux onglets, puis affiche l'onglet Voix.
 - **Micro** liste les micros de ce PC. **Par défaut du système** suit les paramètres audio de
   Windows ; choisissez-en un autre pour enregistrer avec lui (le choix est conservé). Après avoir
   branché un micro USB, cliquez sur **Actualiser** pour le voir.
@@ -46,8 +47,8 @@ l'application est ouverte.
 - **Écouter le résultat** lit la parole générée ; **Arrêter** l'interrompt.
 - **Exporter...** l'enregistre en WAV, ou en MP3 si ffmpeg est installé.
 
-Le menu **Fichier** offre des raccourcis : **Nouveau texte** (Ctrl+N), **Ouvrir un audio de
-référence...** (Ctrl+O) et **Exporter le résultat...** (Ctrl+S).
+Le menu **Fichier** offre des raccourcis : **Nouveau texte** (Ctrl+N), **Charger un fichier
+audio...** (Ctrl+O) et **Exporter le résultat...** (Ctrl+S).
 
 ## Langue
 

@@ -53,7 +53,8 @@ The status bar shows which device is used, for example **Device: GPU - NVIDIA TI
 
 ## Using it
 
-1. **Voice tab:** click **Load Audio File...** (WAV, MP3, M4A, FLAC, OGG) or **Record** and
+1. **Voice tab:** choose **File > Load Audio File...** (Ctrl+O; WAV, MP3, M4A, FLAC,
+   OGG) or click **Record** and
    speak for 6 to 30 seconds, then **Stop Recording**. Use **Play** to check it. The
    **Microphone** list picks which input to record from (System Default or a specific mic,
    remembered between runs); **Refresh** finds a USB microphone plugged in later.

@@ -71,7 +71,7 @@ def testMenuBarStructure(qtbot) -> None:
 
     fileItems = [a.text() for a in mainWindow.fileMenu.actions() if not a.isSeparator()]
     assert fileItems == [
-        "&New Script", "&Open Reference Audio...", "&Export Result...", "E&xit"
+        "&New Script", "&Load Audio File...", "&Export Result...", "E&xit"
     ]
     assert any(a.isSeparator() for a in mainWindow.fileMenu.actions())
 
@@ -109,7 +109,8 @@ def testChoosingFrenchRetranslatesTheWholeWindow(qtbot) -> None:
     assert [tabs.tabText(i) for i in range(tabs.count())] == ["Voix", "Générer"]
     assert mainWindow.deviceLabel.text() == "Processeur : CPU (Test)"
     reference = mainWindow.voiceTab.referenceView
-    assert reference.loadButton.text() == "Charger un fichier audio..."
+    assert mainWindow.loadAudioAction.text() == "&Charger un fichier audio..."
+    assert not hasattr(reference, "loadButton")
     assert reference.recordButton.text() == "Enregistrer"
     assert mainWindow.voiceTab.profilesView.deleteButton.text() == "Supprimer"
     assert "français" in mainWindow.statusBar().currentMessage()
@@ -209,9 +210,9 @@ def testFileMenuDrivesTheVoiceFeatures(qtbot, monkeypatch) -> None:
     assert mainWindow.generateView.scriptEdit.toPlainText() == ""
     assert mainWindow.statusBar().currentMessage() == "Script cleared."
 
-    mainWindow.openAction.trigger()
+    mainWindow.loadAudioAction.trigger()
     assert asked == ["open"]
-    assert mainWindow.tabs.currentWidget() is mainWindow.voiceTab
+    assert mainWindow.loadAudioAction.shortcut() == QKeySequence(QKeySequence.StandardKey.Open)
 
     mainWindow.saveAction.trigger()
     assert "Generate speech first" in mainWindow.statusBar().currentMessage()
@@ -318,3 +319,40 @@ def testTheCheckRunsOffTheInterfaceThread(qtbot, monkeypatch) -> None:
     qtbot.waitUntil(lambda: mainWindow.manualWorker is None, timeout=5000)
     assert mainWindow.manualAction.isEnabled()
 
+
+
+def testLoadAudioFileFromTheMenuShowsTheClipOnTheVoiceTab(qtbot, monkeypatch, referenceWav) -> None:
+    mainWindow = MainWindow()
+    qtbot.addWidget(mainWindow)
+    reference = mainWindow.voiceTab.referenceView
+    monkeypatch.setattr(reference, "askOpenPath", lambda: referenceWav)
+    mainWindow.tabs.setCurrentWidget(mainWindow.generateView)
+
+    with qtbot.waitSignal(reference.referenceReady, timeout=5000):
+        mainWindow.loadAudioAction.trigger()
+
+    assert mainWindow.tabs.currentWidget() is mainWindow.voiceTab
+    assert "reference.wav" in reference.clipInfoLabel.text()
+    assert mainWindow.generateView.voiceLabel.text() == "Voice: reference.wav"
+
+
+def testCancellingTheFileDialogStaysOnTheTab(qtbot, monkeypatch) -> None:
+    mainWindow = MainWindow()
+    qtbot.addWidget(mainWindow)
+    monkeypatch.setattr(mainWindow.voiceTab.referenceView, "askOpenPath", lambda: None)
+    mainWindow.tabs.setCurrentWidget(mainWindow.generateView)
+
+    mainWindow.loadAudioAction.trigger()
+
+    assert mainWindow.tabs.currentWidget() is mainWindow.generateView
+
+
+def testLoadAudioFileWaitsWhileRecording(qtbot) -> None:
+    mainWindow = MainWindow()
+    qtbot.addWidget(mainWindow)
+    reference = mainWindow.voiceTab.referenceView
+
+    reference.recordingChanged.emit(True)
+    assert not mainWindow.loadAudioAction.isEnabled()
+    reference.recordingChanged.emit(False)
+    assert mainWindow.loadAudioAction.isEnabled()

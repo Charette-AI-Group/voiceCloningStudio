@@ -68,7 +68,7 @@ class MainWindow(QMainWindow):
         """Every text this window owns, in the current language."""
         self.fileMenu.setTitle(tr("menuFile"))
         self.newAction.setText(tr("actionNewScript"))
-        self.openAction.setText(tr("actionOpenReference"))
+        self.loadAudioAction.setText(tr("actionLoadAudio"))
         self.saveAction.setText(tr("actionExportResult"))
         self.exitAction.setText(tr("actionExit"))
         self.optionsMenu.setTitle(tr("menuOptions"))
@@ -103,6 +103,9 @@ class MainWindow(QMainWindow):
         for view in (*self.voiceTab.views(), self.generateView):
             self.connectView(view)
         self.voiceTab.referenceReady.connect(self.generateView.setReference)
+        referenceView = self.voiceTab.referenceView
+        referenceView.audioFileLoaded.connect(self.onAudioFileLoaded)
+        referenceView.recordingChanged.connect(self.onRecordingChanged)
         self.setCentralWidget(self.tabs)
 
     def buildDeviceLabel(self) -> None:
@@ -153,10 +156,10 @@ class MainWindow(QMainWindow):
         self.newAction.triggered.connect(self.onFileNew)
         fileMenu.addAction(self.newAction)
 
-        self.openAction = QAction(self)
-        self.openAction.setShortcut(QKeySequence.StandardKey.Open)
-        self.openAction.triggered.connect(self.onFileOpen)
-        fileMenu.addAction(self.openAction)
+        self.loadAudioAction = QAction(self)
+        self.loadAudioAction.setShortcut(QKeySequence.StandardKey.Open)
+        self.loadAudioAction.triggered.connect(self.onLoadAudioFile)
+        fileMenu.addAction(self.loadAudioAction)
 
         self.saveAction = QAction(self)
         self.saveAction.setShortcut(QKeySequence.StandardKey.Save)
@@ -244,9 +247,15 @@ class MainWindow(QMainWindow):
         self.tabs.setCurrentWidget(self.generateView)
         self.generateView.clearScript()
 
-    def onFileOpen(self) -> None:
+    def onLoadAudioFile(self) -> None:
+        self.voiceTab.referenceView.loadAudioFile()
+
+    def onAudioFileLoaded(self, _name: str) -> None:
+        # Loaded from the Generate tab too; show where the clip now is.
         self.tabs.setCurrentWidget(self.voiceTab)
-        self.voiceTab.referenceView.onLoadClicked()
+
+    def onRecordingChanged(self, recording: bool) -> None:
+        self.loadAudioAction.setEnabled(not recording)
 
     def onFileSave(self) -> None:
         self.tabs.setCurrentWidget(self.generateView)

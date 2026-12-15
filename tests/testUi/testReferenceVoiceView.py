@@ -44,10 +44,14 @@ def testLoadingAFileMakesItTheReference(makeView, qtbot, referenceWav, monkeypat
     view = makeView()
     monkeypatch.setattr(view, "askOpenPath", lambda: referenceWav)
 
+    loaded: list[str] = []
+    view.audioFileLoaded.connect(loaded.append)
+
     with qtbot.waitSignal(view.referenceReady, timeout=5000) as blocker:
-        view.loadButton.click()
+        view.loadAudioFile()
 
     path, label = blocker.args
+    assert loaded == ["reference.wav"]
     assert label == "reference.wav"
     assert path == appConfig.workingReferenceFile
     assert path.is_file()
@@ -60,7 +64,7 @@ def testAnUnreadableFileGoesToTheErrorSignal(makeView, qtbot, tmp_path, monkeypa
     monkeypatch.setattr(view, "askOpenPath", lambda: tmp_path / "missing.wav")
 
     with qtbot.waitSignal(view.errorMessage, timeout=5000) as blocker:
-        view.loadButton.click()
+        view.loadAudioFile()
 
     assert blocker.args[0] == "Could Not Load Audio"
 
@@ -68,9 +72,10 @@ def testAnUnreadableFileGoesToTheErrorSignal(makeView, qtbot, tmp_path, monkeypa
 def testRecordingBecomesTheReference(makeView, qtbot, toneClip) -> None:
     view = makeView(FakeRecorder(clip=toneClip(8.0)))
 
-    view.recordButton.click()
+    with qtbot.waitSignal(view.recordingChanged) as started:
+        view.recordButton.click()
+    assert started.args == [True]
     assert view.recordButton.text() == "Stop Recording"
-    assert not view.loadButton.isEnabled()
 
     with qtbot.waitSignal(view.referenceReady, timeout=5000) as blocker:
         view.recordButton.click()
@@ -135,4 +140,14 @@ def testRecordWaitsForAMicrophone(qtbot, fakePlayback, fakeSoundDevice) -> None:
 
     assert "No microphone found" in blocker.args[0]
     assert not view.recordButton.isEnabled()
-    assert view.loadButton.isEnabled()
+
+
+def testLoadingWaitsWhileRecording(makeView, monkeypatch, toneClip) -> None:
+    view = makeView(FakeRecorder(clip=toneClip(8.0)))
+    asked: list[str] = []
+    monkeypatch.setattr(view, "askOpenPath", lambda: asked.append("open"))
+
+    view.recordButton.click()
+    view.loadAudioFile()
+
+    assert asked == []

@@ -8,7 +8,8 @@ on your PC.
 
 ## 1. Choose a voice (Voice tab)
 
-- **Load Audio File...** opens a recording of the voice: WAV, MP3, M4A, FLAC, or OGG.
+- **File > Load Audio File...** (Ctrl+O) opens a recording of the voice: WAV, MP3, M4A, FLAC,
+  or OGG. It works from either tab and then shows the Voice tab.
 - **Microphone** lists the microphones on this PC. **System Default** follows the Windows sound
   settings; pick another to record with it (the choice is remembered). After plugging in a USB
   microphone, click **Refresh** to see it.
@@ -44,8 +45,8 @@ After that it loads in a few seconds and stays loaded while the app is open.
 - **Export...** saves it as a WAV file, or as MP3 when ffmpeg is installed (the tab says
   which formats are available).
 
-The **File** menu has shortcuts: **New Script** (Ctrl+N) clears the text, **Open Reference
-Audio...** (Ctrl+O) loads a voice clip, and **Export Result...** (Ctrl+S) saves the result.
+The **File** menu has shortcuts: **New Script** (Ctrl+N) clears the text, **Load Audio
+File...** (Ctrl+O) loads a voice clip, and **Export Result...** (Ctrl+S) saves the result.
 
 ## Language
 

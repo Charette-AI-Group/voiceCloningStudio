@@ -11,7 +11,7 @@ from __future__ import annotations
 strings: dict[str, tuple[str, str]] = {
     "menuFile": ("&File", "&Fichier"),
     "actionNewScript": ("&New Script", "&Nouveau texte"),
-    "actionOpenReference": ("&Open Reference Audio...", "&Ouvrir un audio de référence..."),
+    "actionLoadAudio": ("&Load Audio File...", "&Charger un fichier audio..."),
     "actionExportResult": ("&Export Result...", "&Exporter le résultat..."),
     "actionExit": ("E&xit", "&Quitter"),
     "menuOptions": ("&Options", "&Options"),
@@ -94,7 +94,6 @@ strings: dict[str, tuple[str, str]] = {
         "Le modèle de voix XTTS v2 est réservé à un usage non commercial (licence Coqui Public Model License). Ne clonez que des voix que vous avez le droit d'utiliser, comme la vôtre.",
     ),
     "groupReferenceClip": ("Reference Clip", "Extrait de référence"),
-    "buttonLoadAudio": ("Load Audio File...", "Charger un fichier audio..."),
     "buttonRecord": ("Record", "Enregistrer"),
     "buttonStopRecording": ("Stop Recording", "Arrêter l'enregistrement"),
     "buttonPlay": ("Play", "Écouter"),
