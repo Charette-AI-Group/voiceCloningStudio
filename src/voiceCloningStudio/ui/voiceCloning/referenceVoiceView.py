@@ -99,7 +99,7 @@ class ReferenceVoiceView(ReportingView):
         self.group = QGroupBox()
         groupLayout = QVBoxLayout(self.group)
         groupLayout.addWidget(self.microphonePicker)
-        groupLayout.addWidget(self.readAloudView)
+        groupLayout.addWidget(self.readAloudView, 1)
         groupLayout.addLayout(buttons)
         groupLayout.addWidget(self.clipInfoLabel)
         groupLayout.addWidget(self.hintLabel)

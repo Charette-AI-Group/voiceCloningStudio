@@ -31,8 +31,10 @@ class VoiceTab(QWidget):
         self.profilesView = VoiceProfilesView(lambda: self.referenceView.clip, profileService)
 
         layout = QVBoxLayout(self)
-        layout.addWidget(self.referenceView)
-        layout.addWidget(self.profilesView, 1)
+        # Spare height goes to the reference clip, whose Text To Read box grows;
+        # the saved voices list is a fixed ten rows.
+        layout.addWidget(self.referenceView, 1)
+        layout.addWidget(self.profilesView)
 
         self.referenceView.referenceReady.connect(self.referenceReady)
         self.profilesView.profileChosen.connect(self.referenceView.useProfile)

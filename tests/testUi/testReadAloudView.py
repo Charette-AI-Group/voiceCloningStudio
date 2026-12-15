@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 from PySide6.QtCore import QMimeData
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QSizePolicy
 
 from voiceCloningStudio.services import languageService, stringTable
 from voiceCloningStudio.services.voiceCloning import readAloudService
@@ -30,7 +30,10 @@ def testStartsWithTheExample(makeView) -> None:
     assert view.titleLabel.text() == "&Text To Read:"
     assert view.restoreButton.text() == "Restore Example"
     assert not view.restoreButton.isEnabled()
-    assert view.textEdit.font().pointSizeF() > QApplication.font().pointSizeF()
+    font = view.textEdit.font()
+    assert font.pointSizeF() >= 1.35 * QApplication.font().pointSizeF()
+    assert font.bold()
+    assert not view.titleLabel.font().bold()
 
 
 def testTypedTextIsSavedAndComesBack(makeView, qtbot) -> None:
@@ -107,3 +110,12 @@ def testPastingRichTextKeepsOnlyTheText(makeView) -> None:
     assert view.text() == "Bold and italic"
     assert "<" not in view.textEdit.document().toPlainText()
     assert not view.textEdit.document().toHtml().count("color:red")
+
+
+def testTheBoxGrowsWithTheWindowButKeepsFourLines(makeView) -> None:
+    view = makeView()
+    edit = view.textEdit
+
+    assert edit.sizePolicy().verticalPolicy() == QSizePolicy.Policy.Expanding
+    assert edit.maximumHeight() > 10000
+    assert edit.minimumHeight() >= 4 * edit.fontMetrics().lineSpacing()

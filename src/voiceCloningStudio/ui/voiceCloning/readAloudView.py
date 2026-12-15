@@ -19,9 +19,10 @@ from voiceCloningStudio.services.voiceCloning import readAloudService
 
 # Save this long after the last keystroke, not on every one.
 saveDelayMilliseconds = 800
-visibleLines = 4
-maximumLines = 7
-fontScale = 1.2
+# The box takes whatever height the tab has spare, but never less than this.
+minimumLines = 4
+# Larger and bold, so the passage reads easily and stands apart from the controls.
+fontScale = 1.4
 
 
 class ReadAloudView(QWidget):
@@ -59,17 +60,18 @@ class ReadAloudView(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addLayout(header)
-        layout.addWidget(self.textEdit)
+        layout.addWidget(self.textEdit, 1)
 
     def sizeTextEdit(self) -> None:
         font = self.textEdit.font()
         font.setPointSizeF(font.pointSizeF() * fontScale)
+        font.setBold(True)
         self.textEdit.setFont(font)
+        self.textEdit.document().setDocumentMargin(8)
         lineHeight = self.textEdit.fontMetrics().lineSpacing()
         frame = 2 * self.textEdit.frameWidth() + 2 * int(self.textEdit.document().documentMargin())
-        self.textEdit.setMinimumHeight(lineHeight * visibleLines + frame)
-        self.textEdit.setMaximumHeight(lineHeight * maximumLines + frame)
-        self.textEdit.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        self.textEdit.setMinimumHeight(lineHeight * minimumLines + frame)
+        self.textEdit.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
     def retranslate(self) -> None:
         self.titleLabel.setText(tr("readAloudLabel"))

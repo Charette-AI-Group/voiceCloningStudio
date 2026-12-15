@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QEvent, QModelIndex, QPersistentModelIndex, QSize, Qt, Signal
+from PySide6.QtGui import QFontMetrics
 from PySide6.QtWidgets import (
     QGroupBox,
     QHBoxLayout,
@@ -13,6 +14,9 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QMessageBox,
     QPushButton,
+    QSizePolicy,
+    QStyledItemDelegate,
+    QStyleOptionViewItem,
     QVBoxLayout,
     QWidget,
 )
@@ -27,6 +31,26 @@ from voiceCloningStudio.services.voiceCloning.voiceProfileService import (
     VoiceProfileService,
 )
 from voiceCloningStudio.ui.widgets.reportingView import ReportingView
+
+# The saved voices list shows this many rows; more scroll.
+visibleRows = 10
+# Space above and below a row's text. Some styles (Windows 11) pad rows to about
+# twice the text height, which would make ten rows take most of the tab.
+rowPadding = 8
+
+
+def compactRowHeight(metrics: QFontMetrics) -> int:
+    return metrics.lineSpacing() + rowPadding
+
+
+class CompactRowDelegate(QStyledItemDelegate):
+    """Draws rows as the style does, but only one line of text plus padding tall."""
+
+    def sizeHint(
+        self, option: QStyleOptionViewItem, index: QModelIndex | QPersistentModelIndex
+    ) -> QSize:
+        size = super().sizeHint(option, index)
+        return QSize(size.width(), compactRowHeight(option.fontMetrics))
 
 
 class VoiceProfilesView(ReportingView):
@@ -54,6 +78,9 @@ class VoiceProfilesView(ReportingView):
     def buildLayout(self) -> None:
         self.profileList = QListWidget()
         self.profileList.setObjectName("profileList")
+        self.profileList.setUniformItemSizes(True)
+        self.profileList.setItemDelegate(CompactRowDelegate(self.profileList))
+        self.profileList.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.profileList.currentItemChanged.connect(lambda *_: self.updateButtons())
         self.profileList.itemDoubleClicked.connect(lambda _item: self.onUseClicked())
         self.useButton = QPushButton()
@@ -77,6 +104,23 @@ class VoiceProfilesView(ReportingView):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.group)
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
+        self.fitListToRows()
+
+    def rowHeight(self) -> int:
+        return compactRowHeight(self.profileList.fontMetrics())
+
+    def fitListToRows(self) -> None:
+        """Exactly visibleRows rows tall; more saved voices scroll."""
+        frame = 2 * self.profileList.frameWidth()
+        self.profileList.setFixedHeight(visibleRows * self.rowHeight() + frame)
+
+    def changeEvent(self, event: QEvent) -> None:
+        # A theme or font change can change how tall a row is.
+        changed = event.type() in (QEvent.Type.FontChange, QEvent.Type.StyleChange)
+        if changed and hasattr(self, "profileList"):
+            self.fitListToRows()
+        super().changeEvent(event)
 
     def retranslate(self) -> None:
         self.group.setTitle(tr("groupVoiceProfiles"))

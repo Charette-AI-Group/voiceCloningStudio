@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import pytest
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QSizePolicy
+
 from voiceCloningStudio.services.voiceCloning.voiceProfileService import VoiceProfileService
 from voiceCloningStudio.ui.voiceCloning.voiceProfilesView import VoiceProfilesView
 from voiceCloningStudio.ui.voiceCloning.voiceTab import VoiceTab
@@ -98,3 +102,43 @@ def testTheWordingIsSavedVoicesNotProfiles(qtbot) -> None:
     for englishText, frenchText in stringTable.strings.values():
         assert "profile" not in englishText.lower()
         assert "profil" not in frenchText.lower()
+
+
+def testTheListIsTenRowsTallAndScrollsBeyond(qtbot, toneClip) -> None:
+    service = VoiceProfileService()
+    for index in range(10):
+        service.saveProfile(f"Voice {index:02d}", toneClip(0.2))
+    view = VoiceProfilesView(lambda: None, service)
+    qtbot.addWidget(view)
+    view.show()
+    qtbot.waitUntil(lambda: view.profileList.count() == 10, timeout=5000)
+    profileList = view.profileList
+
+    rows = (profileList.height() - 2 * profileList.frameWidth()) / profileList.sizeHintForRow(0)
+    assert rows == pytest.approx(10, abs=0.01)
+    assert profileList.minimumHeight() == profileList.maximumHeight()
+    assert view.sizePolicy().verticalPolicy() == QSizePolicy.Policy.Maximum
+    assert profileList.verticalScrollBarPolicy() == Qt.ScrollBarPolicy.ScrollBarAsNeeded
+    qtbot.waitUntil(lambda: profileList.verticalScrollBar().maximum() == 0, timeout=2000)
+
+    for index in range(10, 12):
+        service.saveProfile(f"Voice {index:02d}", toneClip(0.2))
+    view.refreshProfiles()
+    qtbot.waitUntil(lambda: profileList.count() == 12, timeout=5000)
+    qtbot.waitUntil(lambda: profileList.verticalScrollBar().maximum() > 0, timeout=2000)
+    assert profileList.height() == profileList.minimumHeight()
+
+
+def testTheVoiceTabGivesSpareHeightToTheTextToRead(qtbot, fakePlayback) -> None:
+    tab = VoiceTab(playback=fakePlayback)
+    qtbot.addWidget(tab)
+    tab.resize(900, 700)
+    tab.show()
+    listHeight = tab.profilesView.profileList.height()
+    editHeight = tab.referenceView.readAloudView.textEdit.height()
+
+    tab.resize(900, 900)
+    qtbot.waitUntil(
+        lambda: tab.referenceView.readAloudView.textEdit.height() >= editHeight + 150, timeout=2000
+    )
+    assert tab.profilesView.profileList.height() == listHeight
