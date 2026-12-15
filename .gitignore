@@ -12,3 +12,12 @@ venv/
 .ruff_cache/
 .mypy_cache/
 *.ui.autosave
+
+# Extra voice models: environments, downloads, caches and logs are rebuilt by setup.
+engines/*/.venv/
+engines/*/espeak/
+engines/*/.installed
+engines/.uvcache/
+engines/.python/
+engines/downloads/
+engines/logs/

@@ -21,6 +21,9 @@ dependencies = [
     "numpy>=1.26",
     "soundfile>=0.12",
     "sounddevice>=0.5",
+    # Builds the separate Python 3.12 environment of each extra voice model under
+    # engines/ (see services/voiceCloning/engines/engineSetup.py).
+    "uv>=0.9",
 ]
 
 [project.optional-dependencies]

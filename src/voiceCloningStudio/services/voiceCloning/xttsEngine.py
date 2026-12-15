@@ -95,6 +95,19 @@ class XttsEngine:
         self.voiceLatents = None
         logger.info("Loaded %s on %s", self.modelName, device.kind)
 
+    def unload(self) -> None:
+        """Free the graphics card for another model; the next load reads it from disk."""
+        self.model = None
+        self.voiceKey = None
+        self.voiceLatents = None
+        try:
+            import torch
+
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+        except ImportError:
+            pass
+
     def prepareVoice(self, referencePath: Path) -> None:
         """Analyse the reference clip once; reused until the file changes."""
         if self.model is None:

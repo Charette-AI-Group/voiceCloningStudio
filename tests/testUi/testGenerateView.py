@@ -148,3 +148,58 @@ def testExportBeforeGeneratingGivesGuidance(view, qtbot) -> None:
 
     assert "Generate speech first" in blocker.args[0]
 
+
+
+def chooseModel(view: GenerateView, engineId: str) -> None:
+    combo = view.modelPicker.modelCombo
+    index = combo.findData(engineId)
+    combo.setCurrentIndex(index)
+    combo.activated.emit(index)
+
+
+def testSpeedIsOffForModelsWithoutIt(view) -> None:
+    chooseModel(view, "chatterbox")
+    assert not view.speedSpin.isEnabled()
+    assert "no speed setting" in view.speedSpin.toolTip()
+    assert "MIT" in view.licenseLabel.text()
+
+    chooseModel(view, "xtts")
+    assert view.speedSpin.isEnabled()
+    assert "non-commercial" in view.licenseLabel.text().lower()
+
+
+def testAModelNotInstalledYetGivesGuidance(view, qtbot, referenceWav) -> None:
+    chooseModel(view, "zonos")
+    readyToGenerate(view, referenceWav)
+
+    with qtbot.waitSignal(view.statusMessage) as blocker:
+        view.generateButton.click()
+
+    assert "Zonos is not installed yet" in blocker.args[0]
+    assert view.worker is None
+
+
+def testTheChosenModelSpeaks(qtbot, fakePlayback, referenceWav) -> None:
+    from conftest import FakeEngine
+
+    from voiceCloningStudio.services.voiceCloning.engines import engineCatalog
+
+    python = engineCatalog.venvPython("zonos")
+    python.parent.mkdir(parents=True)
+    python.write_text("")
+    engineCatalog.installedMarker("zonos").write_text("today")
+    made: dict[str, FakeEngine] = {}
+    service = SynthesisService(
+        isModelDownloaded=lambda: True, pauseSeconds=0.0,
+        engineFactory=lambda engineId: made.setdefault(engineId, FakeEngine()),
+    )
+    view = GenerateView(service, fakePlayback)
+    qtbot.addWidget(view)
+    chooseModel(view, "zonos")
+    readyToGenerate(view, referenceWav, "Hello.")
+
+    view.generateButton.click()
+    qtbot.waitUntil(lambda: view.worker is None and view.result is not None, timeout=5000)
+
+    assert list(made) == ["zonos"]
+    assert made["zonos"].spoken == [("Hello.", "en", 1.0)]

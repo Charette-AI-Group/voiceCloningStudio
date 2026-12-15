@@ -1,0 +1,74 @@
+"""The voice models the Generate tab offers, where each lives, and which is chosen."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from types import ModuleType
+
+from voiceCloningStudio import appConfig
+from voiceCloningStudio.models.voiceModels import EngineInfo, SetupStep
+from voiceCloningStudio.services import settingsService
+from voiceCloningStudio.services.voiceCloning.engines import (
+    chatterboxSpec,
+    f5ttsSpec,
+    openvoiceSpec,
+    xttsSpec,
+    zonosSpec,
+)
+
+engineKey = "generate/engine"
+defaultEngineId = xttsSpec.info.engineId
+specs: tuple[ModuleType, ...] = (xttsSpec, chatterboxSpec, f5ttsSpec, zonosSpec, openvoiceSpec)
+catalog: tuple[EngineInfo, ...] = tuple(spec.info for spec in specs)
+
+
+def findEngine(engineId: str) -> EngineInfo:
+    for info in catalog:
+        if info.engineId == engineId:
+            return info
+    raise KeyError(engineId)
+
+
+def setupSteps(engineId: str) -> tuple[SetupStep, ...]:
+    for spec in specs:
+        if spec.info.engineId == engineId:
+            return spec.steps()
+    raise KeyError(engineId)
+
+
+def engineDir(engineId: str) -> Path:
+    return appConfig.enginesDir / engineId
+
+
+def venvDir(engineId: str) -> Path:
+    return engineDir(engineId) / ".venv"
+
+
+def venvPython(engineId: str) -> Path:
+    return venvDir(engineId) / "Scripts" / "python.exe"
+
+
+def workerScript(engineId: str) -> Path:
+    return engineDir(engineId) / "worker.py"
+
+
+def installedMarker(engineId: str) -> Path:
+    """Written by the last setup step, so a half-finished install never counts."""
+    return engineDir(engineId) / ".installed"
+
+
+def isInstalled(engineId: str) -> bool:
+    if not findEngine(engineId).external:
+        return True
+    return installedMarker(engineId).is_file() and venvPython(engineId).is_file()
+
+
+def loadSelectedEngine() -> str:
+    value = settingsService.openSettings().value(engineKey, defaultEngineId)
+    if isinstance(value, str) and value in {info.engineId for info in catalog}:
+        return value
+    return defaultEngineId
+
+
+def saveSelectedEngine(engineId: str) -> None:
+    settingsService.writeValue(engineKey, engineId)

@@ -41,6 +41,8 @@ class SynthesisRequest:
     language: str
     referencePath: Path
     speed: float = 1.0
+    # Which voice model speaks it (engineCatalog); XTTS v2 unless chosen otherwise.
+    engineId: str = "xtts"
 
 
 @dataclass(frozen=True)
@@ -83,3 +85,29 @@ class MicrophoneList:
 
     def find(self, name: str) -> MicrophoneInfo | None:
         return next((mic for mic in self.microphones if mic.name == name), None)
+
+
+@dataclass(frozen=True)
+class EngineInfo:
+    """A voice model the Generate tab can use."""
+
+    engineId: str
+    # A product name, the same in every language.
+    displayName: str
+    descriptionKey: str
+    licenseKey: str
+    supportsSpeed: bool = True
+    languages: tuple[str, ...] = ("en", "fr")
+    # Runs in its own environment under engines/, installed from the app.
+    external: bool = True
+    # Disk space the install takes (packages and model files), for the question.
+    installSizeGb: float = 0.0
+
+
+@dataclass(frozen=True)
+class SetupStep:
+    """One step of installing an engine; see engineSetup for the kinds."""
+
+    labelKey: str
+    kind: str
+    arguments: tuple[str, ...] = ()

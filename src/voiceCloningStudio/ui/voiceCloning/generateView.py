@@ -1,4 +1,4 @@
-"""The Generate tab: script, speed, consent, then generate and export.
+"""The Generate tab: script, speed, model, consent, then generate and export.
 
 The spoken language is the interface language (Options > Language).
 """
@@ -35,6 +35,7 @@ from voiceCloningStudio.services.voiceCloning.playbackService import (
 )
 from voiceCloningStudio.services.voiceCloning.synthesisService import SynthesisService
 from voiceCloningStudio.services.voiceCloning.synthesisWorker import SynthesisWorker
+from voiceCloningStudio.ui.voiceCloning.modelPickerView import ModelPickerView
 from voiceCloningStudio.ui.widgets.reportingView import ReportingView
 
 
@@ -97,6 +98,10 @@ class GenerateView(ReportingView):
         return self.scriptGroup
 
     def buildGenerateGroup(self) -> QGroupBox:
+        self.modelPicker = ModelPickerView()
+        self.modelPicker.statusMessage.connect(self.statusMessage)
+        self.modelPicker.errorMessage.connect(self.errorMessage)
+        self.modelPicker.engineChanged.connect(self.onEngineChanged)
         self.consentCheck = QCheckBox()
         self.consentCheck.setObjectName("consentCheck")
         self.consentCheck.toggled.connect(self.updateControls)
@@ -119,6 +124,7 @@ class GenerateView(ReportingView):
         row.addWidget(self.progressBar, 1)
         self.generateGroup = QGroupBox()
         groupLayout = QVBoxLayout(self.generateGroup)
+        groupLayout.addWidget(self.modelPicker)
         groupLayout.addWidget(self.consentCheck)
         groupLayout.addWidget(self.licenseLabel)
         groupLayout.addLayout(row)
@@ -155,10 +161,9 @@ class GenerateView(ReportingView):
         self.scriptEdit.setPlaceholderText(tr("scriptPlaceholder"))
         self.languageLabel.setText(tr("languageInfo"))
         self.speedLabel.setText(tr("speedLabel"))
-        self.speedSpin.setToolTip(tr("speedTooltip"))
         self.consentCheck.setText(tr("consentCheck"))
         self.consentCheck.setToolTip(tr("consentTooltip"))
-        self.licenseLabel.setText(tr("licenseNote"))
+        self.showModel()
         self.generateButton.setText(tr("buttonGenerate"))
         self.cancelButton.setText(tr("buttonCancel"))
         self.progressBar.setFormat(tr("progressFormat"))
@@ -171,6 +176,16 @@ class GenerateView(ReportingView):
 
     def onLanguageChanged(self, _language: str) -> None:
         self.retranslate()
+
+    def showModel(self) -> None:
+        """The licence note and the speed setting follow the chosen model."""
+        self.licenseLabel.setText(self.modelPicker.licenseText())
+        supportsSpeed = self.modelPicker.currentEngine().supportsSpeed
+        self.speedSpin.setToolTip(tr("speedTooltip") if supportsSpeed else tr("speedUnsupported"))
+
+    def onEngineChanged(self, _engineId: str) -> None:
+        self.showModel()
+        self.updateControls()
 
     def showVoice(self) -> None:
         if self.referencePath is None:
@@ -189,8 +204,11 @@ class GenerateView(ReportingView):
         running = self.worker is not None
         self.generateButton.setEnabled(self.consentCheck.isChecked() and not running)
         self.cancelButton.setEnabled(running)
-        for widget in (self.scriptEdit, self.speedSpin, self.consentCheck):
+        for widget in (self.scriptEdit, self.consentCheck):
             widget.setEnabled(not running)
+        supportsSpeed = self.modelPicker.currentEngine().supportsSpeed
+        self.speedSpin.setEnabled(supportsSpeed and not running)
+        self.modelPicker.setGenerating(running)
         hasResult = self.result is not None
         self.playResultButton.setEnabled(hasResult and not running)
         self.stopResultButton.setEnabled(hasResult)
@@ -211,6 +229,8 @@ class GenerateView(ReportingView):
             return tr("guidanceNoText")
         if self.device is None:
             return tr("guidanceNoDevice")
+        if not self.modelPicker.isCurrentInstalled():
+            return tr("modelNeedsInstall", name=self.modelPicker.currentEngine().displayName)
         return None
 
     def onGenerateClicked(self) -> None:
@@ -222,10 +242,11 @@ class GenerateView(ReportingView):
             return
         request = SynthesisRequest(
             text=self.scriptEdit.toPlainText(),
-            # XTTS speaks, and the script is split, in the interface language.
+            # The model speaks, and the script is split, in the interface language.
             language=languageService.currentLanguage(),
             referencePath=self.referencePath,
             speed=self.speedSpin.value(),
+            engineId=self.modelPicker.currentEngineId(),
         )
         self.startWorker(request, self.device)
 
@@ -321,4 +342,6 @@ class GenerateView(ReportingView):
             self.worker.requestCancel()
             self.worker.wait()
         self.playback.stop()
+        self.modelPicker.shutdown()
         self.tasks.waitForAll()
+        self.synthesisService.shutdown()

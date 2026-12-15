@@ -15,6 +15,11 @@ from voiceCloningStudio.models.voiceModels import AudioClip, DeviceInfo, Synthes
 from voiceCloningStudio.services.languageService import tr
 from voiceCloningStudio.services.voiceCloning import audioFileService, xttsEngine
 from voiceCloningStudio.services.voiceCloning.deviceService import describeDevice
+from voiceCloningStudio.services.voiceCloning.engines import engineCatalog
+from voiceCloningStudio.services.voiceCloning.engines.workerClient import (
+    WorkerEngine,
+    WorkerError,
+)
 from voiceCloningStudio.services.voiceCloning.textSplitter import splitIntoChunks
 
 logger = logging.getLogger(__name__)
@@ -38,6 +43,16 @@ class SpeechEngine(Protocol):
     def speak(self, text: str, language: str, speed: float) -> np.ndarray: ...
 
 
+EngineFactory = Callable[[str], SpeechEngine]
+
+
+def makeEngine(engineId: str) -> SpeechEngine:
+    """XTTS runs in the app; every other model runs in its own worker process."""
+    if engineId == engineCatalog.defaultEngineId:
+        return xttsEngine.XttsEngine()
+    return WorkerEngine(engineId)
+
+
 @dataclass
 class SynthesisCallbacks:
     onStatus: Callable[[str], None]
@@ -46,17 +61,53 @@ class SynthesisCallbacks:
 
 
 class SynthesisService:
-    """Owns the engine, so the model loads once and stays loaded between runs."""
+    """Owns the engines, so a model loads once and stays loaded between runs.
+
+    Only the model in use stays loaded: switching models unloads the previous
+    one first, so two never compete for the graphics card's memory.
+    """
 
     def __init__(
         self,
         engine: SpeechEngine | None = None,
         isModelDownloaded: Callable[[], bool] = xttsEngine.isModelDownloaded,
         pauseSeconds: float = appConfig.sentencePauseSeconds,
+        engineFactory: EngineFactory = makeEngine,
     ) -> None:
-        self.engine: SpeechEngine = engine or xttsEngine.XttsEngine()
+        self.engines: dict[str, SpeechEngine] = {}
+        if engine is not None:
+            self.engines[engineCatalog.defaultEngineId] = engine
+        self.engineFactory = engineFactory
+        self.engineId = engineCatalog.defaultEngineId
         self.isModelDownloaded = isModelDownloaded
         self.pauseSeconds = pauseSeconds
+
+    @property
+    def engine(self) -> SpeechEngine:
+        return self.engineFor(self.engineId)
+
+    def engineFor(self, engineId: str) -> SpeechEngine:
+        if engineId not in self.engines:
+            self.engines[engineId] = self.engineFactory(engineId)
+        return self.engines[engineId]
+
+    def useEngine(self, engineId: str) -> SpeechEngine:
+        if engineId != self.engineId:
+            self.unloadAll()
+            self.engineId = engineId
+        return self.engine
+
+    def unloadAll(self) -> None:
+        for engine in self.engines.values():
+            unload = getattr(engine, "unload", None)
+            if unload is not None and engine.isLoaded:
+                unload()
+
+    def shutdown(self) -> None:
+        """Stop worker processes; called when the window closes."""
+        for engine in self.engines.values():
+            if isinstance(engine, WorkerEngine):
+                engine.unload()
 
     def synthesize(
         self, request: SynthesisRequest, device: DeviceInfo, callbacks: SynthesisCallbacks
@@ -66,6 +117,7 @@ class SynthesisService:
             raise ValueError(tr("errorEmptyScript"))
         if not request.referencePath.is_file():
             raise FileNotFoundError(tr("errorMissingReference", path=request.referencePath))
+        self.useEngine(request.engineId)
         self.ensureLoaded(device, callbacks)
         self.checkCancelled(callbacks)
         callbacks.onStatus(tr("statusAnalyzingVoice"))
@@ -75,13 +127,19 @@ class SynthesisService:
         return AudioClip(audioFileService.joinWithPauses(pieces, rate, self.pauseSeconds), rate)
 
     def ensureLoaded(self, device: DeviceInfo, callbacks: SynthesisCallbacks) -> None:
-        if self.engine.isLoaded:
+        engine = self.engine
+        if isinstance(engine, WorkerEngine):
+            engine.statusListener = callbacks.onStatus
+        if engine.isLoaded:
             return
-        if self.isModelDownloaded():
+        name = engineCatalog.findEngine(self.engineId).displayName
+        if self.engineId != engineCatalog.defaultEngineId:
+            callbacks.onStatus(tr("statusStartingEngine", name=name, device=describeDevice(device)))
+        elif self.isModelDownloaded():
             callbacks.onStatus(tr("statusLoadingModel", device=describeDevice(device)))
         else:
             callbacks.onStatus(tr("statusDownloadingModel"))
-        self.engine.load(device)
+        engine.load(device)
 
     def speakChunks(
         self, chunks: list[str], request: SynthesisRequest, callbacks: SynthesisCallbacks
@@ -112,6 +170,6 @@ def describeFailure(error: BaseException) -> str:
         return tr("failureDownload", detail=text)
     if isinstance(error, ImportError):
         return tr("failureMissingPackage", detail=text)
-    if isinstance(error, (ValueError, FileNotFoundError)):
+    if isinstance(error, (ValueError, FileNotFoundError, WorkerError)):
         return text
     return f"{type(error).__name__}: {text}"

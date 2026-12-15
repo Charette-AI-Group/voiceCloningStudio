@@ -78,3 +78,13 @@ defaultSpeed = 1.0
 speedMinimum = 0.5
 speedMaximum = 2.0
 
+# Extra voice models (Generate tab > Model). Each one lives in engines/<name>/
+# with its own Python environment, so their packages never clash with the app's.
+enginesDir = projectRoot / "engines"
+engineDownloadsDir = enginesDir / "downloads"
+engineLogsDir = enginesDir / "logs"
+# uv keeps its package cache here, on the same drive as the environments, so
+# packages shared between engines (PyTorch above all) are stored once.
+engineCacheDir = enginesDir / ".uvcache"
+enginePythonDir = enginesDir / ".python"
+

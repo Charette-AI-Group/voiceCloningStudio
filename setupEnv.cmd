@@ -24,6 +24,8 @@ echo Installing the app and its other packages...
 
 echo.
 echo Setup finished. Double-click runApp.cmd to start Voice Cloning Studio.
+echo The extra voice models install from the Generate tab (Install...), or with
+echo setupEngine.cmd followed by the model name.
 pause
 exit /b 0
 

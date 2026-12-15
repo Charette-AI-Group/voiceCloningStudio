@@ -105,3 +105,55 @@ def testStatusMessagesFollowTheInterfaceLanguage(fakeEngine, referenceWav) -> No
 
     assert any("Téléchargement du modèle" in status for status in recorder.statuses)
     assert any("Génération de la phrase 1 sur 1" in status for status in recorder.statuses)
+
+
+class UnloadableEngine:
+    def __init__(self, engineId: str) -> None:
+        from conftest import FakeEngine
+
+        self.engineId = engineId
+        self.inner = FakeEngine()
+        self.unloadCount = 0
+
+    @property
+    def isLoaded(self) -> bool:
+        return self.inner.isLoaded
+
+    @property
+    def sampleRate(self) -> int:
+        return self.inner.sampleRate
+
+    def load(self, device) -> None:
+        self.inner.load(device)
+
+    def prepareVoice(self, referencePath) -> None:
+        self.inner.prepareVoice(referencePath)
+
+    def speak(self, text, language, speed):
+        return self.inner.speak(text, language, speed)
+
+    def unload(self) -> None:
+        self.unloadCount += 1
+        self.inner.isLoaded = False
+
+
+def testEachRequestUsesItsModelAndOnlyOneStaysLoaded(referenceWav) -> None:
+    made: dict[str, UnloadableEngine] = {}
+
+    def factory(engineId: str) -> UnloadableEngine:
+        made[engineId] = UnloadableEngine(engineId)
+        return made[engineId]
+
+    service = SynthesisService(isModelDownloaded=lambda: True, pauseSeconds=0.0,
+                               engineFactory=factory)
+    recorder = Recorder()
+
+    service.synthesize(SynthesisRequest("One.", "en", referenceWav), cpu, recorder.callbacks)
+    service.synthesize(SynthesisRequest("Deux.", "fr", referenceWav, engineId="zonos"), cpu,
+                       recorder.callbacks)
+
+    assert made["xtts"].inner.spoken == [("One.", "en", 1.0)]
+    assert made["zonos"].inner.spoken == [("Deux.", "fr", 1.0)]
+    assert made["xtts"].unloadCount == 1 and not made["xtts"].isLoaded
+    assert made["zonos"].isLoaded
+    assert any("Starting Zonos" in status for status in recorder.statuses)

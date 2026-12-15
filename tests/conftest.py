@@ -39,6 +39,10 @@ def isolatedVoiceData(tmp_path, monkeypatch):
         appConfig, "workingReferenceFile", tmp_path / "working" / "currentReference.wav"
     )
     monkeypatch.setattr(appConfig, "logFile", tmp_path / "test.log")
+    # Never see, or start, the voice models really installed under engines/.
+    monkeypatch.setattr(appConfig, "enginesDir", tmp_path / "engines")
+    monkeypatch.setattr(appConfig, "engineLogsDir", tmp_path / "engines" / "logs")
+    monkeypatch.setattr(appConfig, "engineDownloadsDir", tmp_path / "engines" / "downloads")
 
 
 @pytest.fixture(autouse=True)

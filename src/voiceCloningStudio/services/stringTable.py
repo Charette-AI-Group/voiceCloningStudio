@@ -393,4 +393,107 @@ strings: dict[str, tuple[str, str]] = {
         "Les pêcheurs riaient, un chien aboyait après les mouettes, et un garçon tranquille jouait un air joyeux au violon. "
         "Le croiriez-vous ? À midi, le ciel était devenu gris, mais personne ne semblait gêné par cette pluie douce et tiède.",
     ),
+    # Voice models (Generate tab > Model) and installing them
+    "modelLabel": ("&Model:", "&Modèle :"),
+    "modelTooltip": (
+        "The voice model that speaks the script. Each one sounds different and has its own licence.",
+        "Le modèle de voix qui lit le texte. Chacun a sa propre sonorité et sa propre licence.",
+    ),
+    "modelNotInstalled": ("{name} (Not Installed)", "{name} (non installé)"),
+    "buttonInstall": ("Install...", "Installer..."),
+    "buttonCancelInstall": ("Cancel Install", "Annuler l'installation"),
+    "modelNeedsInstall": (
+        "{name} is not installed yet. Click Install... to download it.",
+        "{name} n'est pas encore installé. Cliquez sur Installer... pour le télécharger.",
+    ),
+    "installTitle": ("Install {name}", "Installer {name}"),
+    "installQuestion": (
+        "Install {name}? It downloads about {size} GB, stored in the engines folder of the app. If the connection drops, the download continues where it stopped.",
+        "Installer {name} ? Environ {size} Go seront téléchargés et rangés dans le dossier engines de l'application. Si la connexion coupe, le téléchargement reprend là où il s'est arrêté.",
+    ),
+    "installStarted": ("Installing {name}...", "Installation de {name}..."),
+    "installStep": (
+        "Installing {name}: step {index} of {total}, {step}...",
+        "Installation de {name} : étape {index} sur {total}, {step}...",
+    ),
+    "installDone": ("{name} is installed and ready to use.", "{name} est installé et prêt à l'emploi."),
+    "installCancelling": ("Stopping the install...", "Arrêt de l'installation..."),
+    "installCancelled": (
+        "Install stopped. Click Install... again to continue where it stopped.",
+        "Installation arrêtée. Cliquez à nouveau sur Installer... pour reprendre là où elle s'est arrêtée.",
+    ),
+    "installFailedTitle": ("Install Failed", "Échec de l'installation"),
+    "setupStepEnvironment": ("creating its Python environment", "création de son environnement Python"),
+    "setupStepDownloadTorch": ("downloading PyTorch (about 2.5 GB, once for all models)", "téléchargement de PyTorch (environ 2,5 Go, une fois pour tous les modèles)"),
+    "setupStepPackages": ("installing its packages", "installation de ses paquets"),
+    "setupStepEspeak": ("preparing eSpeak NG", "préparation d'eSpeak NG"),
+    "setupStepModel": ("downloading the model files", "téléchargement des fichiers du modèle"),
+    "setupNoUv": (
+        "The uv installer was not found. Run setupEnv.cmd again, then try once more.",
+        "L'installateur uv est introuvable. Relancez setupEnv.cmd, puis réessayez.",
+    ),
+    "setupDownloadFailed": (
+        "Could not download {name} after several tries. Check the internet connection, then click Install... again; it continues where it stopped.",
+        "Impossible de télécharger {name} après plusieurs essais. Vérifiez la connexion Internet, puis cliquez à nouveau sur Installer... ; le téléchargement reprendra là où il s'est arrêté.",
+    ),
+    "setupStepFailed": (
+        "A setup step failed after several tries. Check the internet connection and click Install... again; it continues where it stopped.\n\nDetails are in:\n{log}",
+        "Une étape de l'installation a échoué après plusieurs essais. Vérifiez la connexion Internet et cliquez à nouveau sur Installer... ; elle reprendra là où elle s'est arrêtée.\n\nLes détails sont dans :\n{log}",
+    ),
+    "setupFinished": ("{name} is installed.", "{name} est installé."),
+    "engineNotInstalled": (
+        "{name} is not installed. Choose it under Model and click Install....",
+        "{name} n'est pas installé. Choisissez-le dans Modèle et cliquez sur Installer....",
+    ),
+    "engineStopped": (
+        "{name} stopped unexpectedly.\n\nDetails are in:\n{log}",
+        "{name} s'est arrêté de façon inattendue.\n\nLes détails sont dans :\n{log}",
+    ),
+    "statusStartingEngine": (
+        "Starting {name} on the {device}... The first time, this also downloads its model files.",
+        "Démarrage de {name} sur le {device}... La première fois, ses fichiers de modèle sont aussi téléchargés.",
+    ),
+    "speedUnsupported": (
+        "This model has no speed setting; it follows the pace of the reference voice.",
+        "Ce modèle n'a pas de réglage de vitesse ; il suit le rythme de la voix de référence.",
+    ),
+    "engineXttsDescription": (
+        "Coqui XTTS v2, built into the app: a reliable all-rounder that clones a voice from 6 seconds of speech.",
+        "Coqui XTTS v2, intégré à l'application : un modèle polyvalent et fiable qui clone une voix à partir de 6 secondes de parole.",
+    ),
+    "engineChatterboxDescription": (
+        "Chatterbox Multilingual by Resemble AI: very natural, expressive speech. It adds an inaudible watermark to the audio.",
+        "Chatterbox Multilingual de Resemble AI : une parole très naturelle et expressive. Il ajoute un filigrane inaudible à l'audio.",
+    ),
+    "engineChatterboxLicense": (
+        "Chatterbox is under the MIT licence: free for personal and commercial use. Only clone voices you have permission to use.",
+        "Chatterbox est sous licence MIT : libre pour un usage personnel et commercial. Ne clonez que des voix que vous avez l'autorisation d'utiliser.",
+    ),
+    "engineF5Description": (
+        "F5-TTS: imitates the reference voice closely. English uses the official model, French a community model trained on French audiobooks. It first transcribes the reference clip with Whisper.",
+        "F5-TTS : imite de près la voix de référence. L'anglais utilise le modèle officiel, le français un modèle communautaire entraîné sur des livres audio français. Il transcrit d'abord l'extrait de référence avec Whisper.",
+    ),
+    "engineF5License": (
+        "The F5-TTS models are under the CC BY-NC 4.0 licence: non-commercial use only. Only clone voices you have permission to use.",
+        "Les modèles F5-TTS sont sous licence CC BY-NC 4.0 : usage non commercial uniquement. Ne clonez que des voix que vous avez l'autorisation d'utiliser.",
+    ),
+    "engineZonosDescription": (
+        "Zonos by Zyphra: expressive, high-quality speech; the speed setting changes the speaking rate.",
+        "Zonos de Zyphra : une parole expressive et de grande qualité ; le réglage de vitesse change le débit.",
+    ),
+    "engineZonosLicense": (
+        "Zonos is under the Apache 2.0 licence: free for personal and commercial use. Only clone voices you have permission to use.",
+        "Zonos est sous licence Apache 2.0 : libre pour un usage personnel et commercial. Ne clonez que des voix que vous avez l'autorisation d'utiliser.",
+    ),
+    "engineOpenVoiceDescription": (
+        "OpenVoice V2 by MyShell: a MeloTTS voice reads the text, then takes on the tone of your clip. Very fast and light.",
+        "OpenVoice V2 de MyShell : une voix MeloTTS lit le texte, puis prend le timbre de votre extrait. Très rapide et léger.",
+    ),
+    "engineOpenVoiceLicense": (
+        "OpenVoice V2 and MeloTTS are under the MIT licence: free for personal and commercial use. Only clone voices you have permission to use.",
+        "OpenVoice V2 et MeloTTS sont sous licence MIT : libres pour un usage personnel et commercial. Ne clonez que des voix que vous avez l'autorisation d'utiliser.",
+    ),
 }
+
+# XTTS v2's licence note is the one the About box shows.
+strings["engineXttsLicense"] = strings["licenseNote"]
