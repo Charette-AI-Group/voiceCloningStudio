@@ -33,9 +33,9 @@ from voiceCloningStudio.services.voiceCloning.voiceProfileService import (
 from voiceCloningStudio.ui.widgets.reportingView import ReportingView
 
 # The saved voices list shows this many rows; more scroll.
-visibleRows = 10
+visibleRows = 5
 # Space above and below a row's text. Some styles (Windows 11) pad rows to about
-# twice the text height, which would make ten rows take most of the tab.
+# twice the text height, which would make the list take much of the tab.
 rowPadding = 8
 
 

@@ -104,27 +104,27 @@ def testTheWordingIsSavedVoicesNotProfiles(qtbot) -> None:
         assert "profil" not in frenchText.lower()
 
 
-def testTheListIsTenRowsTallAndScrollsBeyond(qtbot, toneClip) -> None:
+def testTheListIsFiveRowsTallAndScrollsBeyond(qtbot, toneClip) -> None:
     service = VoiceProfileService()
-    for index in range(10):
+    for index in range(5):
         service.saveProfile(f"Voice {index:02d}", toneClip(0.2))
     view = VoiceProfilesView(lambda: None, service)
     qtbot.addWidget(view)
     view.show()
-    qtbot.waitUntil(lambda: view.profileList.count() == 10, timeout=5000)
+    qtbot.waitUntil(lambda: view.profileList.count() == 5, timeout=5000)
     profileList = view.profileList
 
     rows = (profileList.height() - 2 * profileList.frameWidth()) / profileList.sizeHintForRow(0)
-    assert rows == pytest.approx(10, abs=0.01)
+    assert rows == pytest.approx(5, abs=0.01)
     assert profileList.minimumHeight() == profileList.maximumHeight()
     assert view.sizePolicy().verticalPolicy() == QSizePolicy.Policy.Maximum
     assert profileList.verticalScrollBarPolicy() == Qt.ScrollBarPolicy.ScrollBarAsNeeded
     qtbot.waitUntil(lambda: profileList.verticalScrollBar().maximum() == 0, timeout=2000)
 
-    for index in range(10, 12):
+    for index in range(5, 7):
         service.saveProfile(f"Voice {index:02d}", toneClip(0.2))
     view.refreshProfiles()
-    qtbot.waitUntil(lambda: profileList.count() == 12, timeout=5000)
+    qtbot.waitUntil(lambda: profileList.count() == 7, timeout=5000)
     qtbot.waitUntil(lambda: profileList.verticalScrollBar().maximum() > 0, timeout=2000)
     assert profileList.height() == profileList.minimumHeight()
 
