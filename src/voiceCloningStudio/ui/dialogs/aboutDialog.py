@@ -51,6 +51,8 @@ def aboutHtml(year: int | None = None) -> str:
         f"<p>Editor: {appConfig.editorName}<br>"
         f"AI Agent: {appConfig.aiAgentName}</p>"
         f'<p>Source at <a href="{appConfig.repoUrl}">{appConfig.appName}</a>.</p>'
+        f'<p>Voice model: Coqui XTTS v2. {appConfig.modelLicenseNote} '
+        f'<a href="{appConfig.modelLicenseUrl}">License</a>.</p>'
         f"<p>&copy; {year} {appConfig.copyrightHolder}</p>"
     )
 

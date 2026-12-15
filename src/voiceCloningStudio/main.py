@@ -7,11 +7,12 @@ import sys
 from PySide6.QtWidgets import QApplication
 
 from voiceCloningStudio import appConfig
-from voiceCloningStudio.services import themeService
+from voiceCloningStudio.services import loggingService, themeService
 from voiceCloningStudio.ui.mainWindow import MainWindow
 
 
 def main() -> int:
+    loggingService.configureLogging()
     app = QApplication(sys.argv)
     app.setApplicationName(appConfig.appName)
     app.setApplicationVersion(appConfig.appVersion)

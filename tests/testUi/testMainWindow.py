@@ -20,14 +20,46 @@ def testMainWindowOpens(qtbot) -> None:
     assert mainWindow.statusBar().currentMessage() == "Ready"
 
 
-def testGreetButtonUpdatesLabel(qtbot) -> None:
+def testVoiceAndGenerateTabs(qtbot) -> None:
     mainWindow = MainWindow()
     qtbot.addWidget(mainWindow)
-    mainWindow.show()
 
-    qtbot.mouseClick(mainWindow.greetButton, Qt.MouseButton.LeftButton)
+    tabs = mainWindow.tabs
+    assert [tabs.tabText(i) for i in range(tabs.count())] == ["Voice", "Generate"]
+    assert tabs.widget(0) is mainWindow.voiceTab
+    assert tabs.widget(1) is mainWindow.generateView
 
-    assert mainWindow.statusBar().currentMessage() == "Hello from Voice Cloning Studio"
+
+def testDeviceIsShownOnTheStatusBar(qtbot) -> None:
+    mainWindow = MainWindow()
+    qtbot.addWidget(mainWindow)
+
+    qtbot.waitUntil(lambda: mainWindow.generateView.device is not None, timeout=5000)
+    assert mainWindow.deviceLabel.text() == "Device: CPU (Test)"
+
+
+def testAChosenReferenceReachesTheGenerateTab(qtbot, referenceWav) -> None:
+    mainWindow = MainWindow()
+    qtbot.addWidget(mainWindow)
+
+    mainWindow.voiceTab.referenceReady.emit(referenceWav, "Anna")
+
+    assert mainWindow.generateView.referencePath == referenceWav
+    assert "Anna" in mainWindow.generateView.voiceLabel.text()
+
+
+def testViewFailuresGoToADialog(qtbot, monkeypatch) -> None:
+    mainWindow = MainWindow()
+    qtbot.addWidget(mainWindow)
+    shown: list[tuple[str, str]] = []
+    monkeypatch.setattr(mainWindow, "showError", lambda title, text: shown.append((title, text)))
+    # connectView bound the original method, so reconnect to the patched one.
+    mainWindow.generateView.errorMessage.disconnect()
+    mainWindow.generateView.errorMessage.connect(mainWindow.showError)
+
+    mainWindow.generateView.reportError("Generation Failed", "Out of memory.")
+
+    assert shown == [("Generation Failed", "Out of memory.")]
 
 
 def testMenuBarStructure(qtbot) -> None:
@@ -38,7 +70,9 @@ def testMenuBarStructure(qtbot) -> None:
     assert menuTitles == ["&File", "&Help"]
 
     fileItems = [a.text() for a in mainWindow.fileMenu.actions() if not a.isSeparator()]
-    assert fileItems == ["&New", "&Open...", "&Save", "E&xit"]
+    assert fileItems == [
+        "&New Script", "&Open Reference Audio...", "&Export Result...", "E&xit"
+    ]
     assert any(a.isSeparator() for a in mainWindow.fileMenu.actions())
 
     helpItems = [a.text() for a in mainWindow.helpMenu.actions() if not a.isSeparator()]
@@ -106,18 +140,25 @@ def testPositionAndSizeAreRestoredOnNextLaunch(qtbot) -> None:
     assert reopened.pos() == first.pos()
 
 
-def testFileMenuPlaceholdersUpdateStatus(qtbot) -> None:
+def testFileMenuDrivesTheVoiceFeatures(qtbot, monkeypatch) -> None:
     mainWindow = MainWindow()
     qtbot.addWidget(mainWindow)
+    asked: list[str] = []
+    monkeypatch.setattr(
+        mainWindow.voiceTab.referenceView, "askOpenPath", lambda: asked.append("open")
+    )
 
+    mainWindow.generateView.scriptEdit.setPlainText("Some text.")
     mainWindow.newAction.trigger()
-    assert mainWindow.statusBar().currentMessage() == "File > New selected"
+    assert mainWindow.generateView.scriptEdit.toPlainText() == ""
+    assert mainWindow.statusBar().currentMessage() == "Script cleared."
 
     mainWindow.openAction.trigger()
-    assert mainWindow.statusBar().currentMessage() == "File > Open selected"
+    assert asked == ["open"]
+    assert mainWindow.tabs.currentWidget() is mainWindow.voiceTab
 
     mainWindow.saveAction.trigger()
-    assert mainWindow.statusBar().currentMessage() == "File > Save selected"
+    assert "Generate speech first" in mainWindow.statusBar().currentMessage()
 
 
 def testAboutOpensTheDialogAndReportsADonation(qtbot, monkeypatch) -> None:

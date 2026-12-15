@@ -13,18 +13,22 @@ from PySide6.QtGui import (
     QKeySequence,
 )
 from PySide6.QtWidgets import (
+    QLabel,
     QMainWindow,
     QMessageBox,
-    QPushButton,
-    QVBoxLayout,
-    QWidget,
 )
 
 from voiceCloningStudio import appConfig
+from voiceCloningStudio.models.voiceModels import DeviceInfo
 from voiceCloningStudio.services import themeService, windowStateService
+from voiceCloningStudio.services.backgroundTask import TaskTracker
 from voiceCloningStudio.services.manualWorker import ManualWorker
+from voiceCloningStudio.services.voiceCloning import deviceService
 from voiceCloningStudio.ui.dialogs.aboutDialog import showAbout
 from voiceCloningStudio.ui.dialogs.errorDialog import showError
+from voiceCloningStudio.ui.voiceCloning.generateView import GenerateView
+from voiceCloningStudio.ui.voiceCloning.voiceTab import VoiceTab
+from voiceCloningStudio.ui.widgets.fullWidthTabWidget import FullWidthTabWidget
 from voiceCloningStudio.ui.widgets.reportingView import ReportingView
 
 
@@ -34,20 +38,50 @@ class MainWindow(QMainWindow):
         self.setWindowTitle(appConfig.windowTitle)
         self.resize(appConfig.defaultWindowWidth, appConfig.defaultWindowHeight)
         self.manualWorker: ManualWorker | None = None
+        self.tasks = TaskTracker(self)
 
+        self.voiceTab = VoiceTab()
+        self.generateView = GenerateView()
         self.buildMenuBar()
+        self.buildTabs()
+        self.buildDeviceLabel()
         self.showStatus("Ready")
-
-        self.greetButton = QPushButton("Say Hello")
-        self.greetButton.clicked.connect(self.onGreetClicked)
-
-        centralWidget = QWidget()
-        layout = QVBoxLayout(centralWidget)
-        layout.addWidget(self.greetButton)
-        layout.addStretch()
-
-        self.setCentralWidget(centralWidget)
         self.restoreWindow()
+        self.startDeviceCheck()
+
+    def buildTabs(self) -> None:
+        self.tabs = FullWidthTabWidget()
+        self.tabs.setObjectName("mainTabs")
+        self.tabs.addTab(self.voiceTab, "Voice")
+        self.tabs.addTab(self.generateView, "Generate")
+        for view in (*self.voiceTab.views(), self.generateView):
+            self.connectView(view)
+        self.voiceTab.referenceReady.connect(self.generateView.setReference)
+        self.setCentralWidget(self.tabs)
+
+    def buildDeviceLabel(self) -> None:
+        self.deviceLabel = QLabel("Device: Checking...")
+        self.deviceLabel.setObjectName("deviceLabel")
+        self.statusBar().addPermanentWidget(self.deviceLabel)
+
+    def startDeviceCheck(self) -> None:
+        """Importing torch takes seconds, so the check runs off this thread."""
+        self.tasks.start(
+            deviceService.detectDevice, self.onDeviceDetected, self.onDeviceCheckFailed
+        )
+
+    def onDeviceDetected(self, device: object) -> None:
+        if not isinstance(device, DeviceInfo):
+            return
+        self.deviceLabel.setText(f"Device: {device.label}")
+        self.generateView.setDevice(device)
+
+    def onDeviceCheckFailed(self, message: str) -> None:
+        self.onDeviceDetected(DeviceInfo("cpu", "CPU"))
+        self.showError(
+            "Graphics Card Check Failed",
+            f"Could not check for a graphics card, so the CPU will be used.\n\n{message}",
+        )
 
     def restoreWindow(self) -> None:
         """Reopen where the user left it; the defaults above stand on first run."""
@@ -63,17 +97,17 @@ class MainWindow(QMainWindow):
         # prevents the Python wrappers from being garbage-collected.
         fileMenu = self.fileMenu = self.menuBar().addMenu("&File")
 
-        self.newAction = QAction("&New", self)
+        self.newAction = QAction("&New Script", self)
         self.newAction.setShortcut(QKeySequence.StandardKey.New)
         self.newAction.triggered.connect(self.onFileNew)
         fileMenu.addAction(self.newAction)
 
-        self.openAction = QAction("&Open...", self)
+        self.openAction = QAction("&Open Reference Audio...", self)
         self.openAction.setShortcut(QKeySequence.StandardKey.Open)
         self.openAction.triggered.connect(self.onFileOpen)
         fileMenu.addAction(self.openAction)
 
-        self.saveAction = QAction("&Save", self)
+        self.saveAction = QAction("&Export Result...", self)
         self.saveAction.setShortcut(QKeySequence.StandardKey.Save)
         self.saveAction.triggered.connect(self.onFileSave)
         fileMenu.addAction(self.saveAction)
@@ -136,15 +170,17 @@ class MainWindow(QMainWindow):
         else:
             self.showStatus(f"{theme.capitalize()} theme applied.")
 
-    # Placeholder slots — replace the bodies with your app's file handling.
     def onFileNew(self) -> None:
-        self.showStatus("File > New selected")
+        self.tabs.setCurrentWidget(self.generateView)
+        self.generateView.clearScript()
 
     def onFileOpen(self) -> None:
-        self.showStatus("File > Open selected")
+        self.tabs.setCurrentWidget(self.voiceTab)
+        self.voiceTab.referenceView.onLoadClicked()
 
     def onFileSave(self) -> None:
-        self.showStatus("File > Save selected")
+        self.tabs.setCurrentWidget(self.generateView)
+        self.generateView.onExportClicked()
 
     def onHelpManual(self) -> None:
         """Open the manual, preferring the published copy when there is one.
@@ -194,6 +230,10 @@ class MainWindow(QMainWindow):
             # Short, but a thread running into interpreter shutdown turns a
             # clean exit into a crash.
             self.manualWorker.wait(int(appConfig.manualTimeoutSeconds * 1000) + 1000)
+        # A generation in progress stops after its current sentence.
+        self.voiceTab.shutdown()
+        self.generateView.shutdown()
+        self.tasks.waitForAll()
         windowStateService.saveWindow(self.saveGeometry(), self.saveState())
         super().closeEvent(event)
 
@@ -202,6 +242,3 @@ class MainWindow(QMainWindow):
             self.showStatus(
                 "Thank you - the donation page is opening in your browser."
             )
-
-    def onGreetClicked(self) -> None:
-        self.showStatus("Hello from Voice Cloning Studio")
