@@ -1,48 +1,116 @@
 # Voice Cloning Studio
 
-Voice Cloning Studio desktop app (PySide6)
+Clone a voice from a short recording and have it read any text aloud, on your own PC.
+Everything runs locally: your recordings, saved voices, and generated audio never leave
+your computer. The voice model is Coqui XTTS v2 (via the `coqui-tts` package), which
+clones a voice from 6 to 30 seconds of speech and speaks 14 languages here, including
+English and French.
+
+> **Licence and consent.** The XTTS v2 model is licensed for **non-commercial use only**
+> (Coqui Public Model License, https://tts-hub.github.io/cpml). Only clone voices you have permission
+> to use, such as your own. The app will not generate until you tick
+> **I Have Permission To Clone This Voice**.
 
 ## One-time setup
 
+You need Python 3.14 (the default `py` launcher version) and, for MP3 files, ffmpeg on
+your PATH. An NVIDIA graphics card makes generation much faster; without one the app uses
+the CPU automatically.
+
+Double-click **`setupEnv.cmd`** in the project folder. It:
+
+1. creates the private environment `.venv` in this folder (nothing is installed into your
+   main Python),
+2. installs PyTorch 2.11 with CUDA 13.0 support from download.pytorch.org (about 2 GB),
+   plus torchcodec 0.11, which coqui-tts insists on,
+3. installs the app and everything else from `pyproject.toml`.
+
+The same steps by hand:
+
 ```powershell
 cd W:\projects\26VCS
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install torch==2.11.0 torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cu130
+.\.venv\Scripts\python.exe -m pip install torchcodec==0.11.1
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
 ```
 
-## Daily workflow
+Install PyTorch first: `pip install -e .` on its own would fetch the CPU-only build.
+
+## Starting the app
+
+Double-click **`runApp.cmd`**. Or from a terminal:
 
 ```powershell
 cd W:\projects\26VCS
 .\.venv\Scripts\Activate.ps1
-voice-cloning-studio
+voice-cloning-studio          # or: python -m voiceCloningStudio.main
 ```
 
-Or without the script entry point:
+The status bar shows which device is used, for example **Device: GPU - NVIDIA TITAN RTX**.
 
-```powershell
-python -m voiceCloningStudio.main
-```
+## Using it
 
-Or just double-click **`runApp.cmd`** in the project folder (needs the one-time setup done first).
+1. **Voice tab:** click **Load Audio File...** (WAV, MP3, M4A, FLAC, OGG) or **Record** and
+   speak for 6 to 30 seconds, then **Stop Recording**. Use **Play** to check it.
+2. Optionally click **Save Clip As Profile...** to keep the voice under a name. Pick a saved
+   voice later with **Use Selected Voice** (or double-click it); rename or delete it there too.
+3. **Generate tab:** type or paste your text, choose the language and speed, tick the consent
+   box, and click **Generate Speech**. Long text is spoken sentence by sentence; the progress
+   bar counts sentences and **Cancel** stops after the current one.
+4. **Play Result** to listen, **Export...** to save it as WAV, or MP3 when ffmpeg is installed.
+
+The first generation downloads the voice model (about 2 GB) and takes a while; after that the
+model loads in seconds and stays loaded until you close the app.
+
+## Where things are stored
+
+| What | Where |
+|------|-------|
+| App libraries | `.venv` in this folder |
+| Saved voices, settings, log | `%APPDATA%\Voice Cloning Studio` (`voices`, `settings.ini`, `voiceCloningStudio.log`) |
+| Voice model (about 2 GB) | `%USERPROFILE%\.cache\huggingface\hub\models--tts-hub--XTTS-v2` (downloaded on first use) |
 
 ## Tests and lint
 
 ```powershell
+$env:QT_QPA_PLATFORM = "offscreen"   # keeps test windows off the screen
 pytest
 ruff check src tests
 ```
+
+The tests use stand-ins for the model, microphone, and speakers, so they run in seconds and
+need no graphics card.
 
 ## Structure
 
 | Layer | Folder | Purpose |
 |-------|--------|---------|
-| Entry | `src/voiceCloningStudio/main.py` | Start `QApplication`, show main window |
-| Config | `src/voiceCloningStudio/appConfig.py` | Paths, defaults, app metadata |
+| Entry | `src/voiceCloningStudio/main.py` | Start logging and `QApplication`, show main window |
+| Config | `src/voiceCloningStudio/appConfig.py` | Paths, defaults, languages, model name |
 | UI | `src/voiceCloningStudio/ui/` | Widgets and dialogs only |
 | Services | `src/voiceCloningStudio/services/` | Business logic (no Qt widgets) |
 | Models | `src/voiceCloningStudio/models/` | Plain Python data types |
+
+Voice cloning feature:
+
+| File | Role |
+|------|------|
+| `services/voiceCloning/xttsEngine.py` | Loads XTTS v2 once, analyses the reference voice, speaks one chunk |
+| `services/voiceCloning/synthesisService.py` | Splits the script, speaks each sentence, joins with short pauses |
+| `services/voiceCloning/synthesisWorker.py` | QThread running a synthesis with progress and cancel |
+| `services/voiceCloning/textSplitter.py` | Sentence splitting for English, French, and similar languages |
+| `services/voiceCloning/audioFileService.py` | Read/write WAV, MP3 and M4A via ffmpeg, join clips |
+| `services/voiceCloning/recorderService.py` | Microphone recording (sounddevice) |
+| `services/voiceCloning/playbackService.py` | Playback (sounddevice) |
+| `services/voiceCloning/voiceProfileService.py` | Saved voices on disk |
+| `services/voiceCloning/deviceService.py` | GPU or CPU |
+| `services/backgroundTask.py` | Short jobs off the interface thread |
+| `ui/voiceCloning/voiceTab.py`, `referenceVoiceView.py`, `voiceProfilesView.py` | Voice tab |
+| `ui/voiceCloning/generateView.py` | Generate tab |
+
+Chinese, Japanese, and Korean are XTTS languages too, but they need extra text-processing
+packages and are left out of the language list for now.
 
 See `AGENTS.md` for architecture and naming conventions (for you and AI agents).
 

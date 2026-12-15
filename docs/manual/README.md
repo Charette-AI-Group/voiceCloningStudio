@@ -1,32 +1,58 @@
 # Voice Cloning Studio — user manual
 
-**Replace this page.** It ships with the template so that **Help > User Manual** opens
-something real from the first run instead of failing, and so there is an obvious place for the
-manual to go. `appConfig.manualPath` points here.
+Voice Cloning Studio reads text aloud in a voice cloned from a short recording. It runs entirely
+on your PC.
 
-## Publishing it
+**Please clone only voices you have permission to use**, such as your own. The voice model
+(Coqui XTTS v2) is licensed for non-commercial use only.
 
-Left as it is, the menu item opens this file from the checkout and makes no network request.
-Once the manual is pushed somewhere that renders markdown — GitHub renders the screenshots that
-a local `.md` opened in a text editor cannot — set `manualUrl` in `appConfig.py`:
+## 1. Choose a voice (Voice tab)
 
-```python
-manualUrl = f"{repoUrl}/blob/main/docs/manual/README.md"
-```
+- **Load Audio File...** opens a recording of the voice: WAV, MP3, M4A, FLAC, or OGG.
+- **Record** records from your microphone. Speak naturally for 6 to 30 seconds, then press
+  **Stop Recording**. The timer shows how long you have been speaking.
+- **Play** and **Stop** let you listen to the clip.
 
-The published copy then becomes the preferred one, with this file as the offline fallback. The
-app checks whether the published copy actually answers before sending anyone to it, off the
-interface thread, so a machine with no signal gets the local copy rather than a browser error.
+Tips for a good clone: one speaker, a quiet room, no music, and natural sentences rather than
+single words. The status bar tells you when a clip is shorter or longer than ideal.
 
-## A shape that works
+### Voice profiles
 
-One page per task, in the order somebody meets them, with an index here. Written for the person
-using the app, not the person maintaining it.
+- **Save Clip As Profile...** keeps the current clip under a name.
+- **Use Selected Voice** (or a double-click) makes a saved voice the current one.
+- **Rename...** and **Delete** manage the list.
 
-| # | Page | What it covers |
-|---|------|----------------|
-| 1 | `getting-started.md` | Installing and first run |
-| 2 | `<your-first-task>.md` | The thing the app is actually for |
+## 2. Write and generate (Generate tab)
 
-Screenshots live beside the pages. Keep them current: a screenshot of an older layout is worse
-than no screenshot, because it is believed.
+1. Type or paste your text. Each line and each sentence is spoken in turn, with a short pause
+   between sentences.
+2. Choose the **Language** of the text (English by default; French and 12 others available) and
+   the **Speed** (1.00x is normal).
+3. Tick **I Have Permission To Clone This Voice**. Generating stays disabled until you do.
+4. Click **Generate Speech**. The progress bar counts sentences; **Cancel** stops after the
+   sentence being spoken.
+
+The very first time, the app downloads the voice model (about 2 GB); the status bar says so.
+After that it loads in a few seconds and stays loaded while the app is open.
+
+## 3. Listen and save
+
+- **Play Result** plays the generated speech; **Stop** stops it.
+- **Export...** saves it as a WAV file, or as MP3 when ffmpeg is installed (the tab says
+  which formats are available).
+
+The **File** menu has shortcuts: **New Script** (Ctrl+N) clears the text, **Open Reference
+Audio...** (Ctrl+O) loads a voice clip, and **Export Result...** (Ctrl+S) saves the result.
+
+## Status bar and errors
+
+The right side of the status bar shows where the model runs: **GPU - (card name)** or
+**CPU**. On the CPU each sentence can take 15 to 60 seconds; on a graphics card, a few seconds.
+
+Problems (a file that cannot be read, a missing microphone, a failed download) open a dialog
+that explains what happened and what to try.
+
+## Where your data is
+
+Saved voices and settings are in `%APPDATA%\Voice Cloning Studio`; the voice model is in
+`%USERPROFILE%\.cache\huggingface\hub`. Nothing is uploaded anywhere.
