@@ -8,13 +8,18 @@ from voiceCloningStudio.services.voiceCloning import xttsEngine
 from voiceCloningStudio.services.voiceCloning.xttsEngine import XttsEngine
 
 
-def testModelDirectoryFollowsTtsHome(monkeypatch, tmp_path) -> None:
-    monkeypatch.setenv("TTS_HOME", str(tmp_path))
+def testModelIsFoundInTheHuggingFaceCache(tmp_path) -> None:
+    pytest.importorskip("huggingface_hub")
+    assert not xttsEngine.isModelDownloaded("tts-hub/XTTS-v2", cacheDir=tmp_path)
 
-    folder = xttsEngine.modelDirectory("tts_models/multilingual/multi-dataset/xtts_v2")
+    repo = tmp_path / "models--tts-hub--XTTS-v2"
+    (repo / "refs").mkdir(parents=True)
+    (repo / "refs" / "main").write_text("abc123", encoding="utf-8")
+    snapshot = repo / "snapshots" / "abc123"
+    snapshot.mkdir(parents=True)
+    (snapshot / "model.pth").write_bytes(b"weights")
 
-    assert folder == tmp_path / "tts" / "tts_models--multilingual--multi-dataset--xtts_v2"
-    assert not xttsEngine.isModelDownloaded("tts_models/multilingual/multi-dataset/xtts_v2")
+    assert xttsEngine.isModelDownloaded("tts-hub/XTTS-v2", cacheDir=tmp_path)
 
 
 def testAnUnloadedEngineRefusesToSpeak() -> None:

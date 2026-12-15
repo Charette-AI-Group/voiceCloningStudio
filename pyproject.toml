@@ -15,6 +15,9 @@ dependencies = [
     "torchcodec>=0.9",
     # Imported by coqui-tts 0.28 (text punctuation) but missing from its own dependencies.
     "six>=1.16",
+    # transformers 5 changed generation caching and breaks XTTS with
+    # "'NoneType' object has no attribute 'get_seq_length'".
+    "transformers>=4.57,<5",
     "numpy>=1.26",
     "soundfile>=0.12",
     "sounddevice>=0.5",

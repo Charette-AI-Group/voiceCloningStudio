@@ -22,19 +22,21 @@ logger = logging.getLogger(__name__)
 defaultSampleRate = 24000
 
 
-def modelDirectory(modelName: str = appConfig.xttsModelName) -> Path:
-    """Where coqui-tts keeps a downloaded model, mirroring its own lookup."""
-    home = os.environ.get("TTS_HOME") or os.environ.get("XDG_DATA_HOME")
-    if home:
-        base = Path(home).expanduser()
-    else:
-        base = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local")))
-    return base / "tts" / modelName.replace("/", "--")
+def isModelDownloaded(
+    repoId: str = appConfig.xttsRepoId, cacheDir: Path | None = None
+) -> bool:
+    """Whether the model is already in the Hugging Face cache, where coqui-tts fetches it.
 
-
-def isModelDownloaded(modelName: str = appConfig.xttsModelName) -> bool:
-    folder = modelDirectory(modelName)
-    return (folder / "model.pth").is_file() and (folder / "config.json").is_file()
+    Only decides which status message to show, so any doubt answers no.
+    """
+    try:
+        from huggingface_hub import try_to_load_from_cache
+    except ImportError:
+        return False
+    found = try_to_load_from_cache(
+        repoId, "model.pth", cache_dir=str(cacheDir) if cacheDir else None
+    )
+    return isinstance(found, str) and Path(found).is_file()
 
 
 def loadReferenceAudio(audioPath: str, samplingRate: int) -> Any:
