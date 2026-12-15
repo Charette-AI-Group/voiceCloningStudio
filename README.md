@@ -54,8 +54,8 @@ The status bar shows which device is used, for example **Device: GPU - NVIDIA TI
 ## Using it
 
 1. **Voice tab:** choose **File > Load Audio File...** (Ctrl+O; WAV, MP3, M4A, FLAC,
-   OGG) or click **Record** and
-   speak for 6 to 30 seconds, then **Stop Recording**. Use **Play** to check it. The
+   OGG) or click **Record** and read the **Text To Read** passage aloud (an example, or your
+   own text, remembered between runs) for 6 to 30 seconds, then **Stop Recording**. Use **Play** to check it. The
    **Microphone** list picks which input to record from (System Default or a specific mic,
    remembered between runs); **Refresh** finds a USB microphone plugged in later.
 2. Optionally click **Save Clip As Profile...** to keep the voice under a name. Pick a saved
@@ -114,6 +114,7 @@ Voice cloning feature:
 | `services/backgroundTask.py` | Short jobs off the interface thread |
 | `ui/voiceCloning/voiceTab.py`, `referenceVoiceView.py`, `voiceProfilesView.py` | Voice tab |
 | `ui/voiceCloning/microphonePickerView.py` | Microphone list and Refresh button |
+| `ui/voiceCloning/readAloudView.py`, `services/voiceCloning/readAloudService.py` | Text to read while recording, saved in the settings |
 | `ui/voiceCloning/generateView.py` | Generate tab |
 
 Languages: `services/languageService.py` holds the current language (saved in the settings

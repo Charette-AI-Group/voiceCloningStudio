@@ -395,4 +395,23 @@ strings: dict[str, tuple[str, str]] = {
         "Could not list the microphones on this PC.\n\n{detail}",
         "Impossible de lister les micros de ce PC.\n\n{detail}",
     ),
+    # Text to read aloud while recording (Voice tab, Reference Clip)
+    "readAloudLabel": ("&Text To Read:", "&Texte à lire :"),
+    "readAloudTooltip": (
+        "Read this aloud while recording. Type or paste your own text; it is kept for next time.",
+        "Lisez ce texte à voix haute pendant l'enregistrement. Tapez ou collez le vôtre ; il est conservé pour la prochaine fois.",
+    ),
+    "buttonRestoreExample": ("Restore Example", "Rétablir l'exemple"),
+    "restoreExampleTooltip": (
+        "Replace the text with the example passage.",
+        "Remplacer le texte par le passage d'exemple.",
+    ),
+    "readAloudExample": (
+        "On a bright and breezy morning in early June, Stella walked down to the old harbor to buy fresh bread, sweet plums and a jar of thick honey. "
+        "The fishermen were laughing, a dog barked at the gulls, and a quiet boy played a cheerful tune on his violin. "
+        "Would you believe it? By noon the sky had turned gray, but nobody seemed to mind the soft, warm rain.",
+        "Par un matin clair et venteux du début de juin, Juliette est descendue au vieux port pour acheter du pain frais, des prunes sucrées et un pot de miel épais. "
+        "Les pêcheurs riaient, un chien aboyait après les mouettes, et un garçon tranquille jouait un air joyeux au violon. "
+        "Le croiriez-vous ? À midi, le ciel était devenu gris, mais personne ne semblait gêné par cette pluie douce et tiède.",
+    ),
 }

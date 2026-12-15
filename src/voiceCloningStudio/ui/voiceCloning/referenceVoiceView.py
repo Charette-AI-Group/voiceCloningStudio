@@ -32,6 +32,7 @@ from voiceCloningStudio.services.voiceCloning.recorderService import (
     RecordingError,
 )
 from voiceCloningStudio.ui.voiceCloning.microphonePickerView import MicrophonePickerView
+from voiceCloningStudio.ui.voiceCloning.readAloudView import ReadAloudView
 from voiceCloningStudio.ui.widgets.reportingView import ReportingView
 
 # Shorter than this is a slip of the button, not a voice sample.
@@ -78,6 +79,7 @@ class ReferenceVoiceView(ReportingView):
         self.microphonePicker.statusMessage.connect(self.statusMessage)
         self.microphonePicker.errorMessage.connect(self.errorMessage)
         self.microphonePicker.availabilityChanged.connect(self.onMicrophoneAvailability)
+        self.readAloudView = ReadAloudView()
         self.recordButton = self.makeButton("recordButton", self.onRecordClicked)
         self.playButton = self.makeButton("playButton", self.onPlayClicked)
         self.stopButton = self.makeButton("stopButton", self.playback.stop)
@@ -97,6 +99,7 @@ class ReferenceVoiceView(ReportingView):
         self.group = QGroupBox()
         groupLayout = QVBoxLayout(self.group)
         groupLayout.addWidget(self.microphonePicker)
+        groupLayout.addWidget(self.readAloudView)
         groupLayout.addLayout(buttons)
         groupLayout.addWidget(self.clipInfoLabel)
         groupLayout.addWidget(self.hintLabel)
@@ -288,4 +291,5 @@ class ReferenceVoiceView(ReportingView):
             self.recorder.stop()
         self.playback.stop()
         self.microphonePicker.shutdown()
+        self.readAloudView.shutdown()
         self.tasks.waitForAll()

@@ -13,6 +13,10 @@ on your PC.
 - **Microphone** lists the microphones on this PC. **System Default** follows the Windows sound
   settings; pick another to record with it (the choice is remembered). After plugging in a USB
   microphone, click **Refresh** to see it.
+- **Text To Read** holds a passage to read aloud while recording. It starts with an example
+  (about 25 seconds, in the interface language); type or paste your own text instead. Your text
+  is saved and comes back the next time the app opens, and changing the language leaves it alone.
+  **Restore Example** puts the example back.
 - **Record** records from the chosen microphone. Speak naturally for 6 to 30 seconds, then press
   **Stop Recording**. The timer shows how long you have been speaking.
 - **Play** and **Stop** let you listen to the clip.

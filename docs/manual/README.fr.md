@@ -13,6 +13,10 @@ de voix (Coqui XTTS v2) est sous licence d'usage non commercial uniquement.
 - **Micro** liste les micros de ce PC. **Par défaut du système** suit les paramètres audio de
   Windows ; choisissez-en un autre pour enregistrer avec lui (le choix est conservé). Après avoir
   branché un micro USB, cliquez sur **Actualiser** pour le voir.
+- **Texte à lire** contient un passage à lire à voix haute pendant l'enregistrement. Il commence
+  par un exemple (environ 25 secondes, dans la langue de l'interface) ; tapez ou collez votre
+  propre texte à la place. Votre texte est conservé et revient à la prochaine ouverture, et un
+  changement de langue n'y touche pas. **Rétablir l'exemple** remet l'exemple.
 - **Enregistrer** enregistre depuis le micro choisi. Parlez naturellement de 6 à 30 secondes, puis
   appuyez sur **Arrêter l'enregistrement**.
 - **Écouter** et **Arrêter** permettent d'écouter l'extrait.
