@@ -47,6 +47,17 @@ La toute première fois, l'application télécharge le modèle de voix (environ 
 d'état l'indique. Ensuite, il se charge en quelques secondes et reste chargé tant que
 l'application est ouverte.
 
+### Choisir un modèle de voix
+
+La liste **Modèle** choisit quel modèle de voix lit votre texte. **XTTS v2** est intégré. Les
+autres (**Chatterbox Multilingual**, **F5-TTS**, **Zonos**, **OpenVoice V2**) sont facultatifs :
+choisissez-en un marqué *(non installé)* et cliquez sur **Installer...**. Le téléchargement peut
+faire plusieurs gigaoctets ; si la connexion coupe, cliquez de nouveau sur **Installer...** et il
+reprend là où il s'est arrêté. Une courte description et la licence du modèle s'affichent sous la
+liste. Chatterbox, Zonos et OpenVoice sont libres pour tout usage ; XTTS v2 et F5-TTS sont
+réservés à un usage non commercial. Chatterbox n'a pas de réglage de vitesse : il suit le rythme
+de la voix de référence.
+
 ## 3. Écouter et enregistrer
 
 - **Écouter le résultat** lit la parole générée ; **Arrêter** l'interrompt.

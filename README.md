@@ -2,7 +2,7 @@
 
 Clone a voice from a short recording and have it read any text aloud, on your own PC.
 Everything runs locally: your recordings, saved voices, and generated audio never leave
-your computer. The voice model is Coqui XTTS v2 (via the `coqui-tts` package), which
+your computer. The built-in voice model is Coqui XTTS v2 (via the `coqui-tts` package), which
 clones a voice from 6 to 30 seconds of speech. The app works in **English and French**:
 **Options > Language** switches the whole interface live, and generated speech follows the
 same language automatically (the choice is remembered; the first run uses French only when
@@ -67,6 +67,28 @@ The status bar shows which device is used, for example **Device: GPU - NVIDIA TI
 
 The first generation downloads the voice model (about 2 GB) and takes a while; after that the
 model loads in seconds and stays loaded until you close the app.
+
+## Extra voice models
+
+The **Model** list on the Generate tab chooses which voice model speaks the text:
+
+| Model | Licence | Notes |
+|-------|---------|-------|
+| Coqui XTTS v2 | Coqui Public Model License, non-commercial | Built in; nothing extra to install |
+| Chatterbox Multilingual (Resemble AI) | MIT | Very natural speech; adds an inaudible watermark; no speed setting |
+| F5-TTS | CC BY-NC 4.0, non-commercial | English uses the official model, French a community model (RASPIAUDIO); transcribes the reference clip with Whisper first |
+| Zonos (Zyphra) | Apache 2.0 | Expressive speech; speed changes the speaking rate |
+| OpenVoice V2 (MyShell) with MeloTTS | MIT | Fast and light; a MeloTTS voice takes on the tone of your clip |
+
+XTTS v2 is always available. The others are optional: choose one and click **Install...**.
+The install creates `engines\<model>\.venv` with the Python 3.12 already on the PC and
+PyTorch 2.6 for CUDA 12.4, so the app's own environment (Python 3.14) is never touched.
+Each model then runs in its own process. Downloads resume after a dropped connection, and
+`setupEngine.cmd chatterbox` (or `f5tts`, `zonos`, `openvoice`) does the same install from a
+terminal. The model files go to the Hugging Face cache; once installed, models run offline.
+PyTorch (about 2.5 GB) is downloaded once and shared by all extra models.
+
+Only clone voices you have permission to use, whichever model you choose.
 
 ## Where things are stored
 

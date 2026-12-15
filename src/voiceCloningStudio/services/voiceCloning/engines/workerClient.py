@@ -56,7 +56,10 @@ class WorkerEngine:
 
     def start(self) -> None:
         appConfig.engineLogsDir.mkdir(parents=True, exist_ok=True)
-        environment = dict(os.environ, PYTHONUNBUFFERED="1", HF_HUB_DISABLE_SYMLINKS_WARNING="1")
+        environment = dict(os.environ, PYTHONUNBUFFERED="1", HF_HUB_DISABLE_SYMLINKS_WARNING="1",
+            # Setup already fetched the model files; offline, a missing file fails
+            # at once instead of hanging on a dropped connection.
+            HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
         ffmpeg = audioFileService.findFfmpeg()
         if ffmpeg is not None:  # Some engines decode audio through ffmpeg on the PATH.
             environment["PATH"] = str(Path(ffmpeg).parent) + os.pathsep + environment["PATH"]

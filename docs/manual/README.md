@@ -43,6 +43,16 @@ single words. The status bar tells you when a clip is shorter or longer than ide
 The very first time, the app downloads the voice model (about 2 GB); the status bar says so.
 After that it loads in a few seconds and stays loaded while the app is open.
 
+### Choosing a voice model
+
+The **Model** list picks which voice model speaks your text. **XTTS v2** is built in. The
+others (**Chatterbox Multilingual**, **F5-TTS**, **Zonos**, **OpenVoice V2**) are optional:
+choose one marked *(Not Installed)* and click **Install...**. The download can be several
+gigabytes; if the connection drops, click **Install...** again and it continues where it
+stopped. A short description and the model's licence appear under the list. Chatterbox,
+Zonos and OpenVoice are free for any use; XTTS v2 and F5-TTS are for non-commercial use
+only. Chatterbox has no speed setting: it follows the pace of the reference voice.
+
 ## 3. Listen and save
 
 - **Play Result** plays the generated speech; **Stop** stops it.
