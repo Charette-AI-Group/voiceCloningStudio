@@ -54,7 +54,9 @@ The status bar shows which device is used, for example **Device: GPU - NVIDIA TI
 ## Using it
 
 1. **Voice tab:** click **Load Audio File...** (WAV, MP3, M4A, FLAC, OGG) or **Record** and
-   speak for 6 to 30 seconds, then **Stop Recording**. Use **Play** to check it.
+   speak for 6 to 30 seconds, then **Stop Recording**. Use **Play** to check it. The
+   **Microphone** list picks which input to record from (System Default or a specific mic,
+   remembered between runs); **Refresh** finds a USB microphone plugged in later.
 2. Optionally click **Save Clip As Profile...** to keep the voice under a name. Pick a saved
    voice later with **Use Selected Voice** (or double-click it); rename or delete it there too.
 3. **Generate tab:** type or paste your text, choose the speed, tick the consent
@@ -104,11 +106,13 @@ Voice cloning feature:
 | `services/voiceCloning/textSplitter.py` | Sentence splitting with English or French rules |
 | `services/voiceCloning/audioFileService.py` | Read/write WAV, MP3 and M4A via ffmpeg, join clips |
 | `services/voiceCloning/recorderService.py` | Microphone recording (sounddevice) |
+| `services/voiceCloning/microphoneService.py` | Lists microphones (one per device, via WASAPI), rescans, remembers the choice |
 | `services/voiceCloning/playbackService.py` | Playback (sounddevice) |
 | `services/voiceCloning/voiceProfileService.py` | Saved voices on disk |
 | `services/voiceCloning/deviceService.py` | GPU or CPU |
 | `services/backgroundTask.py` | Short jobs off the interface thread |
 | `ui/voiceCloning/voiceTab.py`, `referenceVoiceView.py`, `voiceProfilesView.py` | Voice tab |
+| `ui/voiceCloning/microphonePickerView.py` | Microphone list and Refresh button |
 | `ui/voiceCloning/generateView.py` | Generate tab |
 
 Languages: `services/languageService.py` holds the current language (saved in the settings

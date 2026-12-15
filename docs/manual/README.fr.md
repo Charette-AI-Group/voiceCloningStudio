@@ -9,7 +9,10 @@ de voix (Coqui XTTS v2) est sous licence d'usage non commercial uniquement.
 ## 1. Choisir une voix (onglet Voix)
 
 - **Charger un fichier audio...** ouvre un enregistrement de la voix : WAV, MP3, M4A, FLAC ou OGG.
-- **Enregistrer** enregistre depuis votre micro. Parlez naturellement de 6 à 30 secondes, puis
+- **Micro** liste les micros de ce PC. **Par défaut du système** suit les paramètres audio de
+  Windows ; choisissez-en un autre pour enregistrer avec lui (le choix est conservé). Après avoir
+  branché un micro USB, cliquez sur **Actualiser** pour le voir.
+- **Enregistrer** enregistre depuis le micro choisi. Parlez naturellement de 6 à 30 secondes, puis
   appuyez sur **Arrêter l'enregistrement**.
 - **Écouter** et **Arrêter** permettent d'écouter l'extrait.
 

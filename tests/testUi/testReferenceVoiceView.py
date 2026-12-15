@@ -15,10 +15,12 @@ class FakeRecorder:
         self.failure = failure
         self.isRecording = False
         self.elapsedSeconds = 0.0
+        self.microphones: list = []
 
-    def start(self) -> None:
+    def start(self, microphone=None) -> None:
         if self.failure is not None:
             raise self.failure
+        self.microphones.append(microphone)
         self.isRecording = True
 
     def stop(self):
@@ -31,6 +33,8 @@ def makeView(qtbot, fakePlayback):
     def make(recorder: FakeRecorder | None = None) -> ReferenceVoiceView:
         view = ReferenceVoiceView(recorder or FakeRecorder(), fakePlayback)
         qtbot.addWidget(view)
+        picker = view.microphonePicker
+        qtbot.waitUntil(lambda: picker.hasLoaded and not picker.isScanning, timeout=5000)
         return view
 
     return make
@@ -104,3 +108,31 @@ def testPlayUsesTheSpeakers(makeView, toneClip, fakePlayback) -> None:
     view.playButton.click()
 
     assert fakePlayback.played == [view.clip]
+
+
+def testRecordingUsesTheChosenMicrophone(makeView, toneClip) -> None:
+    recorder = FakeRecorder(clip=toneClip(8.0))
+    view = makeView(recorder)
+    combo = view.microphonePicker.microphoneCombo
+    combo.setCurrentIndex(combo.findText("Headset Microphone (USB Audio)"))
+
+    view.recordButton.click()
+
+    assert recorder.microphones[0].name == "Headset Microphone (USB Audio)"
+    assert recorder.microphones[0].hostApi == "Windows WASAPI"
+    assert not view.microphonePicker.refreshButton.isEnabled()
+    view.recordButton.click()
+    assert view.microphonePicker.refreshButton.isEnabled()
+
+
+def testRecordWaitsForAMicrophone(qtbot, fakePlayback, fakeSoundDevice) -> None:
+    fakeSoundDevice.devices = []
+    view = ReferenceVoiceView(FakeRecorder(), fakePlayback)
+    qtbot.addWidget(view)
+
+    with qtbot.waitSignal(view.statusMessage, timeout=5000) as blocker:
+        pass
+
+    assert "No microphone found" in blocker.args[0]
+    assert not view.recordButton.isEnabled()
+    assert view.loadButton.isEnabled()

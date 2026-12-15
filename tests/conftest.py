@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QApplication
 from voiceCloningStudio import appConfig
 from voiceCloningStudio.models.voiceModels import AudioClip, DeviceInfo
 from voiceCloningStudio.services import languageService
-from voiceCloningStudio.services.voiceCloning import deviceService
+from voiceCloningStudio.services.voiceCloning import deviceService, microphoneService
 
 
 @pytest.fixture(scope="session")
@@ -45,6 +45,55 @@ def isolatedVoiceData(tmp_path, monkeypatch):
 def fakeDeviceCheck(monkeypatch):
     """The real check imports torch, which takes seconds; windows under test get a CPU."""
     monkeypatch.setattr(deviceService, "detectDevice", lambda: DeviceInfo("cpu", "Test"))
+
+
+def inputDevice(name: str, hostApi: int, inputs: int = 2) -> dict:
+    return {"name": name, "hostapi": hostApi, "max_input_channels": inputs}
+
+
+class FakeSoundDevice:
+    """Stands in for sounddevice's device list: an MME and a WASAPI view of two mics."""
+
+    def __init__(self) -> None:
+        self.hostApis = [
+            {"name": "MME", "default_input_device": 1},
+            {"name": "Windows WASAPI", "default_input_device": 3},
+        ]
+        self.devices = [
+            inputDevice("Microsoft Sound Mapper - Input", 0),
+            inputDevice("Microphone (HD Pro Webcam C920)", 0),
+            inputDevice("Speakers (Realtek Audio)", 1, inputs=0),
+            inputDevice("Microphone (HD Pro Webcam C920)", 1),
+            inputDevice("Headset Microphone (USB Audio)", 1),
+        ]
+        self.restarts = 0
+        self.stopCount = 0
+        self.failWith: Exception | None = None
+
+    def query_hostapis(self) -> list[dict]:
+        if self.failWith is not None:
+            raise self.failWith
+        return self.hostApis
+
+    def query_devices(self) -> list[dict]:
+        return self.devices
+
+    def stop(self) -> None:
+        self.stopCount += 1
+
+    def _terminate(self) -> None:
+        self.restarts += 1
+
+    def _initialize(self) -> None:
+        pass
+
+
+@pytest.fixture(autouse=True)
+def fakeSoundDevice(monkeypatch) -> FakeSoundDevice:
+    """No test lists, or restarts, the real audio devices."""
+    fake = FakeSoundDevice()
+    monkeypatch.setattr(microphoneService, "loadBackend", lambda: fake)
+    return fake
 
 
 @pytest.fixture(autouse=True)

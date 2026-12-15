@@ -14,23 +14,37 @@ from typing import Any
 import numpy as np
 
 from voiceCloningStudio import appConfig
-from voiceCloningStudio.models.voiceModels import AudioClip
+from voiceCloningStudio.models.voiceModels import AudioClip, MicrophoneInfo
 from voiceCloningStudio.services.languageService import tr
+from voiceCloningStudio.services.voiceCloning.microphoneService import wasapiName
 
 logger = logging.getLogger(__name__)
 
-StreamFactory = Callable[[int, Callable[..., None]], Any]
+StreamFactory = Callable[[int, Callable[..., None], MicrophoneInfo | None], Any]
 
 
 class RecordingError(Exception):
     """The microphone could not be opened or used."""
 
 
-def openInputStream(sampleRate: int, callback: Callable[..., None]) -> Any:
+def openInputStream(
+    sampleRate: int, callback: Callable[..., None], microphone: MicrophoneInfo | None = None
+) -> Any:
+    """A mono stream from the microphone, or from the system default when None."""
     import sounddevice
 
+    device = None if microphone is None else microphone.index
+    extraSettings = None
+    if microphone is not None and microphone.hostApi == wasapiName:
+        # Shared-mode WASAPI only opens at the device's own rate unless told to convert.
+        extraSettings = sounddevice.WasapiSettings(auto_convert=True)
     return sounddevice.InputStream(
-        samplerate=sampleRate, channels=1, dtype="float32", callback=callback
+        samplerate=sampleRate,
+        channels=1,
+        dtype="float32",
+        device=device,
+        extra_settings=extraSettings,
+        callback=callback,
     )
 
 
@@ -56,14 +70,14 @@ class RecorderService:
         with self.lock:
             return self.frameCount / self.sampleRate
 
-    def start(self) -> None:
+    def start(self, microphone: MicrophoneInfo | None = None) -> None:
         if self.stream is not None:
             return
         with self.lock:
             self.blocks = []
             self.frameCount = 0
         try:
-            stream = self.streamFactory(self.sampleRate, self.onAudio)
+            stream = self.streamFactory(self.sampleRate, self.onAudio, microphone)
             stream.start()
         except Exception as error:  # PortAudio raises its own types and OSError.
             raise RecordingError(tr("microphoneFailed", detail=error)) from error

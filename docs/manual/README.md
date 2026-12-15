@@ -9,7 +9,10 @@ on your PC.
 ## 1. Choose a voice (Voice tab)
 
 - **Load Audio File...** opens a recording of the voice: WAV, MP3, M4A, FLAC, or OGG.
-- **Record** records from your microphone. Speak naturally for 6 to 30 seconds, then press
+- **Microphone** lists the microphones on this PC. **System Default** follows the Windows sound
+  settings; pick another to record with it (the choice is remembered). After plugging in a USB
+  microphone, click **Refresh** to see it.
+- **Record** records from the chosen microphone. Speak naturally for 6 to 30 seconds, then press
   **Stop Recording**. The timer shows how long you have been speaking.
 - **Play** and **Stop** let you listen to the clip.
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import QTimer, Signal
@@ -16,7 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from voiceCloningStudio import appConfig
-from voiceCloningStudio.models.voiceModels import AudioClip, VoiceProfile
+from voiceCloningStudio.models.voiceModels import AudioClip, MicrophoneList, VoiceProfile
 from voiceCloningStudio.services import languageService
 from voiceCloningStudio.services.backgroundTask import TaskTracker
 from voiceCloningStudio.services.languageService import tr
@@ -30,6 +31,7 @@ from voiceCloningStudio.services.voiceCloning.recorderService import (
     RecorderService,
     RecordingError,
 )
+from voiceCloningStudio.ui.voiceCloning.microphonePickerView import MicrophonePickerView
 from voiceCloningStudio.ui.widgets.reportingView import ReportingView
 
 # Shorter than this is a slip of the button, not a voice sample.
@@ -48,9 +50,11 @@ class ReferenceVoiceView(ReportingView):
         self,
         recorder: RecorderService | None = None,
         playback: PlaybackService | None = None,
+        microphoneLister: Callable[[bool], MicrophoneList] | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
+        self.microphoneLister = microphoneLister
         self.recorder = recorder or RecorderService()
         self.playback = playback or PlaybackService()
         self.tasks = TaskTracker(self)
@@ -66,6 +70,10 @@ class ReferenceVoiceView(ReportingView):
         languageService.notifier.languageChanged.connect(self.onLanguageChanged)
 
     def buildLayout(self) -> None:
+        self.microphonePicker = MicrophonePickerView(self.microphoneLister)
+        self.microphonePicker.statusMessage.connect(self.statusMessage)
+        self.microphonePicker.errorMessage.connect(self.errorMessage)
+        self.microphonePicker.availabilityChanged.connect(self.onMicrophoneAvailability)
         self.loadButton = self.makeButton("loadButton", self.onLoadClicked)
         self.recordButton = self.makeButton("recordButton", self.onRecordClicked)
         self.playButton = self.makeButton("playButton", self.onPlayClicked)
@@ -85,6 +93,7 @@ class ReferenceVoiceView(ReportingView):
 
         self.group = QGroupBox()
         groupLayout = QVBoxLayout(self.group)
+        groupLayout.addWidget(self.microphonePicker)
         groupLayout.addLayout(buttons)
         groupLayout.addWidget(self.clipInfoLabel)
         groupLayout.addWidget(self.hintLabel)
@@ -131,9 +140,14 @@ class ReferenceVoiceView(ReportingView):
         recording = self.recorder.isRecording
         hasClip = self.clip is not None
         self.loadButton.setEnabled(not recording)
+        self.recordButton.setEnabled(recording or self.microphonePicker.isReady)
         self.recordButton.setText(tr("buttonStopRecording") if recording else tr("buttonRecord"))
         self.playButton.setEnabled(hasClip and not recording)
         self.stopButton.setEnabled(hasClip and not recording)
+
+    def onMicrophoneAvailability(self, _available: bool) -> None:
+        if hasattr(self, "playButton"):  # The picker reports once before the buttons exist.
+            self.updateButtons()
 
     def askOpenPath(self) -> Path | None:
         path, _ = QFileDialog.getOpenFileName(
@@ -219,10 +233,11 @@ class ReferenceVoiceView(ReportingView):
             return
         self.playback.stop()
         try:
-            self.recorder.start()
+            self.recorder.start(self.microphonePicker.currentMicrophone())
         except RecordingError as error:
             self.reportError(tr("recordingFailedTitle"), str(error))
             return
+        self.microphonePicker.setRecording(True)
         self.recordTimeLabel.setText(formatDuration(0))
         self.recordTimer.start()
         self.updateButtons()
@@ -237,6 +252,7 @@ class ReferenceVoiceView(ReportingView):
     def stopRecording(self) -> None:
         self.recordTimer.stop()
         clip = self.recorder.stop()
+        self.microphonePicker.setRecording(False)
         self.recordTimeLabel.setText(formatDuration(clip.durationSeconds))
         self.updateButtons()
         if clip.durationSeconds < minRecordingSeconds:
@@ -261,4 +277,5 @@ class ReferenceVoiceView(ReportingView):
         if self.recorder.isRecording:
             self.recorder.stop()
         self.playback.stop()
+        self.microphonePicker.shutdown()
         self.tasks.waitForAll()

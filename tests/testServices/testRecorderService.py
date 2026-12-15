@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from voiceCloningStudio.models.voiceModels import MicrophoneInfo
 from voiceCloningStudio.services.voiceCloning.recorderService import (
     RecorderService,
     RecordingError,
@@ -12,8 +13,9 @@ from voiceCloningStudio.services.voiceCloning.recorderService import (
 
 
 class FakeStream:
-    def __init__(self, sampleRate: int, callback) -> None:
+    def __init__(self, sampleRate: int, callback, microphone=None) -> None:
         self.callback = callback
+        self.microphone = microphone
         self.started = False
         self.closed = False
 
@@ -30,8 +32,8 @@ class FakeStream:
 def testRecordsBlocksIntoOneClip() -> None:
     streams: list[FakeStream] = []
 
-    def factory(sampleRate, callback):
-        streams.append(FakeStream(sampleRate, callback))
+    def factory(sampleRate, callback, microphone):
+        streams.append(FakeStream(sampleRate, callback, microphone))
         return streams[-1]
 
     recorder = RecorderService(sampleRate=1000, streamFactory=factory)
@@ -51,7 +53,7 @@ def testRecordsBlocksIntoOneClip() -> None:
 
 
 def testAMissingMicrophoneIsExplained() -> None:
-    def factory(sampleRate, callback):
+    def factory(sampleRate, callback, microphone):
         raise OSError("No Default Input Device Available")
 
     recorder = RecorderService(streamFactory=factory)
@@ -63,3 +65,21 @@ def testAMissingMicrophoneIsExplained() -> None:
 
 def testStoppingWithoutRecordingGivesAnEmptyClip() -> None:
     assert RecorderService().stop().durationSeconds == 0
+
+
+def testRecordsFromTheChosenMicrophone() -> None:
+    streams: list[FakeStream] = []
+
+    def factory(sampleRate, callback, microphone):
+        streams.append(FakeStream(sampleRate, callback, microphone))
+        return streams[-1]
+
+    headset = MicrophoneInfo("Headset Microphone (USB Audio)", 4, "Windows WASAPI")
+    recorder = RecorderService(streamFactory=factory)
+
+    recorder.start(headset)
+    recorder.stop()
+    recorder.start()
+
+    assert streams[0].microphone == headset
+    assert streams[1].microphone is None

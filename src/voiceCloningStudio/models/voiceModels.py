@@ -1,4 +1,4 @@
-"""Plain data for voice cloning: clips, profiles, requests, devices."""
+"""Plain data for voice cloning: clips, profiles, requests, devices, microphones."""
 
 from __future__ import annotations
 
@@ -58,3 +58,28 @@ class DeviceInfo:
     def isGpu(self) -> bool:
         return self.kind == "cuda"
 
+
+
+@dataclass(frozen=True)
+class MicrophoneInfo:
+    """One input device, as PortAudio lists it right now."""
+
+    name: str
+    # PortAudio's device number; only valid until the next rescan.
+    index: int
+    hostApi: str
+    isDefault: bool = False
+
+
+@dataclass(frozen=True)
+class MicrophoneList:
+    """The microphones found by one scan, each listed once."""
+
+    microphones: tuple[MicrophoneInfo, ...] = ()
+
+    @property
+    def defaultMicrophone(self) -> MicrophoneInfo | None:
+        return next((mic for mic in self.microphones if mic.isDefault), None)
+
+    def find(self, name: str) -> MicrophoneInfo | None:
+        return next((mic for mic in self.microphones if mic.name == name), None)

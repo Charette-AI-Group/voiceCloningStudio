@@ -365,4 +365,35 @@ strings: dict[str, tuple[str, str]] = {
         "A voice profile named \"{name}\" already exists. Choose another name.",
         "Un profil de voix nommé « {name} » existe déjà. Choisissez un autre nom.",
     ),
+    # Microphone choice (Voice tab, Reference Clip)
+    "microphoneLabel": ("&Microphone:", "&Micro :"),
+    "microphoneTooltip": (
+        "The microphone Record uses. System Default follows the Windows sound settings.",
+        "Le micro utilisé par Enregistrer. Par défaut du système suit les paramètres audio de Windows.",
+    ),
+    "buttonRefresh": ("Refresh", "Actualiser"),
+    "refreshTooltip": (
+        "Look for microphones again, for example after plugging in a USB microphone.",
+        "Chercher à nouveau les micros, par exemple après avoir branché un micro USB.",
+    ),
+    "microphoneSearching": ("Looking For Microphones...", "Recherche des micros..."),
+    "microphoneNone": ("No Microphone Found", "Aucun micro trouvé"),
+    "microphoneSystemDefault": ("System Default", "Par défaut du système"),
+    "microphoneSystemDefaultNamed": ("System Default ({name})", "Par défaut du système ({name})"),
+    "microphoneScanning": ("Looking for microphones...", "Recherche des micros..."),
+    "microphonesFound": ("Microphones found: {count}.", "Micros trouvés : {count}."),
+    "microphoneNoneFound": (
+        "No microphone found. Connect one, then click Refresh.",
+        "Aucun micro trouvé. Branchez-en un, puis cliquez sur Actualiser.",
+    ),
+    "microphoneMissing": (
+        "The microphone \"{name}\" is not connected; recording uses the system default until it is.",
+        "Le micro « {name} » n'est pas branché ; l'enregistrement utilise le micro par défaut d'ici là.",
+    ),
+    "microphoneChosen": ("Recording with: {name}", "Enregistrement avec : {name}"),
+    "microphoneListFailedTitle": ("Could Not List Microphones", "Impossible de lister les micros"),
+    "microphoneListFailed": (
+        "Could not list the microphones on this PC.\n\n{detail}",
+        "Impossible de lister les micros de ce PC.\n\n{detail}",
+    ),
 }
