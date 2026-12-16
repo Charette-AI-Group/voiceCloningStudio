@@ -35,6 +35,14 @@ unusedMeloModules = (
 )
 
 
+def distributePhone(phoneCount: int, wordCount: int) -> list[int]:
+    """MeloTTS's japanese.distribute_phone: spread phones evenly over the words."""
+    perWord = [0] * wordCount
+    for _ in range(phoneCount):
+        perWord[perWord.index(min(perWord))] += 1
+    return perWord
+
+
 def stubUnusedLanguages() -> None:
     def unavailable(*_args, **_kwargs):
         raise RuntimeError("Only English and French are installed.")
@@ -44,7 +52,23 @@ def stubUnusedLanguages() -> None:
         module.text_normalize = unavailable
         module.g2p = unavailable
         module.get_bert_feature = unavailable
+        module.distribute_phone = distributePhone  # English borrows it from japanese.
         sys.modules[f"melo.text.{name}"] = module
+
+
+def makeConverter(config: str, device: str):
+    """The tone color converter without its watermark.
+
+    ToneColorConverter passes enable_watermark on to a base class that rejects
+    it, and the watermark needs the wavmark package, which is not installed.
+    """
+    from openvoice.api import OpenVoiceBaseClass, ToneColorConverter
+
+    converter = ToneColorConverter.__new__(ToneColorConverter)
+    OpenVoiceBaseClass.__init__(converter, config, device=device)
+    converter.watermark_model = None
+    converter.version = getattr(converter.hps, "_version_", "v1")
+    return converter
 
 
 class OpenVoiceEngine(EngineBase):
@@ -60,13 +84,12 @@ class OpenVoiceEngine(EngineBase):
 
     def load(self, device: str) -> None:
         from huggingface_hub import hf_hub_download
-        from openvoice.api import ToneColorConverter
 
         self.channel.status("Loading OpenVoice V2...")
         self.device = device
         config = hf_hub_download(converterRepo, "converter/config.json")
         checkpoint = hf_hub_download(converterRepo, "converter/checkpoint.pth")
-        self.converter = ToneColorConverter(config, device=device, enable_watermark=False)
+        self.converter = makeConverter(config, device)
         self.converter.load_ckpt(checkpoint)
         self.sampleRate = int(self.converter.hps.data.sampling_rate)
 
@@ -114,7 +137,7 @@ def prefetch() -> None:
     for _language, (_melo, _speaker, _source, repo) in meloVoices.items():
         snapshot_download(repo)
     for repo in bertRepos:
-        snapshot_download(repo, allow_patterns=["*.json", "*.txt", "*.safetensors"])
+        snapshot_download(repo, allow_patterns=["*.json", "*.txt", "pytorch_model.bin"])
     for package in nltkPackages:
         if not nltk.download(package, quiet=True, raise_on_error=True):
             raise OSError(f"Could not download the NLTK package {package}.")
