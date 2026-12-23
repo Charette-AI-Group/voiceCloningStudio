@@ -49,6 +49,11 @@ manualPath = projectRoot / "docs" / "manual" / "README.md"
 manualUrl = ""
 # How long to wait for the published copy before falling back to the local one.
 manualTimeoutSeconds = 3.0
+# The manual's text size in points, when it is shown by the app. The app's own
+# labels are small, which is fine for them but not for reading pages, so it starts larger; the
+# reader can change it, and the size chosen is remembered.
+manualTextSize = 13
+manualTextSizeRange = (9, 28)
 
 
 def localManualPath(language: str) -> Path:

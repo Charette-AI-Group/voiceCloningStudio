@@ -259,17 +259,19 @@ def testNothingIsPublishedUntilTheAuthorSaysSo() -> None:
     assert appConfig.manualUrl == ""
 
 
-def testTheLocalCopyIsOpenedWhenNothingIsPublished(qtbot, monkeypatch) -> None:
+def testTheLocalCopyIsShownByTheAppWhenNothingIsPublished(qtbot, monkeypatch) -> None:
+    """In the app's own manual window, not handed to another program."""
     mainWindow = MainWindow()
     qtbot.addWidget(mainWindow)
     opened = openedUrls(monkeypatch)
 
     mainWindow.openManual(publishedIsReachable=False)
 
-    assert len(opened) == 1
-    assert opened[0].startswith("file:")
-    assert opened[0].endswith("README.md")
-    assert "local copy" in mainWindow.statusBar().currentMessage()
+    assert opened == []
+    assert mainWindow.manualViewer is not None
+    assert mainWindow.manualViewer.isVisible()
+    assert "own window" in mainWindow.statusBar().currentMessage()
+    mainWindow.manualViewer.close()
 
 
 def testThePublishedCopyWinsWhenItAnswers(qtbot, monkeypatch) -> None:

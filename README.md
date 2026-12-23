@@ -69,6 +69,7 @@ helps when a fresh start is slow. To start without it, set the environment varia
    bar counts sentences and **Cancel** stops after the current one.
 4. **Play Result** to listen, **Export...** to save it as WAV, or MP3 when ffmpeg is installed.
 
+**Help > User Manual...** (F1) shows the manual in its own window, in the app's language (English or French). **Smaller Text**, **Larger Text** and **Normal Size** (or Ctrl with + / -, Ctrl+0, or Ctrl and the mouse wheel) change the text size, and the size is remembered.
 The first generation downloads the voice model (about 2 GB) and takes a while; after that the
 model loads in seconds and stays loaded until you close the app.
 

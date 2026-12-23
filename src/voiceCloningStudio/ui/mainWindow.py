@@ -27,6 +27,7 @@ from voiceCloningStudio.services.manualWorker import ManualWorker
 from voiceCloningStudio.services.voiceCloning import deviceService
 from voiceCloningStudio.ui.dialogs.aboutDialog import showAbout
 from voiceCloningStudio.ui.dialogs.errorDialog import showError
+from voiceCloningStudio.ui.dialogs.manualViewer import ManualViewer
 from voiceCloningStudio.ui.voiceCloning.generateView import GenerateView
 from voiceCloningStudio.ui.voiceCloning.voiceTab import VoiceTab
 from voiceCloningStudio.ui.widgets.fullWidthTabWidget import FullWidthTabWidget
@@ -50,6 +51,7 @@ class MainWindow(QMainWindow):
         self.setWindowTitle(appConfig.windowTitle)
         self.resize(appConfig.defaultWindowWidth, appConfig.defaultWindowHeight)
         self.manualWorker: ManualWorker | None = None
+        self.manualViewer: ManualViewer | None = None
         self.tasks = TaskTracker(self)
 
         self.voiceTab = VoiceTab()
@@ -88,6 +90,7 @@ class MainWindow(QMainWindow):
 
     def onLanguageChanged(self, _language: str) -> None:
         self.retranslate()
+        self.refreshManualLanguage()
         self.showStatus(tr("languageSwitched"))
 
     def onLanguageChosen(self, language: str) -> None:
@@ -286,17 +289,54 @@ class MainWindow(QMainWindow):
         ):
             self.showStatus(tr("manualOpeningBrowser"))
             return
-        local = appConfig.localManualPath(languageService.currentLanguage())
-        if local.exists() and QDesktopServices.openUrl(QUrl.fromLocalFile(str(local))):
-            self.showStatus(tr("manualOpeningLocal", path=local))
+        if self.showLocalManual():
             return
         # Leaving the reader with nothing is worse than making them copy a path.
+        local = appConfig.localManualPath(languageService.currentLanguage())
         QMessageBox.information(
             self,
             tr("manualTitle"),
             tr("manualMissing", url=appConfig.manualUrl or tr("manualNothingPublished"),
                path=local),
         )
+
+    def showLocalManual(self) -> bool:
+        """The copy on this disk, in the interface language, shown by the app.
+
+        Shown by the app rather than handed to Windows: the program .md files
+        open with may show the raw markup. False if it cannot be read.
+        One window is kept; asking again reloads it and brings it forward.
+        """
+        local = appConfig.localManualPath(languageService.currentLanguage())
+        try:
+            if self.manualViewer is None:
+                self.manualViewer = ManualViewer(local, self)
+                # F1 there too: a window of its own, it would not hear this one's.
+                self.manualViewer.addAction(self.manualAction)
+            else:
+                self.manualViewer.showManual(local)  # the copy or language may have changed
+                self.manualViewer.load()
+        except OSError:
+            return False
+        self.manualViewer.showSection("")
+        self.showStatus(tr("manualOpenInWindow"))
+        return True
+
+    def refreshManualLanguage(self) -> None:
+        """An open manual follows Options > Language, text and labels alike."""
+        if self.manualViewer is None or not self.manualViewer.isVisible():
+            return
+        try:
+            self.manualViewer.showManual(
+                appConfig.localManualPath(languageService.currentLanguage()))
+        except OSError:
+            # The manual in the previous language stays on screen.
+            local = appConfig.localManualPath(languageService.currentLanguage())
+            self.showError(
+                tr("manualTitle"),
+                tr("manualMissing", url=appConfig.manualUrl or tr("manualNothingPublished"),
+                   path=local),
+            )
 
     def onManualCheckFinished(self) -> None:
         if self.manualWorker is not None:

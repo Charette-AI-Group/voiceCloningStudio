@@ -72,6 +72,13 @@ A splash screen with the icon shows while the main window loads.
 and messages change right away, and the next generation speaks the new language. The choice is
 kept for the next launch. Messages already shown and the names of saved voices stay as they were.
 
+## User manual
+
+**Help > User Manual...** (F1) opens this manual in its own window. Use **Smaller Text** and
+**Larger Text** at the top right to change the text size (or Ctrl with + / -, or hold Ctrl and
+turn the mouse wheel). **Normal Size** (Ctrl+0) puts it back to the usual size. The size you
+choose is remembered for the next time.
+
 ## Status bar and errors
 
 The right side of the status bar shows where the model runs: **GPU - (card name)** or

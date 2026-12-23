@@ -76,6 +76,13 @@ Un écran de démarrage avec l'icône s'affiche pendant que la fenêtre principa
 et messages changent tout de suite, et la génération suivante parle la nouvelle langue. Le
 choix est conservé au prochain lancement.
 
+## Manuel d'utilisation
+
+**Aide > Manuel d'utilisation...** (F1) ouvre ce manuel dans sa propre fenêtre. Utilisez
+**Texte plus petit** et **Texte plus grand** en haut à droite pour changer la taille du texte
+(ou Ctrl avec + / -, ou maintenez Ctrl et tournez la molette de la souris). **Taille normale**
+(Ctrl+0) remet la taille habituelle. La taille choisie est conservée pour la prochaine fois.
+
 ## Barre d'état et erreurs
 
 La droite de la barre d'état indique où tourne le modèle : **GPU - (nom de la carte)** ou

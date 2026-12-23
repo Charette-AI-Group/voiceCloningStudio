@@ -61,9 +61,9 @@ strings: dict[str, tuple[str, str]] = {
         "The manual is opening in your browser.",
         "Le manuel s'ouvre dans votre navigateur.",
     ),
-    "manualOpeningLocal": (
-        "Opening the local copy, {path}",
-        "Ouverture de la copie locale, {path}",
+    "manualOpenInWindow": (
+        "The manual is open in its own window.",
+        "Le manuel est ouvert dans sa propre fenêtre.",
     ),
     "manualTitle": ("User Manual", "Manuel d'utilisation"),
     "manualMissing": (
@@ -71,6 +71,15 @@ strings: dict[str, tuple[str, str]] = {
         "Impossible d'ouvrir le manuel. Il se trouve ici :\n\n{url}\n\n{path}",
     ),
     "manualNothingPublished": ("(nothing published)", "(rien de publié)"),
+    "manualTextSizeLabel": ("Text Size:", "Taille du texte :"),
+    "manualSmallerText": ("Smaller Text", "Texte plus petit"),
+    "manualLargerText": ("Larger Text", "Texte plus grand"),
+    "manualNormalSize": ("Normal Size", "Taille normale"),
+    "manualWheelHint": (", or Ctrl and the mouse wheel", ", ou Ctrl et la molette de la souris"),
+    "manualNormalSizeHint": (
+        "Text at its usual size, {size} points (Ctrl+0)",
+        "Texte à sa taille habituelle, {size} points (Ctrl+0)",
+    ),
     "donationOpening": (
         "Thank you - the donation page is opening in your browser.",
         "Merci ! La page de don s'ouvre dans votre navigateur.",
