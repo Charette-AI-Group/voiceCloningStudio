@@ -77,6 +77,9 @@ strings: dict[str, tuple[str, str]] = {
     ),
     "aboutTitle": ("About {app}", "À propos de {app}"),
     "aboutVersion": ("Version {version}", "Version {version}"),
+    # Splash screen, while the app starts.
+    "splashLoading": ("Loading the app...", "Chargement de l'application..."),
+    "splashBuilding": ("Building the window...", "Préparation de la fenêtre..."),
     "aboutEditor": ("Editor: {name}", "Éditeur : {name}"),
     "aboutAgent": ("AI Agent: {name}", "Agent IA : {name}"),
     "aboutSource": (

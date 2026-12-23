@@ -10,6 +10,8 @@ appName = "Voice Cloning Studio"
 appVersion = "0.1.0"
 organizationName = "Charette-AI-Group"
 windowsAppUserModelId = "CharetteAIGroup.VoiceCloningStudio"
+# Set this environment variable to 1 to start without the splash screen.
+noSplashEnvVar = "VCS_NO_SPLASH"
 
 # Help > About contents
 editorName = "Francois Charette, PhD"

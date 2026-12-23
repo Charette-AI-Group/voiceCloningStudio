@@ -51,6 +51,10 @@ voice-cloning-studio          # or: python -m voiceCloningStudio.main
 
 The status bar shows which device is used, for example **Device: GPU - NVIDIA TITAN RTX**.
 
+When the app starts, a splash screen with the icon shows while the main window loads. This
+helps when a fresh start is slow. To start without it, set the environment variable
+`VCS_NO_SPLASH` to `1`.
+
 ## Using it
 
 1. **Voice tab:** choose **File > Load Audio File...** (Ctrl+O; WAV, MP3, M4A, FLAC,

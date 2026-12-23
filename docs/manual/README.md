@@ -62,6 +62,10 @@ only. Chatterbox has no speed setting: it follows the pace of the reference voic
 The **File** menu has shortcuts: **New Script** (Ctrl+N) clears the text, **Load Audio
 File...** (Ctrl+O) loads a voice clip, and **Export Result...** (Ctrl+S) saves the result.
 
+## Starting
+
+A splash screen with the icon shows while the main window loads.
+
 ## Language
 
 **Options > Language** switches between **English** and **Français**. Menus, buttons, labels,

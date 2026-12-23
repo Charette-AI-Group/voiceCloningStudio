@@ -66,6 +66,10 @@ de la voix de référence.
 Le menu **Fichier** offre des raccourcis : **Nouveau texte** (Ctrl+N), **Charger un fichier
 audio...** (Ctrl+O) et **Exporter le résultat...** (Ctrl+S).
 
+## Au démarrage
+
+Un écran de démarrage avec l'icône s'affiche pendant que la fenêtre principale se charge.
+
 ## Langue
 
 **Options > Langue** bascule entre **English** et **Français**. Les menus, boutons, libellés
