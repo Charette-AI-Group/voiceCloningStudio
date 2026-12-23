@@ -33,6 +33,19 @@ from typing import Any, TextIO
 
 import numpy as np
 
+# The app sets the Models folder in Documents (HF_HUB_CACHE). huggingface_hub 0.36
+# has no HF_HUB_DISABLE_SYMLINKS setting, so tell it directly to use copies:
+# without Developer Mode, its symlinks fail with WinError 1314.
+os.environ["HF_HUB_DISABLE_SYMLINKS"] = "1"
+try:
+    from huggingface_hub import constants as _hubConstants
+    from huggingface_hub import file_download as _hubFileDownload
+
+    if not hasattr(_hubConstants, "HF_HUB_DISABLE_SYMLINKS"):
+        _hubFileDownload.are_symlinks_supported = lambda cache_dir=None: False
+except ImportError:
+    pass
+
 
 class EngineBase:
     """What each worker implements; one sentence per speak call."""

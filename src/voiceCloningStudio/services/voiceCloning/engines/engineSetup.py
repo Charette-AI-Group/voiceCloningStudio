@@ -76,6 +76,10 @@ def setupEnvironment() -> dict[str, str]:
         "UV_HTTP_RETRIES": "10",
         "PYTHONUNBUFFERED": "1",
         "HF_HUB_DISABLE_SYMLINKS_WARNING": "1",
+        "HF_HUB_DISABLE_SYMLINKS": "1",
+        "HF_HOME": str(appConfig.modelsDir),
+        "HF_HUB_CACHE": str(appConfig.modelsDir),
+        "HUGGINGFACE_HUB_CACHE": str(appConfig.modelsDir),
         # Plain HTTPS downloads pick up from the partial file after a dropped
         # connection; the Xet transfer could sit stalled on a dead connection.
         "HF_HUB_DISABLE_XET": "1",

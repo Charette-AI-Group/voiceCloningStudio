@@ -18,6 +18,7 @@ from PySide6.QtWidgets import QApplication
 
 from voiceCloningStudio import appConfig
 from voiceCloningStudio.services import languageService, loggingService, themeService
+from voiceCloningStudio.services.voiceCloning import modelCacheService
 from voiceCloningStudio.ui import splashScreen
 
 logger = logging.getLogger(__name__)
@@ -36,7 +37,15 @@ def setWindowsAppUserModelId() -> None:
 
 
 def main() -> int:
+    # Before the window imports torch, TTS, or huggingface_hub: models live in Documents.
+    modelCacheService.useModelCache()
     loggingService.configureLogging()
+    from voiceCloningStudio.services.voiceCloning import studioFoldersService
+
+    try:
+        studioFoldersService.prepareStudioFolders()
+    except OSError:
+        logger.exception("Could not prepare the folders in Documents")
     # Before the application and its window exist, or the taskbar keeps Python's icon.
     setWindowsAppUserModelId()
     app = QApplication(sys.argv)

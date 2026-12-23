@@ -102,5 +102,11 @@ explique ce qui s'est passé et quoi essayer.
 
 ## Où sont vos données
 
-Les voix enregistrées et les réglages sont dans `%APPDATA%\Voice Cloning Studio` ; le modèle
-de voix est dans `%USERPROFILE%\.cache\huggingface\hub`. Rien n'est envoyé nulle part.
+Les voix enregistrées, les fichiers de travail et les modèles de voix sont dans le dossier
+`Voice Cloning Studio` de votre dossier Documents. Le sous-dossier `Models` contient les
+modèles de voix. Les réglages et le journal sont dans `%APPDATA%\Voice Cloning Studio`.
+Rien n'est envoyé nulle part.
+
+Si vous avez utilisé une version précédente, l'application copie vos voix enregistrées, vos
+fichiers de travail et vos modèles dans les nouveaux dossiers au premier démarrage. Les
+anciennes copies restent où elles étaient.

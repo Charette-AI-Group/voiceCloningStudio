@@ -22,6 +22,9 @@ REM coqui-tts checks that torchcodec is installed; 0.11 is the release made for 
 echo Installing the app and its other packages...
 ".venv\Scripts\python.exe" -m pip install -e ".[dev]" || goto :failed
 
+echo Creating the Voice Cloning Studio folders in Documents...
+".venv\Scripts\python.exe" -c "from voiceCloningStudio.services.voiceCloning import studioFoldersService; studioFoldersService.prepareStudioFolders()" || goto :failed
+
 echo.
 echo Setup finished. Double-click runApp.cmd to start Voice Cloning Studio.
 echo The extra voice models install from the Generate tab (Install...), or with

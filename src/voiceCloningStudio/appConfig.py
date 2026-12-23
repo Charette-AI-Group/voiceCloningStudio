@@ -66,18 +66,41 @@ def localManualPath(language: str) -> Path:
 
 
 appDataDir = Path(os.environ.get("APPDATA", str(Path.home()))) / appName
+# Settings and the log stay with the app data; the cloning work folders are in Documents.
 settingsFile = appDataDir / "settings.ini"
 windowTitle = appName
 defaultWindowWidth = 900
 defaultWindowHeight = 720
 logFile = appDataDir / "voiceCloningStudio.log"
 
-# Voice cloning. Saved voices live with the settings; the model itself is
-# downloaded by coqui-tts from Hugging Face (tts-hub/XTTS-v2) on first use, into
-# the Hugging Face cache (%USERPROFILE%\.cache\huggingface\hub).
-voicesDir = appDataDir / "voices"
-workingDir = appDataDir / "working"
+
+def documentsDir() -> Path:
+    """The user's Documents folder, even when Windows moved it (OneDrive, for example)."""
+    if sys.platform == "win32":
+        try:
+            import ctypes
+
+            buffer = ctypes.create_unicode_buffer(260)
+            # CSIDL_PERSONAL = 5, SHGFP_TYPE_CURRENT = 0
+            if ctypes.windll.shell32.SHGetFolderPathW(None, 5, None, 0, buffer) == 0:
+                return Path(buffer.value)
+        except (AttributeError, OSError):
+            pass
+    return Path.home() / "Documents"
+
+
+# Voice cloning work folders: Documents/Voice Cloning Studio, with a Models
+# subfolder for the voice models (the Hugging Face cache). Created on first start.
+studioDir = documentsDir() / appName
+voicesDir = studioDir / "voices"
+workingDir = studioDir / "working"
 workingReferenceFile = workingDir / "currentReference.wav"
+modelsDir = studioDir / "Models"
+# Where earlier versions kept them; copied into the new folders, never removed.
+legacyVoicesDir = appDataDir / "voices"
+legacyWorkingDir = appDataDir / "working"
+defaultHubCacheDir = Path.home() / ".cache" / "huggingface" / "hub"
+workbenchModelsDir = documentsDir() / "Voice Cloning Workbench" / "Models"
 xttsModelName = "tts_models/multilingual/multi-dataset/xtts_v2"
 xttsRepoId = "tts-hub/XTTS-v2"
 modelLicenseUrl = "https://tts-hub.github.io/cpml"

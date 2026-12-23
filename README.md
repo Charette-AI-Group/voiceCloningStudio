@@ -103,8 +103,14 @@ Only clone voices you have permission to use, whichever model you choose.
 | What | Where |
 |------|-------|
 | App libraries | `.venv` in this folder |
-| Saved voices, settings, log | `%APPDATA%\Voice Cloning Studio` (`voices`, `settings.ini`, `voiceCloningStudio.log`) |
-| Voice model (about 2 GB) | `%USERPROFILE%\.cache\huggingface\hub\models--tts-hub--XTTS-v2` (downloaded on first use) |
+| Saved voices, working files | `Documents\Voice Cloning Studio\voices` and `Documents\Voice Cloning Studio\working` |
+| Voice models | `Documents\Voice Cloning Studio\Models` (created by setup or on first start) |
+| Settings, log | `%APPDATA%\Voice Cloning Studio` (`settings.ini`, `voiceCloningStudio.log`) |
+
+Earlier versions kept saved voices and working files in `%APPDATA%\Voice Cloning Studio`, and
+models in `%USERPROFILE%\.cache\huggingface\hub`. On first start, the app copies them into the
+new folders and leaves the old copies where they are. Models are stored as copies, not
+links, so no Windows Developer Mode or administrator rights are needed.
 
 ## App icon
 

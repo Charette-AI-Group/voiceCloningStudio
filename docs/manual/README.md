@@ -97,6 +97,10 @@ that explains what happened and what to try.
 
 ## Where your data is
 
-Saved voices and settings are in `%APPDATA%\Voice Cloning Studio`; the voice model is in
-`%USERPROFILE%\.cache\huggingface\hub`. Nothing is uploaded anywhere.
+Saved voices, working files, and voice models are in the `Voice Cloning Studio` folder in
+your Documents folder. The `Models` subfolder holds the voice models. Settings and the log
+are in `%APPDATA%\Voice Cloning Studio`. Nothing is uploaded anywhere.
+
+If you used an earlier version, the app copies your saved voices, working files, and models
+into the new folders the first time it starts. The old copies stay where they were.
 

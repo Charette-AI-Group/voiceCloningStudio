@@ -43,6 +43,13 @@ def isolatedVoiceData(tmp_path, monkeypatch):
     monkeypatch.setattr(appConfig, "enginesDir", tmp_path / "engines")
     monkeypatch.setattr(appConfig, "engineLogsDir", tmp_path / "engines" / "logs")
     monkeypatch.setattr(appConfig, "engineDownloadsDir", tmp_path / "engines" / "downloads")
+    # Never touch the real Documents folder or copy the real models.
+    monkeypatch.setattr(appConfig, "studioDir", tmp_path / "studio")
+    monkeypatch.setattr(appConfig, "modelsDir", tmp_path / "studio" / "Models")
+    monkeypatch.setattr(appConfig, "legacyVoicesDir", tmp_path / "legacy" / "voices")
+    monkeypatch.setattr(appConfig, "legacyWorkingDir", tmp_path / "legacy" / "working")
+    monkeypatch.setattr(appConfig, "defaultHubCacheDir", tmp_path / "defaultHub")
+    monkeypatch.setattr(appConfig, "workbenchModelsDir", tmp_path / "workbenchModels")
 
 
 @pytest.fixture(autouse=True)
