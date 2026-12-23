@@ -1,6 +1,7 @@
 """The Generate tab: script, speed, model, consent, then generate and export.
 
-The spoken language is the interface language (Options > Language).
+Spoken Language, next to the Model list, chooses English, French, or Quebec
+French. It starts as the interface language and follows Options > Language.
 """
 
 from __future__ import annotations
@@ -10,6 +11,7 @@ from pathlib import Path
 
 from PySide6.QtWidgets import (
     QCheckBox,
+    QComboBox,
     QDoubleSpinBox,
     QFileDialog,
     QGroupBox,
@@ -18,6 +20,7 @@ from PySide6.QtWidgets import (
     QPlainTextEdit,
     QProgressBar,
     QPushButton,
+    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
@@ -27,7 +30,7 @@ from voiceCloningStudio.models.voiceModels import AudioClip, DeviceInfo, Synthes
 from voiceCloningStudio.services import languageService
 from voiceCloningStudio.services.backgroundTask import TaskTracker
 from voiceCloningStudio.services.languageService import tr
-from voiceCloningStudio.services.voiceCloning import audioFileService
+from voiceCloningStudio.services.voiceCloning import audioFileService, spokenLanguageService
 from voiceCloningStudio.services.voiceCloning.audioFileService import formatDuration
 from voiceCloningStudio.services.voiceCloning.playbackService import (
     PlaybackError,
@@ -73,8 +76,6 @@ class GenerateView(ReportingView):
         self.voiceLabel.setWordWrap(True)
         self.scriptEdit = QPlainTextEdit()
         self.scriptEdit.setObjectName("scriptEdit")
-        self.languageLabel = QLabel()
-        self.languageLabel.setObjectName("languageLabel")
         self.speedLabel = QLabel()
         self.speedSpin = QDoubleSpinBox()
         self.speedSpin.setObjectName("speedSpin")
@@ -84,7 +85,6 @@ class GenerateView(ReportingView):
         self.speedSpin.setSuffix("x")
         self.speedSpin.setValue(appConfig.defaultSpeed)
 
-        self.languageLabel.setWordWrap(True)
         options = QHBoxLayout()
         options.addWidget(self.speedLabel)
         options.addWidget(self.speedSpin)
@@ -94,7 +94,6 @@ class GenerateView(ReportingView):
         groupLayout.addWidget(self.voiceLabel)
         groupLayout.addWidget(self.scriptEdit, 1)
         groupLayout.addLayout(options)
-        groupLayout.addWidget(self.languageLabel)
         return self.scriptGroup
 
     def buildGenerateGroup(self) -> QGroupBox:
@@ -123,7 +122,31 @@ class GenerateView(ReportingView):
         row.addWidget(self.cancelButton)
         row.addWidget(self.progressBar, 1)
         self.generateGroup = QGroupBox()
+        self.spokenLanguageLabel = QLabel()
+        self.spokenLanguageCombo = QComboBox()
+        self.spokenLanguageCombo.setObjectName("spokenLanguageCombo")
+        self.spokenLanguageCombo.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToContents)
+        self.spokenLanguageCombo.setMinimumWidth(220)
+        self.spokenLanguageCombo.setSizePolicy(
+            QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        self.spokenLanguageLabel.setBuddy(self.spokenLanguageCombo)
+        self.spokenLanguageCombo.activated.connect(self.onSpokenLanguageChosen)
+        self.spokenNoteLabel = QLabel()
+        self.spokenNoteLabel.setObjectName("spokenNoteLabel")
+        self.spokenNoteLabel.setWordWrap(True)
+        self.spokenNoteLabel.setSizePolicy(
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        spokenRow = QHBoxLayout()
+        spokenRow.addWidget(self.spokenLanguageLabel)
+        spokenRow.addWidget(self.spokenLanguageCombo)
+        spokenRow.addSpacing(12)
+        spokenRow.addWidget(self.spokenNoteLabel, 1)
+        spokenRow.addStretch(0)
+        self.spokenLanguage = spokenLanguageService.loadSpokenLanguage()
+
         groupLayout = QVBoxLayout(self.generateGroup)
+        groupLayout.addLayout(spokenRow)
         groupLayout.addWidget(self.modelPicker)
         groupLayout.addWidget(self.consentCheck)
         groupLayout.addWidget(self.licenseLabel)
@@ -159,7 +182,7 @@ class GenerateView(ReportingView):
         self.resultGroup.setTitle(tr("groupResult"))
         self.showVoice()
         self.scriptEdit.setPlaceholderText(tr("scriptPlaceholder"))
-        self.languageLabel.setText(tr("languageInfo"))
+        self.fillSpokenLanguages()
         self.speedLabel.setText(tr("speedLabel"))
         self.consentCheck.setText(tr("consentCheck"))
         self.consentCheck.setToolTip(tr("consentTooltip"))
@@ -174,8 +197,42 @@ class GenerateView(ReportingView):
         hasFfmpeg = audioFileService.findFfmpeg() is not None
         self.ffmpegLabel.setText(tr("ffmpegAvailable") if hasFfmpeg else tr("ffmpegMissing"))
 
-    def onLanguageChanged(self, _language: str) -> None:
+    def onLanguageChanged(self, language: str) -> None:
+        # Options > Language also switches the spoken language, as before.
+        self.spokenLanguage = language
+        spokenLanguageService.saveSpokenLanguage(language)
         self.retranslate()
+
+    def fillSpokenLanguages(self) -> None:
+        combo = self.spokenLanguageCombo
+        combo.blockSignals(True)
+        combo.clear()
+        for spoken, key in (
+            (spokenLanguageService.english, "spokenEnglish"),
+            (spokenLanguageService.french, "spokenFrench"),
+            (spokenLanguageService.quebecFrench, "spokenQuebecFrench"),
+        ):
+            combo.addItem(tr(key), spoken)
+        combo.setCurrentIndex(max(0, combo.findData(self.spokenLanguage)))
+        combo.blockSignals(False)
+        self.spokenLanguageLabel.setText(tr("spokenLanguageLabel"))
+        self.showSpokenNote()
+
+    def onSpokenLanguageChosen(self, index: int) -> None:
+        self.spokenLanguage = self.spokenLanguageCombo.itemData(index)
+        spokenLanguageService.saveSpokenLanguage(self.spokenLanguage)
+        self.showSpokenNote()
+
+    def showSpokenNote(self) -> None:
+        """Say honestly what Quebec French does with the chosen model."""
+        quebec = self.spokenLanguage == spokenLanguageService.quebecFrench
+        self.spokenNoteLabel.setVisible(quebec)
+        if not quebec:
+            return
+        if self.modelPicker.currentEngineId() == spokenLanguageService.quebecModelEngineId:
+            self.spokenNoteLabel.setText(tr("spokenQuebecNoteF5"))
+        else:
+            self.spokenNoteLabel.setText(tr("spokenQuebecNoteSame"))
 
     def showModel(self) -> None:
         """The licence note and the speed setting follow the chosen model."""
@@ -185,6 +242,7 @@ class GenerateView(ReportingView):
 
     def onEngineChanged(self, _engineId: str) -> None:
         self.showModel()
+        self.showSpokenNote()
         self.updateControls()
 
     def showVoice(self) -> None:
@@ -204,7 +262,7 @@ class GenerateView(ReportingView):
         running = self.worker is not None
         self.generateButton.setEnabled(self.consentCheck.isChecked() and not running)
         self.cancelButton.setEnabled(running)
-        for widget in (self.scriptEdit, self.consentCheck):
+        for widget in (self.scriptEdit, self.consentCheck, self.spokenLanguageCombo):
             widget.setEnabled(not running)
         supportsSpeed = self.modelPicker.currentEngine().supportsSpeed
         self.speedSpin.setEnabled(supportsSpeed and not running)
@@ -242,8 +300,7 @@ class GenerateView(ReportingView):
             return
         request = SynthesisRequest(
             text=self.scriptEdit.toPlainText(),
-            # The model speaks, and the script is split, in the interface language.
-            language=languageService.currentLanguage(),
+            language=self.spokenLanguage,
             referencePath=self.referencePath,
             speed=self.speedSpin.value(),
             engineId=self.modelPicker.currentEngineId(),

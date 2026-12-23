@@ -201,9 +201,17 @@ strings: dict[str, tuple[str, str]] = {
         "1.00x is the natural speed of the voice.",
         "1,00x correspond à la vitesse naturelle de la voix.",
     ),
-    "languageInfo": (
-        "Language: English (Change It In Options > Language)",
-        "Langue : français (modifiable dans Options > Langue)",
+    "spokenLanguageLabel": ("Spoken Language:", "Langue parlée :"),
+    "spokenEnglish": ("English", "Anglais"),
+    "spokenFrench": ("French", "Français"),
+    "spokenQuebecFrench": ("Quebec French", "Français québécois"),
+    "spokenQuebecNoteF5": (
+        "Quebec French uses a Quebec French model with F5-TTS. The accent still depends mostly on the voice recording.",
+        "Avec F5-TTS, le français québécois utilise un modèle québécois. L'accent dépend quand même surtout de l'enregistrement de la voix.",
+    ),
+    "spokenQuebecNoteSame": (
+        "This model has no Quebec French voice, so Quebec French sounds the same as French. The accent comes mostly from the voice recording.",
+        "Ce modèle n'a pas de voix québécoise : le français québécois sonne comme le français. L'accent vient surtout de l'enregistrement de la voix.",
     ),
     "groupGenerate": ("Generate", "Générer"),
     "consentCheck": (

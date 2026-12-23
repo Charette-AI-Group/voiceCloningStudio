@@ -33,10 +33,9 @@ def testGenerateWaitsForConsent(view) -> None:
     assert view.generateButton.isEnabled()
 
 
-def testThereIsNoSeparateLanguagePicker(view) -> None:
-    """The voice speaks the interface language; Options > Language sets both."""
-    assert not hasattr(view, "languageCombo")
-    assert "English" in view.languageLabel.text()
+def testTheSpokenLanguageChoiceStartsInEnglish(view) -> None:
+    """Spoken Language replaced the old "Language: ..." line; see testSpokenLanguageChoice."""
+    assert view.spokenLanguageCombo.currentData() == "en"
     assert view.speedSpin.value() == 1.0
 
 
@@ -69,7 +68,7 @@ def testSwitchingLanguageRetranslatesTheTab(view, referenceWav) -> None:
     assert view.voiceLabel.text() == "Voix : Anna"
     assert "usage non commercial" in view.licenseLabel.text()
     assert view.scriptEdit.placeholderText().startswith("Tapez ou collez")
-    assert "français" in view.languageLabel.text()
+    assert view.spokenLanguageCombo.currentData() == "fr"
     assert view.progressBar.format() == "%v / %m phrases"
 
     languageService.setLanguage(languageService.english, persist=False)

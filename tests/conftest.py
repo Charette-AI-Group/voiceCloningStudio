@@ -101,8 +101,11 @@ def fakeSoundDevice(monkeypatch) -> FakeSoundDevice:
 
 
 @pytest.fixture(autouse=True)
-def englishInterface(qapp):
+def englishInterface(qapp, isolatedSettings):
     """Every test starts, and ends, in English; the language is app-wide state."""
+    # isolatedSettings first: the reset at the end switches the spoken language too,
+    # and that must land in the temporary settings, not the real ones.
+    del isolatedSettings
     languageService.setLanguage(languageService.english, persist=False)
     yield
     languageService.setLanguage(languageService.english, persist=False)

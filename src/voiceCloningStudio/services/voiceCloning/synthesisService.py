@@ -13,7 +13,11 @@ import numpy as np
 from voiceCloningStudio import appConfig
 from voiceCloningStudio.models.voiceModels import AudioClip, DeviceInfo, SynthesisRequest
 from voiceCloningStudio.services.languageService import tr
-from voiceCloningStudio.services.voiceCloning import audioFileService, xttsEngine
+from voiceCloningStudio.services.voiceCloning import (
+    audioFileService,
+    spokenLanguageService,
+    xttsEngine,
+)
 from voiceCloningStudio.services.voiceCloning.deviceService import describeDevice
 from voiceCloningStudio.services.voiceCloning.engines import engineCatalog
 from voiceCloningStudio.services.voiceCloning.engines.workerClient import (
@@ -112,7 +116,9 @@ class SynthesisService:
     def synthesize(
         self, request: SynthesisRequest, device: DeviceInfo, callbacks: SynthesisCallbacks
     ) -> AudioClip:
-        chunks = splitIntoChunks(request.text, request.language)
+        # Quebec French is split as French.
+        chunks = splitIntoChunks(
+            request.text, spokenLanguageService.engineLanguage(request.language))
         if not chunks:
             raise ValueError(tr("errorEmptyScript"))
         if not request.referencePath.is_file():
@@ -141,6 +147,13 @@ class SynthesisService:
             callbacks.onStatus(tr("statusDownloadingModel"))
         engine.load(device)
 
+    def modelLanguage(self, request: SynthesisRequest) -> str:
+        """Quebec French goes to F5-TTS as it is; other models are asked for French."""
+        engineId = request.engineId or self.engineId
+        if spokenLanguageService.usesQuebecModel(request.language, engineId):
+            return request.language
+        return spokenLanguageService.engineLanguage(request.language)
+
     def speakChunks(
         self, chunks: list[str], request: SynthesisRequest, callbacks: SynthesisCallbacks
     ) -> list[np.ndarray]:
@@ -150,7 +163,7 @@ class SynthesisService:
         for index, chunk in enumerate(chunks):
             self.checkCancelled(callbacks)
             callbacks.onStatus(tr("statusGeneratingSentence", index=index + 1, total=total))
-            pieces.append(self.engine.speak(chunk, request.language, request.speed))
+            pieces.append(self.engine.speak(chunk, self.modelLanguage(request), request.speed))
             callbacks.onProgress(index + 1, total)
         return pieces
 

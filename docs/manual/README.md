@@ -34,8 +34,10 @@ single words. The status bar tells you when a clip is shorter or longer than ide
 
 1. Type or paste your text. Each line and each sentence is spoken in turn, with a short pause
    between sentences.
-2. Choose the **Speed** (1.00x is normal). The text is spoken in the interface language,
-   English or French; change it with **Options > Language**.
+2. Choose the **Speed** (1.00x is normal). **Spoken Language**, above the **Model** list,
+   chooses the language of the speech: **English**, **French**, or **Quebec French**. It starts
+   as the interface language, and changing **Options > Language** switches it too. The choice
+   is remembered for the next time.
 3. Tick **I Have Permission To Clone This Voice**. Generating stays disabled until you do.
 4. Click **Generate Speech**. The progress bar counts sentences; **Cancel** stops after the
    sentence being spoken.
@@ -52,6 +54,12 @@ gigabytes; if the connection drops, click **Install...** again and it continues 
 stopped. A short description and the model's licence appear under the list. Chatterbox,
 Zonos and OpenVoice are free for any use; XTTS v2 and F5-TTS are for non-commercial use
 only. Chatterbox has no speed setting: it follows the pace of the reference voice.
+
+**Quebec French:** with **F5-TTS**, Quebec French uses a Quebec French model (downloaded with
+F5-TTS when you install it; if it is missing, F5-TTS speaks French). The other models have no
+Quebec French voice, so Quebec French sounds the same as French with them. With every model,
+the accent comes mostly from the voice recording: a recording of a Quebec voice gives the
+most Quebec accent.
 
 ## 3. Listen and save
 

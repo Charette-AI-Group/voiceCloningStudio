@@ -36,8 +36,10 @@ court ou plus long que l'idéal.
 
 1. Tapez ou collez votre texte. Chaque ligne et chaque phrase est dite à tour de rôle, avec une
    courte pause entre les phrases.
-2. Choisissez la **Vitesse** (1,00x est normal). Le texte est dit dans la langue de
-   l'interface ; changez-la dans **Options > Langue**.
+2. Choisissez la **Vitesse** (1,00x est normal). **Langue parlée**, au-dessus de la liste
+   **Modèle**, choisit la langue de la parole : **Anglais**, **Français** ou **Français
+   québécois**. Elle commence comme la langue de l'interface, et changer **Options > Langue**
+   la change aussi. Le choix est conservé pour la prochaine fois.
 3. Cochez **J'ai l'autorisation de cloner cette voix**. La génération reste désactivée tant
    que la case n'est pas cochée.
 4. Cliquez sur **Générer la parole**. La barre de progression compte les phrases ; **Annuler**
@@ -57,6 +59,12 @@ reprend là où il s'est arrêté. Une courte description et la licence du modè
 liste. Chatterbox, Zonos et OpenVoice sont libres pour tout usage ; XTTS v2 et F5-TTS sont
 réservés à un usage non commercial. Chatterbox n'a pas de réglage de vitesse : il suit le rythme
 de la voix de référence.
+
+**Français québécois :** avec **F5-TTS**, le français québécois utilise un modèle québécois
+(téléchargé avec F5-TTS lors de son installation ; s'il manque, F5-TTS parle français). Les
+autres modèles n'ont pas de voix québécoise : avec eux, le français québécois sonne comme le
+français. Avec tous les modèles, l'accent vient surtout de l'enregistrement de la voix : un
+enregistrement d'une voix québécoise donne l'accent le plus québécois.
 
 ## 3. Écouter et enregistrer
 

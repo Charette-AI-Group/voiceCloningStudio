@@ -6,7 +6,10 @@ your computer. The built-in voice model is Coqui XTTS v2 (via the `coqui-tts` pa
 clones a voice from 6 to 30 seconds of speech. The app works in **English and French**:
 **Options > Language** switches the whole interface live, and generated speech follows the
 same language automatically (the choice is remembered; the first run uses French only when
-Windows itself is in French).
+Windows itself is in French). The **Spoken Language** list on the Generate tab can also choose
+the language of the speech, including **Quebec French**. With F5-TTS, Quebec French uses a
+Quebec French model; the other models speak it as French.
+
 
 > **Licence and consent.** The XTTS v2 model is licensed for **non-commercial use only**
 > (Coqui Public Model License, https://tts-hub.github.io/cpml). Only clone voices you have permission
