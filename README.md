@@ -98,6 +98,21 @@ Only clone voices you have permission to use, whichever model you choose.
 | Saved voices, settings, log | `%APPDATA%\Voice Cloning Studio` (`voices`, `settings.ini`, `voiceCloningStudio.log`) |
 | Voice model (about 2 GB) | `%USERPROFILE%\.cache\huggingface\hub\models--tts-hub--XTTS-v2` (downloaded on first use) |
 
+## App icon
+
+The icon is a white studio microphone on a rounded rose-to-orange square. White sound waves on
+the left are the voice going in, and the same waves in gold on the right are the copy coming out.
+
+The icon is generated, not hand-drawn: `tools/makeIcon.py` draws it with Qt at every size
+(16 to 256 px) and writes `src/voiceCloningStudio/resources/voiceCloningStudio.ico` and
+`voiceCloningStudio.png`. Edit that script and re-run it to change the artwork:
+
+```powershell
+.\.venv\Scripts\python.exe tools\makeIcon.py
+```
+
+The app shows the icon in its window and in the Windows taskbar.
+
 ## Tests and lint
 
 ```powershell

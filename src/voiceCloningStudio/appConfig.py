@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 
 appName = "Voice Cloning Studio"
 appVersion = "0.1.0"
 organizationName = "Charette-AI-Group"
+windowsAppUserModelId = "CharetteAIGroup.VoiceCloningStudio"
 
 # Help > About contents
 editorName = "Francois Charette, PhD"
@@ -26,6 +28,10 @@ donatePressedColour = "#d9991f"
 
 projectRoot = Path(__file__).resolve().parents[2]
 resourcesDir = Path(__file__).resolve().parent / "resources"
+# The app icon; both files are produced by tools/makeIcon.py (macOS has no use for .ico).
+iconFile = resourcesDir / (
+    "voiceCloningStudio.png" if sys.platform == "darwin" else "voiceCloningStudio.ico"
+)
 
 # Help > User Manual. The copy in the checkout is what a new app has, and it is
 # enough: the menu item works from the first run rather than being a promise.
