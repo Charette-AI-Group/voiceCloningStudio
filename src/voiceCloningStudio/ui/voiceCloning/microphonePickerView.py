@@ -22,6 +22,8 @@ class MicrophonePickerView(ReportingView):
 
     # Whether recording can start: microphones found and no scan running.
     availabilityChanged = Signal(bool)
+    # The user picked another microphone in the list.
+    microphoneChanged = Signal()
 
     def __init__(
         self, lister: MicrophoneLister | None = None, parent: QWidget | None = None
@@ -157,6 +159,7 @@ class MicrophonePickerView(ReportingView):
 
     def onMicrophoneChosen(self, _index: int) -> None:
         microphoneService.savePreferredName(self.selectedName())
+        self.microphoneChanged.emit()
         self.reportStatus(tr("microphoneChosen", name=self.microphoneCombo.currentText()))
 
     def shutdown(self) -> None:

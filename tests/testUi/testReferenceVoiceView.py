@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from voiceCloningStudio import appConfig
+from voiceCloningStudio.services.voiceCloning.inputLevelService import PeakTracker
 from voiceCloningStudio.services.voiceCloning.recorderService import RecordingError
 from voiceCloningStudio.ui.voiceCloning.referenceVoiceView import ReferenceVoiceView
 
@@ -16,6 +17,7 @@ class FakeRecorder:
         self.isRecording = False
         self.elapsedSeconds = 0.0
         self.microphones: list = []
+        self.level = PeakTracker()
 
     def start(self, microphone=None) -> None:
         if self.failure is not None:

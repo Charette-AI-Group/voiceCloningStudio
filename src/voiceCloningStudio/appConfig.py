@@ -108,6 +108,15 @@ recordSampleRate = 44100
 minReferenceSeconds = 6.0
 maxReferenceSeconds = 30.0
 maxRecordSeconds = 60.0
+# The Microphone Level slider, in percent of what the microphone gives. The default
+# brings a quiet webcam microphone to a usable level and leaves room for loud words.
+microphoneGainDefault = 300
+microphoneGainRange = (50, 800)
+# The level meter, in dB below full scale: where it starts, under what nobody is
+# speaking, and the green area for the loudest parts of speech.
+meterFloorDecibels = -60.0
+silenceDecibels = -30.0
+goodLevelDecibels = (-12.0, -3.0)
 sentencePauseSeconds = 0.25
 maxChunkCharacters = 240
 defaultSpeed = 1.0

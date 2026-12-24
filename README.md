@@ -65,6 +65,8 @@ helps when a fresh start is slow. To start without it, set the environment varia
    own text, remembered between runs) for 6 to 30 seconds, then **Stop Recording**. Use **Play** to check it. The
    **Microphone** list picks which input to record from (System Default or a specific mic,
    remembered between runs); **Refresh** finds a USB microphone plugged in later.
+   **Microphone Level** below it (50 to 800%, default 300%) sets how loud the recording is;
+   **Test Microphone** shows the level on a meter (keep the peaks green).
 2. Optionally click **Save Voice...** under **Saved Voices** to keep the voice under a name.
    Pick a saved voice later with **Use Voice** (or double-click it); rename or delete it there too.
 3. **Generate tab:** type or paste your text, choose the speed, tick the consent
@@ -165,6 +167,8 @@ Voice cloning feature:
 | `services/backgroundTask.py` | Short jobs off the interface thread |
 | `ui/voiceCloning/voiceTab.py`, `referenceVoiceView.py`, `voiceProfilesView.py` | Voice tab |
 | `ui/voiceCloning/microphonePickerView.py` | Microphone list and Refresh button |
+| `ui/voiceCloning/microphoneLevelView.py`, `ui/widgets/levelMeter.py` | Microphone Level slider and meter |
+| `services/voiceCloning/inputLevelService.py`, `levelMonitorService.py` | Recording gain, meter levels, microphone test |
 | `ui/voiceCloning/readAloudView.py`, `services/voiceCloning/readAloudService.py` | Text to read while recording, saved in the settings |
 | `ui/voiceCloning/generateView.py` | Generate tab |
 

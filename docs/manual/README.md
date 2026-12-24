@@ -13,6 +13,11 @@ on your PC.
 - **Microphone** lists the microphones on this PC. **System Default** follows the Windows sound
   settings; pick another to record with it (the choice is remembered). After plugging in a USB
   microphone, click **Refresh** to see it.
+- **Microphone Level** (just below) makes the recording louder or softer. It starts at 300%.
+  Click **Test Microphone** and speak: keep the loudest parts of your voice in the green area of
+  the meter (yellow is too low, red is too loud). The test ends when you press **Stop Test**,
+  start recording, or leave the tab, and it keeps no sound. The meter also moves while you
+  record. It changes only what this app records, not the Windows microphone volume.
 - **Text To Read** holds a passage to read aloud while recording. It starts with an example
   (about 25 seconds, in the interface language); type or paste your own text instead. Your text
   is saved and comes back the next time the app opens, and changing the language leaves it alone.

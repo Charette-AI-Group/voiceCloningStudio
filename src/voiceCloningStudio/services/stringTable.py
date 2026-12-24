@@ -8,6 +8,8 @@ so a missing translation is obvious in review.
 
 from __future__ import annotations
 
+from voiceCloningStudio.services.microphoneLevelStrings import microphoneLevelStrings
+
 strings: dict[str, tuple[str, str]] = {
     "menuFile": ("&File", "&Fichier"),
     "actionNewScript": ("&New Script", "&Nouveau texte"),
@@ -517,3 +519,4 @@ strings: dict[str, tuple[str, str]] = {
 
 # XTTS v2's licence note is the one the About box shows.
 strings["engineXttsLicense"] = strings["licenseNote"]
+strings.update(microphoneLevelStrings)

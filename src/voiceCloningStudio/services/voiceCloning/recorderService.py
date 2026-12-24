@@ -16,6 +16,7 @@ import numpy as np
 from voiceCloningStudio import appConfig
 from voiceCloningStudio.models.voiceModels import AudioClip, MicrophoneInfo
 from voiceCloningStudio.services.languageService import tr
+from voiceCloningStudio.services.voiceCloning.inputLevelService import PeakTracker, applyGain
 from voiceCloningStudio.services.voiceCloning.microphoneService import wasapiName
 
 logger = logging.getLogger(__name__)
@@ -60,6 +61,9 @@ class RecorderService:
         self.blocks: list[np.ndarray] = []
         self.frameCount = 0
         self.lock = threading.Lock()
+        # Set by the Microphone Level slider; applied to everything recorded.
+        self.gain = 1.0
+        self.level = PeakTracker()
 
     @property
     def isRecording(self) -> bool:
@@ -76,6 +80,7 @@ class RecorderService:
         with self.lock:
             self.blocks = []
             self.frameCount = 0
+        self.level.take()
         try:
             stream = self.streamFactory(self.sampleRate, self.onAudio, microphone)
             stream.start()
@@ -86,8 +91,10 @@ class RecorderService:
     def onAudio(self, indata: np.ndarray, frames: int, timeInfo: object, status: object) -> None:
         if status:
             logger.debug("Recording status: %s", status)
+        block = applyGain(indata[:, 0], self.gain)
+        self.level.add(block)
         with self.lock:
-            self.blocks.append(np.array(indata[:, 0], dtype=np.float32))
+            self.blocks.append(block)
             self.frameCount += frames
 
     def stop(self) -> AudioClip:
