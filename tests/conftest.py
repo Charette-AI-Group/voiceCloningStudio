@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import tempfile
 import threading
 from pathlib import Path
 
@@ -14,6 +15,22 @@ from voiceCloningStudio import appConfig
 from voiceCloningStudio.models.voiceModels import AudioClip, DeviceInfo
 from voiceCloningStudio.services import languageService
 from voiceCloningStudio.services.voiceCloning import deviceService, microphoneService
+
+# Each test gets its own folders below. This is what is left between and after
+# tests: a background task that finishes late must not reach the user's files.
+spareDir = Path(tempfile.mkdtemp(prefix="vcsTests"))
+appConfig.appDataDir = spareDir / "appData"
+appConfig.settingsFile = appConfig.appDataDir / "settings.ini"
+appConfig.logFile = appConfig.appDataDir / "voiceCloningStudio.log"
+appConfig.legacyVoicesDir = appConfig.appDataDir / "voices"
+appConfig.legacyWorkingDir = appConfig.appDataDir / "working"
+appConfig.studioDir = spareDir / "studio"
+appConfig.voicesDir = appConfig.studioDir / "voices"
+appConfig.workingDir = appConfig.studioDir / "working"
+appConfig.workingReferenceFile = appConfig.workingDir / "currentReference.wav"
+appConfig.modelsDir = appConfig.studioDir / "Models"
+appConfig.defaultHubCacheDir = spareDir / "defaultHub"
+appConfig.workbenchModelsDir = spareDir / "workbenchModels"
 
 
 @pytest.fixture(scope="session")

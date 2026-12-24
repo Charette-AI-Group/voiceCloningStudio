@@ -10,6 +10,9 @@ Settings and the log stay in %APPDATA%/Voice Cloning Studio.
 Earlier versions kept saved voices and working files in %APPDATA%, and the
 models in the default Hugging Face cache. They are copied, never moved, so
 the old places stay as they were and other apps keep their models.
+
+Saved voices and working files are copied only once, when the voices folder is
+first created, so a voice deleted in the app stays deleted.
 """
 
 from __future__ import annotations
@@ -23,15 +26,22 @@ from voiceCloningStudio import appConfig
 logger = logging.getLogger(__name__)
 
 modelFolderPrefix = "models--"
+# In the Documents folder only while the one-time copy from %APPDATA% is not finished.
+unfinishedCopyName = ".copyingEarlierFiles"
 
 
 def prepareStudioFolders() -> None:
-    """Create the folders, then copy earlier files and models that are missing."""
+    """Create the folders, copy earlier files once, and copy models that are missing."""
+    unfinishedCopy = appConfig.studioDir / unfinishedCopyName
+    if not appConfig.voicesDir.exists():
+        # Marked before the voices folder exists, so an interrupted copy is retried.
+        appConfig.studioDir.mkdir(parents=True, exist_ok=True)
+        unfinishedCopy.touch()
     for folder in (appConfig.studioDir, appConfig.voicesDir, appConfig.workingDir,
                    appConfig.modelsDir):
         folder.mkdir(parents=True, exist_ok=True)
-    copyFolderContents(appConfig.legacyVoicesDir, appConfig.voicesDir)
-    copyFolderContents(appConfig.legacyWorkingDir, appConfig.workingDir)
+    if unfinishedCopy.exists():
+        copyEarlierFiles(unfinishedCopy)
     copyModels(appConfig.workbenchModelsDir, appConfig.modelsDir)
     copyModels(appConfig.defaultHubCacheDir, appConfig.modelsDir)
     copyMissingRefs(appConfig.workbenchModelsDir, appConfig.modelsDir)
@@ -39,10 +49,19 @@ def prepareStudioFolders() -> None:
     repairSnapshots(appConfig.modelsDir)
 
 
-def copyFolderContents(source: Path, target: Path) -> None:
-    """Copy each item of source that target does not have yet."""
+def copyEarlierFiles(unfinishedCopy: Path) -> None:
+    """Saved voices and working files from %APPDATA%; the mark stays if any copy fails."""
+    voicesCopied = copyFolderContents(appConfig.legacyVoicesDir, appConfig.voicesDir)
+    workingCopied = copyFolderContents(appConfig.legacyWorkingDir, appConfig.workingDir)
+    if voicesCopied and workingCopied:
+        unfinishedCopy.unlink()
+
+
+def copyFolderContents(source: Path, target: Path) -> bool:
+    """Copy each item of source that target does not have yet; False if one failed."""
     if not source.is_dir() or source.resolve() == target.resolve():
-        return
+        return True
+    allCopied = True
     for item in source.iterdir():
         destination = target / item.name
         if destination.exists():
@@ -55,6 +74,18 @@ def copyFolderContents(source: Path, target: Path) -> None:
             logger.info("Copied %s to %s", item, destination)
         except OSError:
             logger.exception("Could not copy %s to %s", item, destination)
+            # Half a copy would be taken for a finished one at the next start.
+            removePartialCopy(destination)
+            allCopied = False
+    return allCopied
+
+
+def removePartialCopy(destination: Path) -> None:
+    """Remove what a failed copy left; destination did not exist before it."""
+    if destination.is_dir():
+        shutil.rmtree(destination, ignore_errors=True)
+    else:
+        destination.unlink(missing_ok=True)
 
 
 def copyModels(source: Path, target: Path) -> None:

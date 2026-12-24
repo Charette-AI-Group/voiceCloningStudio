@@ -111,7 +111,8 @@ Only clone voices you have permission to use, whichever model you choose.
 
 Earlier versions kept saved voices and working files in `%APPDATA%\Voice Cloning Studio`, and
 models in `%USERPROFILE%\.cache\huggingface\hub`. On first start, the app copies them into the
-new folders and leaves the old copies where they are. Models are stored as copies, not
+new folders and leaves the old copies where they are. Saved voices and working files are copied
+only that once, so a voice you delete stays deleted. Models are stored as copies, not
 links, so no Windows Developer Mode or administrator rights are needed.
 
 ## App icon

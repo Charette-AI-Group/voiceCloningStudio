@@ -216,8 +216,10 @@ class ReferenceVoiceView(ReportingView):
         if referencePath is not None:
             self.publishReference(referencePath)
             return
+        # Read now, not when the background task runs, so it cannot change under it.
+        target = appConfig.workingReferenceFile
         self.tasks.start(
-            lambda: audioFileService.saveWav(clip, appConfig.workingReferenceFile),
+            lambda: audioFileService.saveWav(clip, target),
             self.publishReference,
             lambda message: self.reportError(tr("errorPrepareReferenceTitle"), message),
         )

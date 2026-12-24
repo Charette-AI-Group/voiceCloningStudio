@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 from pathlib import Path
 
 from voiceCloningStudio import appConfig
@@ -129,3 +130,59 @@ def testACopiedModelWithoutRefsGetsThemFromTheDefaultCache() -> None:
 
     copied = appConfig.modelsDir / quebec / "refs" / "main"
     assert copied.read_text() == "abc123"
+
+
+def makeEarlierVoice() -> None:
+    oldVoice = appConfig.legacyVoicesDir / "voice1"
+    oldVoice.mkdir(parents=True)
+    (oldVoice / "reference.wav").write_bytes(b"voice")
+
+
+def testFreshInstallCopiesEarlierVoicesOnce() -> None:
+    makeEarlierVoice()
+
+    studioFoldersService.prepareStudioFolders()
+
+    assert (appConfig.voicesDir / "voice1" / "reference.wav").read_bytes() == b"voice"
+    assert not (appConfig.studioDir / studioFoldersService.unfinishedCopyName).exists()
+
+
+def testDeletedVoiceAndWorkingFileStayDeletedAfterRestart() -> None:
+    makeEarlierVoice()
+    appConfig.legacyWorkingDir.mkdir(parents=True)
+    (appConfig.legacyWorkingDir / "currentReference.wav").write_bytes(b"clip")
+    studioFoldersService.prepareStudioFolders()
+
+    shutil.rmtree(appConfig.voicesDir / "voice1")
+    (appConfig.workingDir / "currentReference.wav").unlink()
+    studioFoldersService.prepareStudioFolders()
+
+    assert not (appConfig.voicesDir / "voice1").exists()
+    assert not (appConfig.workingDir / "currentReference.wav").exists()
+    assert (appConfig.legacyVoicesDir / "voice1" / "reference.wav").is_file()
+
+
+def testExistingFolderIsNotFilledAgain() -> None:
+    makeEarlierVoice()
+    appConfig.voicesDir.mkdir(parents=True)
+
+    studioFoldersService.prepareStudioFolders()
+
+    assert not list(appConfig.voicesDir.iterdir())
+
+
+def testFailedCopyIsTriedAgainAtTheNextStart(monkeypatch) -> None:
+    makeEarlierVoice()
+
+    def failHalfway(_source: object, destination: Path) -> None:
+        destination.mkdir()
+        raise OSError("disk full")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(studioFoldersService.shutil, "copytree", failHalfway)
+        studioFoldersService.prepareStudioFolders()
+    assert not (appConfig.voicesDir / "voice1").exists()
+
+    studioFoldersService.prepareStudioFolders()
+
+    assert (appConfig.voicesDir / "voice1" / "reference.wav").is_file()

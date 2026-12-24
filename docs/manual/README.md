@@ -107,5 +107,6 @@ your Documents folder. The `Models` subfolder holds the voice models. Settings a
 are in `%APPDATA%\Voice Cloning Studio`. Nothing is uploaded anywhere.
 
 If you used an earlier version, the app copies your saved voices, working files, and models
-into the new folders the first time it starts. The old copies stay where they were.
+into the new folders the first time it starts. The old copies stay where they were. Saved
+voices are copied only that once, so a voice you delete stays deleted.
 

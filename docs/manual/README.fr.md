@@ -116,4 +116,5 @@ Rien n'est envoyé nulle part.
 
 Si vous avez utilisé une version précédente, l'application copie vos voix enregistrées, vos
 fichiers de travail et vos modèles dans les nouveaux dossiers au premier démarrage. Les
-anciennes copies restent où elles étaient.
+anciennes copies restent où elles étaient. Les voix enregistrées
+sont copiées seulement cette fois-là : une voix supprimée reste supprimée.
