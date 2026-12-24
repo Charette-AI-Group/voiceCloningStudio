@@ -4,8 +4,7 @@ Documents/Voice Cloning Studio holds:
   voices/   saved voices
   working/  the current reference clip and sentence files
   Models/   the voice models (the Hugging Face cache)
-
-Settings and the log stay in %APPDATA%/Voice Cloning Studio.
+  App Data/ settings and the log (see appDataService)
 
 Earlier versions kept saved voices and working files in %APPDATA%, and the
 models in the default Hugging Face cache. They are copied, never moved, so
@@ -22,6 +21,7 @@ import shutil
 from pathlib import Path
 
 from voiceCloningStudio import appConfig
+from voiceCloningStudio.services import appDataService
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +32,7 @@ unfinishedCopyName = ".copyingEarlierFiles"
 
 def prepareStudioFolders() -> None:
     """Create the folders, copy earlier files once, and copy models that are missing."""
+    appDataService.prepareAppData()
     unfinishedCopy = appConfig.studioDir / unfinishedCopyName
     if not appConfig.voicesDir.exists():
         # Marked before the voices folder exists, so an interrupted copy is retried.

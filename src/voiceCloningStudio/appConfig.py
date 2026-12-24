@@ -65,13 +65,9 @@ def localManualPath(language: str) -> Path:
     return manualPath
 
 
-appDataDir = Path(os.environ.get("APPDATA", str(Path.home()))) / appName
-# Settings and the log stay with the app data; the cloning work folders are in Documents.
-settingsFile = appDataDir / "settings.ini"
 windowTitle = appName
 defaultWindowWidth = 900
 defaultWindowHeight = 720
-logFile = appDataDir / "voiceCloningStudio.log"
 
 
 def documentsDir() -> Path:
@@ -92,13 +88,19 @@ def documentsDir() -> Path:
 # Voice cloning work folders: Documents/Voice Cloning Studio, with a Models
 # subfolder for the voice models (the Hugging Face cache). Created on first start.
 studioDir = documentsDir() / appName
+# Files only the app itself uses: its settings and its log.
+appDataDir = studioDir / "App Data"
+settingsFile = appDataDir / "settings.ini"
+logFile = appDataDir / "voiceCloningStudio.log"
 voicesDir = studioDir / "voices"
 workingDir = studioDir / "working"
 workingReferenceFile = workingDir / "currentReference.wav"
 modelsDir = studioDir / "Models"
-# Where earlier versions kept them; copied into the new folders, never removed.
-legacyVoicesDir = appDataDir / "voices"
-legacyWorkingDir = appDataDir / "working"
+# Where earlier versions kept settings, the log, saved voices, and working files.
+# Read once to copy them into Documents; never written to or removed.
+legacyAppDataDir = Path(os.environ.get("APPDATA", str(Path.home()))) / appName
+legacyVoicesDir = legacyAppDataDir / "voices"
+legacyWorkingDir = legacyAppDataDir / "working"
 defaultHubCacheDir = Path.home() / ".cache" / "huggingface" / "hub"
 workbenchModelsDir = documentsDir() / "Voice Cloning Workbench" / "Models"
 xttsModelName = "tts_models/multilingual/multi-dataset/xtts_v2"

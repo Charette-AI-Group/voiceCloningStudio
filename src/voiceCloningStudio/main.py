@@ -17,9 +17,15 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
 from voiceCloningStudio import appConfig
-from voiceCloningStudio.services import languageService, loggingService, themeService
+from voiceCloningStudio.services import (
+    appDataService,
+    languageService,
+    loggingService,
+    themeService,
+)
 from voiceCloningStudio.services.voiceCloning import modelCacheService
 from voiceCloningStudio.ui import splashScreen
+from voiceCloningStudio.ui.dialogs import errorDialog
 
 logger = logging.getLogger(__name__)
 
@@ -36,16 +42,44 @@ def setWindowsAppUserModelId() -> None:
         logger.debug("Could not set Windows AppUserModelID: %s", error)
 
 
-def main() -> int:
-    # Before the window imports torch, TTS, or huggingface_hub: models live in Documents.
-    modelCacheService.useModelCache()
-    loggingService.configureLogging()
+def prepareFiles() -> OSError | None:
+    """Folders, log, and earlier files; the error when Documents cannot be used."""
+    try:
+        copied = appDataService.prepareAppData()
+        loggingService.configureLogging()
+    except OSError as error:
+        return error
+    for path in copied:
+        logger.info("Copied into App Data: %s", path)
     from voiceCloningStudio.services.voiceCloning import studioFoldersService
 
     try:
         studioFoldersService.prepareStudioFolders()
     except OSError:
         logger.exception("Could not prepare the folders in Documents")
+    return None
+
+
+def reportUnusableFolder(error: OSError) -> None:
+    """Say why the app cannot start; it has nowhere else to keep its files."""
+    app = QApplication.instance() or QApplication(sys.argv)
+    languageService.setLanguage(languageService.loadLanguage(), persist=False)
+    errorDialog.showError(
+        None,
+        languageService.tr("documentsFailedTitle"),
+        languageService.tr("documentsFailed", folder=appConfig.appDataDir, detail=error),
+    )
+    app.quit()
+
+
+def main() -> int:
+    # Before the window imports torch, TTS, or huggingface_hub: models live in Documents.
+    modelCacheService.useModelCache()
+    # Before anything reads a setting: settings and the log are in Documents.
+    error = prepareFiles()
+    if error is not None:
+        reportUnusableFolder(error)
+        return 1
     # Before the application and its window exist, or the taskbar keeps Python's icon.
     setWindowsAppUserModelId()
     app = QApplication(sys.argv)

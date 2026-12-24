@@ -19,12 +19,13 @@ from voiceCloningStudio.services.voiceCloning import deviceService, microphoneSe
 # Each test gets its own folders below. This is what is left between and after
 # tests: a background task that finishes late must not reach the user's files.
 spareDir = Path(tempfile.mkdtemp(prefix="vcsTests"))
-appConfig.appDataDir = spareDir / "appData"
+appConfig.studioDir = spareDir / "studio"
+appConfig.appDataDir = appConfig.studioDir / "App Data"
 appConfig.settingsFile = appConfig.appDataDir / "settings.ini"
 appConfig.logFile = appConfig.appDataDir / "voiceCloningStudio.log"
-appConfig.legacyVoicesDir = appConfig.appDataDir / "voices"
-appConfig.legacyWorkingDir = appConfig.appDataDir / "working"
-appConfig.studioDir = spareDir / "studio"
+appConfig.legacyAppDataDir = spareDir / "oldAppData"
+appConfig.legacyVoicesDir = appConfig.legacyAppDataDir / "voices"
+appConfig.legacyWorkingDir = appConfig.legacyAppDataDir / "working"
 appConfig.voicesDir = appConfig.studioDir / "voices"
 appConfig.workingDir = appConfig.studioDir / "working"
 appConfig.workingReferenceFile = appConfig.workingDir / "currentReference.wav"
@@ -43,19 +44,21 @@ def qapp() -> QApplication:
 
 @pytest.fixture(autouse=True)
 def isolatedSettings(tmp_path, monkeypatch):
-    """Keep tests out of the real %APPDATA% settings file."""
+    """Keep tests out of the real settings file."""
     monkeypatch.setattr(appConfig, "settingsFile", tmp_path / "settings.ini")
 
 
 @pytest.fixture(autouse=True)
 def isolatedVoiceData(tmp_path, monkeypatch):
-    """Keep saved voices, working clips, and the log out of the real %APPDATA%."""
+    """Keep saved voices, working clips, settings, and the log out of the real folders."""
     monkeypatch.setattr(appConfig, "voicesDir", tmp_path / "voices")
     monkeypatch.setattr(appConfig, "workingDir", tmp_path / "working")
     monkeypatch.setattr(
         appConfig, "workingReferenceFile", tmp_path / "working" / "currentReference.wav"
     )
-    monkeypatch.setattr(appConfig, "logFile", tmp_path / "test.log")
+    monkeypatch.setattr(
+        appConfig, "logFile", tmp_path / "studio" / "App Data" / "voiceCloningStudio.log"
+    )
     # Never see, or start, the voice models really installed under engines/.
     monkeypatch.setattr(appConfig, "enginesDir", tmp_path / "engines")
     monkeypatch.setattr(appConfig, "engineLogsDir", tmp_path / "engines" / "logs")
@@ -63,6 +66,8 @@ def isolatedVoiceData(tmp_path, monkeypatch):
     # Never touch the real Documents folder or copy the real models.
     monkeypatch.setattr(appConfig, "studioDir", tmp_path / "studio")
     monkeypatch.setattr(appConfig, "modelsDir", tmp_path / "studio" / "Models")
+    monkeypatch.setattr(appConfig, "appDataDir", tmp_path / "studio" / "App Data")
+    monkeypatch.setattr(appConfig, "legacyAppDataDir", tmp_path / "legacy")
     monkeypatch.setattr(appConfig, "legacyVoicesDir", tmp_path / "legacy" / "voices")
     monkeypatch.setattr(appConfig, "legacyWorkingDir", tmp_path / "legacy" / "working")
     monkeypatch.setattr(appConfig, "defaultHubCacheDir", tmp_path / "defaultHub")

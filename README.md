@@ -107,13 +107,15 @@ Only clone voices you have permission to use, whichever model you choose.
 | App libraries | `.venv` in this folder |
 | Saved voices, working files | `Documents\Voice Cloning Studio\voices` and `Documents\Voice Cloning Studio\working` |
 | Voice models | `Documents\Voice Cloning Studio\Models` (created by setup or on first start) |
-| Settings, log | `%APPDATA%\Voice Cloning Studio` (`settings.ini`, `voiceCloningStudio.log`) |
+| Settings, log | `Documents\Voice Cloning Studio\App Data` (`settings.ini`, `voiceCloningStudio.log`) |
 
-Earlier versions kept saved voices and working files in `%APPDATA%\Voice Cloning Studio`, and
-models in `%USERPROFILE%\.cache\huggingface\hub`. On first start, the app copies them into the
-new folders and leaves the old copies where they are. Saved voices and working files are copied
-only that once, so a voice you delete stays deleted. Models are stored as copies, not
-links, so no Windows Developer Mode or administrator rights are needed.
+Earlier versions kept settings, the log, saved voices, and working files in
+`%APPDATA%\Voice Cloning Studio`, and models in `%USERPROFILE%\.cache\huggingface\hub`. On first
+start, the app copies them into the new folders and leaves the old copies where they are.
+Settings, the log, saved voices, and working files are copied only that once, so a voice you
+delete stays deleted. After that the app writes nothing in `%APPDATA%`. If the folder in
+Documents cannot be used, the app says so and closes. Models are stored as copies, not links,
+so no Windows Developer Mode or administrator rights are needed.
 
 ## App icon
 
