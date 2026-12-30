@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QHBoxLayout, QWidget
 from voiceCloningStudio.models.voiceModels import AudioClip, VoiceProfile
 from voiceCloningStudio.services.backgroundTask import TaskTracker
 from voiceCloningStudio.services.languageService import tr
+from voiceCloningStudio.services.voiceCloning import voiceFolderService
 from voiceCloningStudio.services.voiceCloning.playbackService import (
     PlaybackError,
     PlaybackService,
@@ -94,10 +95,11 @@ class SavedVoicePreviewView(ReportingView):
         self.isLoading = True
         self.previewId = profile.profileId
         request = self.request
+        since = voiceFolderService.mark()
         self.changed()
         self.reportStatus(tr("statusLoadingSavedVoicePreview", name=profile.name))
         self.tasks.start(
-            lambda: loadPreview(profile),
+            lambda: loadPreview(profile, since),
             lambda clip: self.onLoaded(request, profile, clip),
             lambda message: self.onLoadFailed(request, message),
         )

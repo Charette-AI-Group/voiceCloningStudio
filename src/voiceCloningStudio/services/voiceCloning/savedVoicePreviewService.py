@@ -2,18 +2,33 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from voiceCloningStudio.models.voiceModels import AudioClip, VoiceProfile
 from voiceCloningStudio.services.languageService import tr
-from voiceCloningStudio.services.voiceCloning import audioFileService
+from voiceCloningStudio.services.voiceCloning import audioFileService, voiceFolderService
 from voiceCloningStudio.services.voiceCloning.playbackService import (
     PlaybackError,
     PlaybackService,
 )
 
 
-def loadPreview(profile: VoiceProfile) -> AudioClip:
+def loadPreview(profile: VoiceProfile, since: int | None = None) -> AudioClip:
     """Read the saved recording; runs in a background task."""
-    return audioFileService.loadAudio(profile.audioPath)
+    if since is None:
+        since = voiceFolderService.mark()
+
+    def current() -> Path:
+        change = voiceFolderService.followProfile(profile.profileId, since)
+        return profile.audioPath if change is None else change.newPath
+
+    try:
+        return audioFileService.loadAudio(current())
+    except audioFileService.AudioFileError:
+        latest = current()
+        if latest.is_file():
+            return audioFileService.loadAudio(latest)
+        raise
 
 
 class SavedVoicePreviewService:

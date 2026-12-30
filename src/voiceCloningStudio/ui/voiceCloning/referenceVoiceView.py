@@ -26,7 +26,7 @@ from voiceCloningStudio.models.voiceModels import (
 from voiceCloningStudio.services import languageService
 from voiceCloningStudio.services.backgroundTask import TaskTracker
 from voiceCloningStudio.services.languageService import tr
-from voiceCloningStudio.services.voiceCloning import audioFileService
+from voiceCloningStudio.services.voiceCloning import audioFileService, voiceFolderService
 from voiceCloningStudio.services.voiceCloning.audioFileService import formatDuration
 from voiceCloningStudio.services.voiceCloning.levelMonitorService import LevelMonitorService
 from voiceCloningStudio.services.voiceCloning.playbackService import (
@@ -253,9 +253,30 @@ class ReferenceVoiceView(ReportingView):
 
     def useProfile(self, profile: VoiceProfile) -> None:
         self.reportStatus(tr("statusLoadingProfile", name=profile.name))
+        since = voiceFolderService.mark()
+
+        def current() -> tuple[Path, str]:
+            change = voiceFolderService.followProfile(profile.profileId, since)
+            if change is None:
+                return profile.audioPath, profile.name
+            return change.newPath, change.newName
+
+        def load() -> AudioClip:
+            try:
+                return audioFileService.loadAudio(current()[0])
+            except audioFileService.AudioFileError:
+                latest = current()[0]
+                if latest.is_file():
+                    return audioFileService.loadAudio(latest)
+                raise
+
+        def use(clip: object) -> None:
+            path, name = current()
+            self.setClip(clip, name, path)
+
         self.tasks.start(
-            lambda: audioFileService.loadAudio(profile.audioPath),
-            lambda clip: self.setClip(clip, profile.name, profile.audioPath),
+            load,
+            use,
             lambda message: self.reportError(tr("errorLoadProfileTitle"), message),
         )
 
@@ -293,8 +314,9 @@ class ReferenceVoiceView(ReportingView):
         self.referenceReady.emit(path, label)
         self.reportStatus(audioFileService.referenceAdvice(self.clip.durationSeconds, label))
 
-    def onProfileRenamed(self, profile: VoiceProfile) -> None:
-        if self.referencePath == profile.audioPath and self.clip is not None:
+    def onProfileRenamed(self, previous: VoiceProfile, profile: VoiceProfile) -> None:
+        if self.referencePath == previous.audioPath and self.clip is not None:
+            self.referencePath = profile.audioPath
             self.sourceLabel = profile.name
             self.sourceLabelKey = None
             self.showClipInfo()

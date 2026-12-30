@@ -59,7 +59,8 @@ class VoiceProfilesView(ReportingView):
     """List, save, rename, delete, and choose voice profiles."""
 
     profileChosen = Signal(object)
-    profileRenamed = Signal(object)
+    # The voice before and after renaming; its folder may have moved.
+    profileRenamed = Signal(object, object)
     profileDeleted = Signal(object)
     clipSaveChanged = Signal(object)
 
@@ -239,7 +240,7 @@ class VoiceProfilesView(ReportingView):
             self.reportError(tr("errorRenameProfileTitle"), str(error))
             return
         self.refreshProfiles(selectId=renamed.profileId)
-        self.profileRenamed.emit(renamed)
+        self.profileRenamed.emit(profile, renamed)
         self.reportStatus(tr("profileRenamed", name=renamed.name))
 
     def onDeleteClicked(self) -> None:

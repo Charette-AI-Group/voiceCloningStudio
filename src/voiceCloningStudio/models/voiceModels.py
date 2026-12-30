@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -52,6 +52,8 @@ class SynthesisRequest:
     speed: float = 1.0
     # Which voice model speaks it (engineCatalog); XTTS v2 unless chosen otherwise.
     engineId: str = "xtts"
+    # Renames of saved voices after the request was made are followed by synthesis.
+    referenceMark: int | None = field(default=None, compare=False, repr=False)
 
 
 @dataclass(frozen=True)

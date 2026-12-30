@@ -16,6 +16,7 @@ first created, so a voice deleted in the app stays deleted.
 
 from __future__ import annotations
 
+import json
 import logging
 import shutil
 from pathlib import Path
@@ -52,19 +53,45 @@ def prepareStudioFolders() -> None:
 
 def copyEarlierFiles(unfinishedCopy: Path) -> None:
     """Saved voices and working files from %APPDATA%; the mark stays if any copy fails."""
-    voicesCopied = copyFolderContents(appConfig.legacyVoicesDir, appConfig.voicesDir)
+    voicesCopied = copyFolderContents(
+        appConfig.legacyVoicesDir, appConfig.voicesDir, voices=True)
     workingCopied = copyFolderContents(appConfig.legacyWorkingDir, appConfig.workingDir)
     if voicesCopied and workingCopied:
         unfinishedCopy.unlink()
 
 
-def copyFolderContents(source: Path, target: Path) -> bool:
+def voiceId(folder: Path) -> str | None:
+    """Saved voices keep their id when their folder is renamed."""
+    try:
+        data = json.loads((folder / "profile.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, dict) or "name" not in data:
+        return None
+    stored = data.get("id")
+    return stored if isinstance(stored, str) and stored else folder.name
+
+
+def copyFolderContents(source: Path, target: Path, voices: bool = False) -> bool:
     """Copy each item of source that target does not have yet; False if one failed."""
     if not source.is_dir() or source.resolve() == target.resolve():
         return True
     allCopied = True
     for item in source.iterdir():
         destination = target / item.name
+        if voices and item.is_dir():
+            identifier = voiceId(item)
+            if identifier is not None:
+                copied = {voiceId(folder) for folder in target.iterdir() if folder.is_dir()}
+                if identifier in copied:
+                    continue
+                if destination.exists() and voiceId(destination) is not None:
+                    # Another voice now uses this folder name; keep both.
+                    number = 2
+                    destination = target / f"{item.name} ({number})"
+                    while destination.exists():
+                        number += 1
+                        destination = target / f"{item.name} ({number})"
         if destination.exists():
             continue
         try:

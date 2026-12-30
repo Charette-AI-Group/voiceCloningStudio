@@ -26,13 +26,16 @@ def testSaveListRenameDelete(service, toneClip) -> None:
     assert profile.durationSeconds == pytest.approx(7.0)
     assert service.listProfiles() == [profile]
 
+    assert profile.audioPath.parent.name == "My Voice"
     renamed = service.renameProfile(profile, "Other Voice")
     assert [p.name for p in service.listProfiles()] == ["Other Voice"]
-    assert renamed.audioPath == profile.audioPath
+    assert renamed.audioPath.parent.name == "Other Voice"
+    assert renamed.audioPath.is_file()
+    assert not profile.audioPath.parent.exists()
 
     service.deleteProfile(renamed)
     assert service.listProfiles() == []
-    assert not profile.audioPath.parent.exists()
+    assert not renamed.audioPath.parent.exists()
 
 
 def testDefaultsToTheAppDataVoicesFolder(toneClip) -> None:

@@ -30,7 +30,11 @@ from voiceCloningStudio.models.voiceModels import AudioClip, DeviceInfo, Synthes
 from voiceCloningStudio.services import languageService
 from voiceCloningStudio.services.backgroundTask import TaskTracker
 from voiceCloningStudio.services.languageService import tr
-from voiceCloningStudio.services.voiceCloning import audioFileService, spokenLanguageService
+from voiceCloningStudio.services.voiceCloning import (
+    audioFileService,
+    spokenLanguageService,
+    voiceFolderService,
+)
 from voiceCloningStudio.services.voiceCloning.audioFileService import formatDuration
 from voiceCloningStudio.services.voiceCloning.playbackService import (
     PlaybackError,
@@ -304,6 +308,7 @@ class GenerateView(ReportingView):
             referencePath=self.referencePath,
             speed=self.speedSpin.value(),
             engineId=self.modelPicker.currentEngineId(),
+            referenceMark=voiceFolderService.mark(),
         )
         self.startWorker(request, self.device)
 

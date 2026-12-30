@@ -112,6 +112,11 @@ Only clone voices you have permission to use, whichever model you choose.
 | Voice models | `Documents\Voice Cloning Studio\Models` (created by setup or on first start) |
 | Settings, log | `Documents\Voice Cloning Studio\App Data` (`settings.ini`, `voiceCloningStudio.log`) |
 
+Each saved voice has its own folder in `voices`, named after the voice. Characters that Windows
+does not allow in folder names are replaced only in the folder name; the app still shows the name
+as typed. Renaming a voice also renames its folder. Folders from earlier versions are renamed
+automatically when the app starts.
+
 Earlier versions kept settings, the log, saved voices, and working files in
 `%APPDATA%\Voice Cloning Studio`, and models in `%USERPROFILE%\.cache\huggingface\hub`. On first
 start, the app copies them into the new folders and leaves the old copies where they are.

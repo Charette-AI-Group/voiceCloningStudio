@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -16,6 +17,7 @@ from voiceCloningStudio.services.languageService import tr
 from voiceCloningStudio.services.voiceCloning import (
     audioFileService,
     spokenLanguageService,
+    voiceFolderService,
     xttsEngine,
 )
 from voiceCloningStudio.services.voiceCloning.deviceService import describeDevice
@@ -116,6 +118,13 @@ class SynthesisService:
     def synthesize(
         self, request: SynthesisRequest, device: DeviceInfo, callbacks: SynthesisCallbacks
     ) -> AudioClip:
+        originalPath = request.referencePath
+        since = (
+            request.referenceMark if request.referenceMark is not None
+            else voiceFolderService.mark()
+        )
+        request = dataclasses.replace(
+            request, referencePath=voiceFolderService.followPath(request.referencePath, since))
         # Quebec French is split as French.
         chunks = splitIntoChunks(
             request.text, spokenLanguageService.engineLanguage(request.language))
@@ -127,6 +136,9 @@ class SynthesisService:
         self.ensureLoaded(device, callbacks)
         self.checkCancelled(callbacks)
         callbacks.onStatus(tr("statusAnalyzingVoice"))
+        # The original path may have moved while the model was loading.
+        request = dataclasses.replace(
+            request, referencePath=voiceFolderService.followPath(originalPath, since))
         self.engine.prepareVoice(request.referencePath)
         pieces = self.speakChunks(chunks, request, callbacks)
         rate = self.engine.sampleRate

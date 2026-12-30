@@ -122,6 +122,12 @@ Saved voices, working files, and voice models are in the `Voice Cloning Studio` 
 your Documents folder. The `Models` subfolder holds the voice models. Settings and the log
 are in its `App Data` subfolder. Nothing is uploaded anywhere.
 
+Each saved voice has a folder with its name inside `voices`. If the name contains characters
+that Windows does not allow, such as `?` or `:`, the folder name uses `_` instead; the app still
+shows the name you typed. If two names would give the same folder, the app adds a number, such as
+`(2)`. **Rename...** also renames the folder. At startup, the app renames older voice folders to
+the voices' names. If a folder is in use, it keeps its old name and the app tries again next time.
+
 If you used an earlier version, the app copies your settings, log, saved voices, working files, and models
 into the new folders the first time it starts. The old copies stay where they were. Saved
 voices are copied only that once, so a voice you delete stays deleted.
