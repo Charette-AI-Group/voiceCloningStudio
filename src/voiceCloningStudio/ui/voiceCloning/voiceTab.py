@@ -25,10 +25,13 @@ class VoiceTab(QWidget):
         playback: PlaybackService | None = None,
         profileService: VoiceProfileService | None = None,
         parent: QWidget | None = None,
+        previewPlayback: PlaybackService | None = None,
     ) -> None:
         super().__init__(parent)
         self.referenceView = ReferenceVoiceView(recorder, playback)
-        self.profilesView = VoiceProfilesView(lambda: self.referenceView.clip, profileService)
+        self.profilesView = VoiceProfilesView(
+            lambda: self.referenceView.clip, profileService, previewPlayback=previewPlayback
+        )
 
         layout = QVBoxLayout(self)
         # Spare height goes to the reference clip, whose Text To Read box grows;
@@ -40,10 +43,19 @@ class VoiceTab(QWidget):
         self.profilesView.profileChosen.connect(self.referenceView.useProfile)
         self.profilesView.profileRenamed.connect(self.referenceView.onProfileRenamed)
         self.profilesView.profileDeleted.connect(self.referenceView.onProfileDeleted)
+        preview = self.profilesView.previewView
+        self.referenceView.playbackStarting.connect(self.stopPreview)
+        self.referenceView.recordingStarting.connect(self.stopPreview)
+        self.referenceView.recordingChanged.connect(preview.setRecording)
+        preview.previewChanged.connect(self.referenceView.setOtherPlaybackActive)
+
+    def stopPreview(self, _starting: bool) -> None:
+        self.profilesView.previewView.stop()
 
     def views(self) -> list[ReportingView]:
         return [self.referenceView, self.profilesView]
 
     def shutdown(self) -> None:
+        self.profilesView.previewView.stop()
         self.referenceView.shutdown()
         self.profilesView.shutdown()

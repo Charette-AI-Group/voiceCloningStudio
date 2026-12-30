@@ -33,6 +33,9 @@ single words. The status bar tells you when a clip is shorter or longer than ide
 
 - **Save Voice...** keeps the current clip under a name, in the **Saved Voices** list.
 - **Use Voice** (or a double-click) makes a saved voice the current one.
+- **Play** under **Saved Voices** lets you listen to the selected saved voice; **Stop** ends it.
+  Listening does not change the current **Reference Clip**. Starting another sound, choosing
+  another saved voice, or starting a recording also ends it.
 - **Rename...** and **Delete** manage the list.
 
 ## 2. Write and generate (Generate tab)

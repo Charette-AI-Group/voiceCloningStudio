@@ -7,6 +7,7 @@ from collections.abc import Callable
 from PySide6.QtCore import QEvent, QModelIndex, QPersistentModelIndex, QSize, Qt, Signal
 from PySide6.QtGui import QFontMetrics
 from PySide6.QtWidgets import (
+    QGridLayout,
     QGroupBox,
     QHBoxLayout,
     QInputDialog,
@@ -26,10 +27,12 @@ from voiceCloningStudio.services import languageService
 from voiceCloningStudio.services.backgroundTask import TaskTracker
 from voiceCloningStudio.services.languageService import tr
 from voiceCloningStudio.services.voiceCloning.audioFileService import formatDuration
+from voiceCloningStudio.services.voiceCloning.playbackService import PlaybackService
 from voiceCloningStudio.services.voiceCloning.voiceProfileService import (
     VoiceProfileError,
     VoiceProfileService,
 )
+from voiceCloningStudio.ui.voiceCloning.savedVoicePreviewView import SavedVoicePreviewView
 from voiceCloningStudio.ui.widgets.reportingView import ReportingView
 
 # The saved voices list shows this many rows; more scroll.
@@ -65,10 +68,13 @@ class VoiceProfilesView(ReportingView):
         clipProvider: Callable[[], AudioClip | None],
         service: VoiceProfileService | None = None,
         parent: QWidget | None = None,
+        previewPlayback: PlaybackService | None = None,
     ) -> None:
         super().__init__(parent)
         self.clipProvider = clipProvider
         self.service = service or VoiceProfileService()
+        self.previewPlayback = previewPlayback
+        self.isRefreshing = False
         self.tasks = TaskTracker(self)
         self.buildLayout()
         self.retranslate()
@@ -81,7 +87,10 @@ class VoiceProfilesView(ReportingView):
         self.profileList.setUniformItemSizes(True)
         self.profileList.setItemDelegate(CompactRowDelegate(self.profileList))
         self.profileList.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
-        self.profileList.currentItemChanged.connect(lambda *_: self.updateButtons())
+        self.profileList.currentItemChanged.connect(self.onSelectionChanged)
+        self.previewView = SavedVoicePreviewView(self.selectedProfile, self.previewPlayback)
+        self.previewView.statusMessage.connect(self.statusMessage)
+        self.previewView.errorMessage.connect(self.errorMessage)
         self.profileList.itemDoubleClicked.connect(lambda _item: self.onUseClicked())
         self.useButton = QPushButton()
         self.useButton.clicked.connect(self.onUseClicked)
@@ -92,11 +101,17 @@ class VoiceProfilesView(ReportingView):
         self.deleteButton = QPushButton()
         self.deleteButton.clicked.connect(self.onDeleteClicked)
 
-        # Buttons stacked beside the list keep the window narrow enough for small screens.
-        buttons = QVBoxLayout()
-        for button in (self.useButton, self.saveButton, self.renameButton, self.deleteButton):
-            buttons.addWidget(button)
-        buttons.addStretch(1)
+        # Three short rows beside the list, so six buttons do not make the section taller
+        # than the five rows of the list.
+        buttons = QGridLayout()
+        buttons.addWidget(self.previewView, 0, 0, 1, 2)
+        buttons.addWidget(self.useButton, 1, 0)
+        buttons.addWidget(self.saveButton, 1, 1)
+        buttons.addWidget(self.renameButton, 2, 0)
+        buttons.addWidget(self.deleteButton, 2, 1)
+        buttons.setRowStretch(3, 1)
+        buttons.setColumnStretch(0, 1)
+        buttons.setColumnStretch(1, 1)
         self.group = QGroupBox()
         groupLayout = QHBoxLayout(self.group)
         groupLayout.addWidget(self.profileList, 1)
@@ -128,6 +143,12 @@ class VoiceProfilesView(ReportingView):
         self.saveButton.setText(tr("buttonSaveProfile"))
         self.renameButton.setText(tr("buttonRename"))
         self.deleteButton.setText(tr("buttonDelete"))
+        self.previewView.retranslate()
+
+    def onSelectionChanged(self, *_items: object) -> None:
+        self.updateButtons()
+        if not self.isRefreshing:
+            self.previewView.onSelectionChanged()
 
     def onLanguageChanged(self, _language: str) -> None:
         self.retranslate()
@@ -137,6 +158,15 @@ class VoiceProfilesView(ReportingView):
         return None if item is None else item.data(Qt.ItemDataRole.UserRole)
 
     def refreshProfiles(self, selectId: str | None = None) -> None:
+        self.isRefreshing = True
+        try:
+            self.fillList(selectId)
+        finally:
+            self.isRefreshing = False
+        self.previewView.onSelectionChanged()
+        self.updateButtons()
+
+    def fillList(self, selectId: str | None) -> None:
         self.profileList.clear()
         for profile in self.service.listProfiles():
             item = QListWidgetItem(f"{profile.name}  ({formatDuration(profile.durationSeconds)})")
@@ -144,7 +174,6 @@ class VoiceProfilesView(ReportingView):
             self.profileList.addItem(item)
             if profile.profileId == selectId:
                 self.profileList.setCurrentItem(item)
-        self.updateButtons()
 
     def updateButtons(self) -> None:
         hasSelection = self.selectedProfile() is not None
@@ -214,6 +243,8 @@ class VoiceProfilesView(ReportingView):
             return
         if not self.confirmDelete(profile):
             return
+        if self.previewView.previewId == profile.profileId:
+            self.previewView.stop()
         try:
             self.service.deleteProfile(profile)
         except VoiceProfileError as error:
@@ -224,4 +255,5 @@ class VoiceProfilesView(ReportingView):
         self.reportStatus(tr("profileDeleted", name=profile.name))
 
     def shutdown(self) -> None:
+        self.previewView.shutdown()
         self.tasks.waitForAll()

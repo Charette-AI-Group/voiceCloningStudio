@@ -52,6 +52,10 @@ class ReferenceVoiceView(ReportingView):
     audioFileLoaded = Signal(str)
     # Recording started (True) or stopped (False); loading a file waits meanwhile.
     recordingChanged = Signal(bool)
+    # The reference clip is about to play (True).
+    playbackStarting = Signal(bool)
+    # The microphone is about to open, so no sound should be playing.
+    recordingStarting = Signal(bool)
 
     def __init__(
         self,
@@ -70,6 +74,7 @@ class ReferenceVoiceView(ReportingView):
         self.clip: AudioClip | None = None
         self.sourceLabel = ""
         self.sourceLabelKey: str | None = None
+        self.otherPlaybackActive = False
         self.referencePath: Path | None = None
         self.recordTimer = QTimer(self)
         self.recordTimer.setInterval(200)
@@ -93,7 +98,7 @@ class ReferenceVoiceView(ReportingView):
         self.readAloudView = ReadAloudView()
         self.recordButton = self.makeButton("recordButton", self.onRecordClicked)
         self.playButton = self.makeButton("playButton", self.onPlayClicked)
-        self.stopButton = self.makeButton("stopButton", self.playback.stop)
+        self.stopButton = self.makeButton("stopButton", self.onStopPlaybackClicked)
         self.recordTimeLabel = QLabel(formatDuration(0))
         self.recordTimeLabel.setObjectName("recordTimeLabel")
         self.clipInfoLabel = QLabel()
@@ -159,7 +164,14 @@ class ReferenceVoiceView(ReportingView):
         self.recordButton.setEnabled(recording or self.microphonePicker.isReady)
         self.recordButton.setText(tr("buttonStopRecording") if recording else tr("buttonRecord"))
         self.playButton.setEnabled(hasClip and not recording)
-        self.stopButton.setEnabled(hasClip and not recording)
+        self.stopButton.setEnabled(hasClip and not recording and not self.otherPlaybackActive)
+
+    def setOtherPlaybackActive(self, active: bool) -> None:
+        """Saved Voices is playing; Reference Clip's Stop must not end that sound."""
+        if active and not self.otherPlaybackActive:
+            self.playback.stop()
+        self.otherPlaybackActive = active
+        self.updateButtons()
 
     def onMicrophoneAvailability(self, available: bool) -> None:
         self.levelView.setAvailable(available)
@@ -257,6 +269,7 @@ class ReferenceVoiceView(ReportingView):
         if self.recorder.isRecording:
             self.stopRecording()
             return
+        self.recordingStarting.emit(True)
         self.playback.stop()
         self.levelView.stopTest()
         try:
@@ -295,9 +308,14 @@ class ReferenceVoiceView(ReportingView):
             return
         self.setClip(clip, tr(recordingLabelKey), None, labelKey=recordingLabelKey)
 
+    def onStopPlaybackClicked(self) -> None:
+        if not self.otherPlaybackActive:
+            self.playback.stop()
+
     def onPlayClicked(self) -> None:
         if self.clip is None:
             return
+        self.playbackStarting.emit(True)
         try:
             self.playback.play(self.clip)
         except PlaybackError as error:

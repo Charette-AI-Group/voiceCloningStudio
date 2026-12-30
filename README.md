@@ -69,6 +69,8 @@ helps when a fresh start is slow. To start without it, set the environment varia
    **Test Microphone** shows the level on a meter (keep the peaks green).
 2. Optionally click **Save Voice...** under **Saved Voices** to keep the voice under a name.
    Pick a saved voice later with **Use Voice** (or double-click it); rename or delete it there too.
+   **Play** and **Stop** in **Saved Voices** let you listen to the selected voice without changing
+   the current reference clip.
 3. **Generate tab:** type or paste your text, choose the speed, tick the consent
    box, and click **Generate Speech**. Long text is spoken sentence by sentence; the progress
    bar counts sentences and **Cancel** stops after the current one.
@@ -169,6 +171,7 @@ Voice cloning feature:
 | `services/voiceCloning/deviceService.py` | GPU or CPU |
 | `services/backgroundTask.py` | Short jobs off the interface thread |
 | `ui/voiceCloning/voiceTab.py`, `referenceVoiceView.py`, `voiceProfilesView.py` | Voice tab |
+| `ui/voiceCloning/savedVoicePreviewView.py`, `services/voiceCloning/savedVoicePreviewService.py` | Listening to a saved voice |
 | `ui/voiceCloning/microphonePickerView.py` | Microphone list and Refresh button |
 | `ui/voiceCloning/microphoneLevelView.py`, `ui/widgets/levelMeter.py` | Microphone Level slider and meter |
 | `services/voiceCloning/inputLevelService.py`, `levelMonitorService.py` | Recording gain, meter levels, microphone test |

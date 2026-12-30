@@ -9,6 +9,7 @@ so a missing translation is obvious in review.
 from __future__ import annotations
 
 from voiceCloningStudio.services.microphoneLevelStrings import microphoneLevelStrings
+from voiceCloningStudio.services.savedVoiceStrings import savedVoiceStrings
 from voiceCloningStudio.services.startupStrings import startupStrings
 
 strings: dict[str, tuple[str, str]] = {
@@ -522,3 +523,4 @@ strings: dict[str, tuple[str, str]] = {
 strings["engineXttsLicense"] = strings["licenseNote"]
 strings.update(microphoneLevelStrings)
 strings.update(startupStrings)
+strings.update(savedVoiceStrings)
