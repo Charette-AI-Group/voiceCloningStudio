@@ -40,6 +40,7 @@ from voiceCloningStudio.services.voiceCloning.recorderService import (
 from voiceCloningStudio.ui.voiceCloning.microphoneLevelView import MicrophoneLevelView
 from voiceCloningStudio.ui.voiceCloning.microphonePickerView import MicrophonePickerView
 from voiceCloningStudio.ui.voiceCloning.readAloudView import ReadAloudView
+from voiceCloningStudio.ui.widgets.hintLabel import HintLabel
 from voiceCloningStudio.ui.widgets.playStopButton import PlayStopButton
 from voiceCloningStudio.ui.widgets.reportingView import ReportingView
 
@@ -119,8 +120,8 @@ class ReferenceVoiceView(ReportingView):
         self.recordTimeLabel.setObjectName("recordTimeLabel")
         self.clipInfoLabel = QLabel()
         self.clipInfoLabel.setObjectName("clipInfoLabel")
-        self.hintLabel = QLabel()
-        self.hintLabel.setWordWrap(True)
+        self.hintLabel = HintLabel()
+        self.hintLabel.setObjectName("hintLabel")
 
         buttons = QHBoxLayout()
         self.clipButtons = buttons
@@ -135,10 +136,10 @@ class ReferenceVoiceView(ReportingView):
         groupLayout.addWidget(self.readAloudView, 1)
         groupLayout.addLayout(buttons)
         groupLayout.addWidget(self.clipInfoLabel)
-        groupLayout.addWidget(self.hintLabel)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(self.group)
+        layout.addWidget(self.hintLabel)
+        layout.addWidget(self.group, 1)
 
     def attachSaveButton(self, button: QPushButton) -> None:
         """Put Save Voice... right after Play/Stop."""
