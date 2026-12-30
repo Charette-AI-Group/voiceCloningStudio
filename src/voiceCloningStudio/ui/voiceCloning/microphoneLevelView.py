@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QEvent, Qt, QTimer
 from PySide6.QtGui import QHideEvent
 from PySide6.QtWidgets import QGridLayout, QLabel, QPushButton, QSlider, QWidget
 
@@ -57,13 +57,17 @@ class MicrophoneLevelView(ReportingView):
         self.levelLabel = QLabel()
         self.levelSlider = QSlider(Qt.Orientation.Horizontal)
         self.levelSlider.setObjectName("microphoneLevelSlider")
-        self.levelSlider.setRange(*appConfig.microphoneGainRange)
-        self.levelSlider.setSingleStep(10)
-        self.levelSlider.setPageStep(50)
-        self.levelSlider.setValue(inputLevelService.loadGainPercent())
+        low, high = appConfig.microphoneGainRangeDb
+        step = appConfig.microphoneGainStepDb
+        self.levelSlider.setRange(round(low / step), round(high / step))
+        self.levelSlider.setSingleStep(1)
+        self.levelSlider.setPageStep(6)  # 3 dB
+        self.levelSlider.setValue(round(inputLevelService.loadGainDb() / step))
         self.levelSlider.valueChanged.connect(self.onGainChanged)
         self.levelLabel.setBuddy(self.levelSlider)
-        self.percentLabel = QLabel()
+        self.valueLabel = QLabel()
+        self.valueLabel.setObjectName("microphoneLevelValue")
+        self.valueLabel.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         self.testButton = QPushButton()
         self.testButton.setObjectName("testMicrophoneButton")
         self.testButton.clicked.connect(self.onTestClicked)
@@ -76,7 +80,7 @@ class MicrophoneLevelView(ReportingView):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.levelLabel, 0, 0)
         layout.addWidget(self.levelSlider, 0, 1)
-        layout.addWidget(self.percentLabel, 0, 2)
+        layout.addWidget(self.valueLabel, 0, 2)
         layout.addWidget(self.testButton, 0, 3)
         layout.addWidget(self.meter, 1, 1)
         layout.addWidget(self.zoneLabel, 1, 2, 1, 2)
@@ -85,24 +89,51 @@ class MicrophoneLevelView(ReportingView):
 
     def retranslate(self) -> None:
         self.levelLabel.setText(tr("microphoneLevelLabel"))
-        self.levelSlider.setToolTip(tr("microphoneLevelTooltip"))
+        tooltip = tr("microphoneLevelTooltip")
+        self.levelSlider.setToolTip(tooltip)
+        self.levelLabel.setToolTip(tooltip)
+        self.valueLabel.setToolTip(tooltip)
         self.meter.setToolTip(tr("microphoneMeterTooltip"))
-        self.showPercent()
+        self.showValue()
         self.updateControls()
         self.showZone()
 
     def onLanguageChanged(self, _language: str) -> None:
         self.retranslate()
 
-    def showPercent(self) -> None:
-        self.percentLabel.setText(tr("microphoneLevelPercent", value=self.levelSlider.value()))
+    def formatValue(self, position: int) -> str:
+        decibels = position * appConfig.microphoneGainStepDb
+        number = "0" if decibels == 0 else f"{decibels:+g}"
+        if languageService.currentLanguage() == languageService.french:
+            number = number.replace(".", ",")
+        return tr("microphoneLevelDecibels", value=number)
 
-    def onGainChanged(self, percent: int, save: bool = True) -> None:
-        self.recorder.gain = percent / 100
-        self.monitor.gain = percent / 100
-        self.showPercent()
+    def fixValueWidth(self) -> None:
+        metrics = self.valueLabel.fontMetrics()
+        width = max(
+            metrics.horizontalAdvance(self.formatValue(position))
+            for position in range(self.levelSlider.minimum(), self.levelSlider.maximum() + 1)
+        )
+        self.valueLabel.setFixedWidth(width + 4)
+
+    def showValue(self) -> None:
+        self.fixValueWidth()
+        self.valueLabel.setText(self.formatValue(self.levelSlider.value()))
+
+    def onGainChanged(self, position: int, save: bool = True) -> None:
+        decibels = position * appConfig.microphoneGainStepDb
+        gain = inputLevelService.dbToGain(decibels)
+        self.recorder.gain = gain
+        self.monitor.gain = gain
+        self.showValue()
         if save:
-            inputLevelService.saveGainPercent(percent)
+            inputLevelService.saveGainDb(decibels)
+
+    def changeEvent(self, event: QEvent) -> None:
+        super().changeEvent(event)
+        if event.type() in (QEvent.Type.FontChange, QEvent.Type.StyleChange):
+            if hasattr(self, "valueLabel"):
+                self.fixValueWidth()
 
     def onTestClicked(self) -> None:
         if self.monitor.isRunning:

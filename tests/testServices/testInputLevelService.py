@@ -7,6 +7,7 @@ import pytest
 
 from voiceCloningStudio import appConfig
 from voiceCloningStudio.models.levelModels import LevelZone
+from voiceCloningStudio.services import settingsService
 from voiceCloningStudio.services.voiceCloning import inputLevelService
 from voiceCloningStudio.services.voiceCloning.levelMonitorService import LevelMonitorService
 from voiceCloningStudio.services.voiceCloning.recorderService import (
@@ -76,11 +77,52 @@ def testMeterHoldsThePeakThenLetsItFall() -> None:
 
 
 def testLevelIsRememberedAndKeptInRange() -> None:
-    assert inputLevelService.loadGainPercent() == appConfig.microphoneGainDefault
-    inputLevelService.saveGainPercent(450)
-    assert inputLevelService.loadGainPercent() == 450
-    inputLevelService.saveGainPercent(5000)
-    assert inputLevelService.loadGainPercent() == appConfig.microphoneGainRange[1]
+    assert inputLevelService.loadGainDb() == appConfig.microphoneGainDefaultDb == 9.5
+    inputLevelService.saveGainDb(-3.0)
+    assert inputLevelService.loadGainDb() == -3.0
+    inputLevelService.saveGainDb(30)
+    assert inputLevelService.loadGainDb() == 18.0
+    inputLevelService.saveGainDb(-30)
+    assert inputLevelService.loadGainDb() == -6.0
+    inputLevelService.saveGainDb(4.6)
+    assert inputLevelService.loadGainDb() == 4.5
+
+
+@pytest.mark.parametrize(
+    ("percent", "expected"),
+    [
+        (50, -6.0),
+        (100, 0.0),
+        (200, 6.0),
+        (300, 9.5),
+        (679, 16.5),
+        (800, 18.0),
+        (10, -6.0),
+        (0, -6.0),
+        (5000, 18.0),
+    ],
+)
+def testOldPercentSettingIsConvertedToDecibels(percent, expected) -> None:
+    settingsService.writeValue(inputLevelService.legacyGainKey, percent)
+    assert inputLevelService.loadGainDb() == expected
+    assert settingsService.openSettings().contains(inputLevelService.gainKey)
+    assert inputLevelService.loadGainDb() == expected
+    inputLevelService.saveGainDb(-1.5)
+    assert inputLevelService.loadGainDb() == -1.5
+
+
+@pytest.mark.parametrize("saved", ["bad", "nan", "inf"])
+def testUnreadableLevelUsesTheDefault(saved) -> None:
+    settingsService.writeValue(inputLevelService.legacyGainKey, saved)
+    assert inputLevelService.loadGainDb() == appConfig.microphoneGainDefaultDb
+    settingsService.writeValue(inputLevelService.gainKey, saved)
+    assert inputLevelService.loadGainDb() == appConfig.microphoneGainDefaultDb
+
+
+def testDecibelsBecomeTheMatchingGain() -> None:
+    assert inputLevelService.dbToGain(0) == 1.0
+    assert inputLevelService.dbToGain(20) == pytest.approx(10.0)
+    assert inputLevelService.dbToGain(-6) == pytest.approx(0.501187, abs=0.00001)
 
 
 def testRecordingIsSavedWithTheGain() -> None:

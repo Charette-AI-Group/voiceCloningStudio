@@ -15,27 +15,58 @@ from voiceCloningStudio import appConfig
 from voiceCloningStudio.models.levelModels import LevelZone
 from voiceCloningStudio.services import settingsService
 
-gainKey = "recording/microphoneGain"
+gainKey = "recording/microphoneGainDb"
+legacyGainKey = "recording/microphoneGain"  # Former setting, in percent.
 # Boosted sound above this is bent towards full scale instead of being cut off.
 limiterThreshold = 0.7
 
 
-def clampGainPercent(percent: int) -> int:
-    low, high = appConfig.microphoneGainRange
-    return min(max(percent, low), high)
+def clampGainDb(decibels: float) -> float:
+    """Within the slider's range, at the nearest 0.5 dB."""
+    low, high = appConfig.microphoneGainRangeDb
+    step = appConfig.microphoneGainStepDb
+    decibels = min(max(decibels, low), high)
+    steps = math.floor(abs(decibels) / step + 0.5)
+    if steps == 0:
+        return 0.0
+    return min(max(math.copysign(steps * step, decibels), low), high)
 
 
-def loadGainPercent() -> int:
-    """The level chosen last time, or the default."""
-    value = settingsService.openSettings().value(gainKey, appConfig.microphoneGainDefault)
-    try:
-        return clampGainPercent(int(value))
-    except (TypeError, ValueError):
-        return appConfig.microphoneGainDefault
+def percentToDb(percent: float) -> float:
+    low, high = appConfig.microphoneGainRangeDb
+    if percent <= 0:
+        return low
+    return clampGainDb(20.0 * math.log10(percent / 100.0))
 
 
-def saveGainPercent(percent: int) -> None:
-    settingsService.writeValue(gainKey, clampGainPercent(percent))
+def dbToGain(decibels: float) -> float:
+    return 10.0 ** (decibels / 20.0)
+
+
+def loadGainDb() -> float:
+    """The level chosen last time, or the default; an old percentage is converted."""
+    settings = settingsService.openSettings()
+    if settings.contains(gainKey):
+        try:
+            value = float(settings.value(gainKey))
+            if math.isfinite(value):
+                return clampGainDb(value)
+        except (TypeError, ValueError, OverflowError):
+            pass
+    if settings.contains(legacyGainKey):
+        try:
+            percent = float(settings.value(legacyGainKey))
+            if math.isfinite(percent):
+                decibels = percentToDb(percent)
+                saveGainDb(decibels)
+                return decibels
+        except (TypeError, ValueError, OverflowError):
+            pass
+    return appConfig.microphoneGainDefaultDb
+
+
+def saveGainDb(decibels: float) -> None:
+    settingsService.writeValue(gainKey, clampGainDb(decibels))
 
 
 def applyGain(samples: np.ndarray, gain: float) -> np.ndarray:

@@ -13,7 +13,10 @@ on your PC.
 - **Microphone** lists the microphones on this PC. **System Default** follows the Windows sound
   settings; pick another to record with it (the choice is remembered). After plugging in a USB
   microphone, click **Refresh** to see it.
-- **Microphone Level** (just below) makes the recording louder or softer. It starts at 300%.
+- **Microphone Level** (just below) makes the recording louder or softer. It goes from -6 dB
+  to +18 dB in steps of 0.5 dB and starts at +9.5 dB. **0 dB** means no change: the app uses the
+  sound as the microphone gives it. A value above 0 makes it louder, and a value below 0 makes it
+  softer. A level saved by an earlier version of the app is converted to dB.
   Click **Test Microphone** and speak: keep the loudest parts of your voice in the green area of
   the meter (yellow is too low, red is too loud). The test ends when you press **Stop Test**,
   start recording, or leave the tab, and it keeps no sound. The meter also moves while you

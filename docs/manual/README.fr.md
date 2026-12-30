@@ -13,8 +13,11 @@ de voix (Coqui XTTS v2) est sous licence d'usage non commercial uniquement.
 - **Micro** liste les micros de ce PC. **Par défaut du système** suit les paramètres audio de
   Windows ; choisissez-en un autre pour enregistrer avec lui (le choix est conservé). Après avoir
   branché un micro USB, cliquez sur **Actualiser** pour le voir.
-- **Niveau du micro** (juste en dessous) rend l'enregistrement plus fort ou moins fort. Il
-  commence à 300 %. Cliquez sur **Tester le micro** et parlez : gardez les parties les plus
+- **Niveau du micro** (juste en dessous) rend l'enregistrement plus fort ou moins fort. Il va
+  de -6 dB à +18 dB par pas de 0,5 dB et commence à +9,5 dB. **0 dB** signifie aucun changement :
+  l'application utilise le son tel que le micro le donne. Au-dessus de 0, le son est plus fort ;
+  en dessous, il est moins fort. Un niveau enregistré par une ancienne version de l'application
+  est converti en dB. Cliquez sur **Tester le micro** et parlez : gardez les parties les plus
   fortes de votre voix dans la zone verte de l'indicateur (jaune = trop faible, rouge = trop
   fort). Le test s'arrête avec **Arrêter le test**, au début d'un enregistrement ou quand vous
   quittez l'onglet, et il ne garde aucun son. L'indicateur bouge aussi pendant

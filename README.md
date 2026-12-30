@@ -65,7 +65,7 @@ helps when a fresh start is slow. To start without it, set the environment varia
    own text, remembered between runs) for 6 to 30 seconds, then **Stop Recording**. Use **Play** (green) to check it; the same button turns red and shows **Stop** while it plays. The
    **Microphone** list picks which input to record from (System Default or a specific mic,
    remembered between runs); **Refresh** finds a USB microphone plugged in later.
-   **Microphone Level** below it (50 to 800%, default 300%) sets how loud the recording is;
+   **Microphone Level** below it (-6 to +18 dB in 0.5 dB steps, default +9.5 dB; 0 dB means no change) sets how loud the recording is;
    **Test Microphone** shows the level on a meter (keep the peaks green).
 2. Optionally click **Save Voice...**, next to **Play** / **Stop** in **Voice Recording**, to keep a new recording
    or a loaded audio file under a name.
