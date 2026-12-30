@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from voiceCloningStudio.services import languageService, themeService
+from voiceCloningStudio.services.languageService import tr
 from voiceCloningStudio.services.voiceCloning.inputLevelService import PeakTracker
 from voiceCloningStudio.services.voiceCloning.playbackService import PlaybackService
 from voiceCloningStudio.ui.voiceCloning.voiceTab import VoiceTab
@@ -215,3 +216,80 @@ def testToggleKeepsItsWidthAndMatchesNeighbourHeight(parts, qtbot, toneClip) -> 
     assert button.text() == "Stop"
     assert (button.width(), button.height(), ref.saveButton.x()) == before
     assert button.height() == ref.saveButton.height() == ref.recordButton.height()
+
+
+@pytest.mark.parametrize(
+    ("language", "expected", "labels"),
+    [
+        ("en", "Playing reference clip: Clip", ("Stop", "Play")),
+        ("fr", "Écoute de l'extrait de référence : Clip", ("Arrêter", "Écouter")),
+    ],
+)
+def testReferencePlaybackReplacesTheSavedVoiceStatus(
+    parts, qtbot, toneClip, language, expected, labels
+) -> None:
+    tab, backend = parts
+    languageService.setLanguage(language, persist=False)
+    ref = tab.referenceView
+    preview = tab.profilesView.previewView
+    ref.setClip(toneClip(2.0), "Clip", None)
+    tab.profilesView.service.saveProfile("Bella", toneClip(3.0))
+    tab.profilesView.refreshProfiles()
+    tab.profilesView.profileList.setCurrentRow(0)
+    statuses = []
+    ref.statusMessage.connect(statuses.append)
+    preview.statusMessage.connect(statuses.append)
+
+    preview.playStopButton.click()
+    qtbot.waitUntil(lambda: preview.isPlaying, timeout=5000)
+    assert "Bella" in statuses[-1]
+    savedStream = backend.stream
+
+    ref.playStopButton.click()
+    qtbot.wait(250)  # Let any pending check of the saved voice run.
+
+    assert statuses[-1] == expected
+    assert not savedStream.active
+    assert backend.stream.active
+    assert ref.playback.isPlaying and not preview.isPlaying
+    assert (ref.playStopButton.text(), preview.playStopButton.text()) == labels
+
+    ref.playStopButton.click()
+    assert statuses[-1] == tr("statusReferenceStopped")
+    assert not backend.stream.active
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def testToggleDrawsWithinTheSameBoundsAsAStandardButton(qtbot, theme) -> None:
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtGui import QImage, QRegion
+    from PySide6.QtWidgets import QPushButton
+
+    themeService.applyTheme(theme)
+    qtbot.wait(50)
+    toggle = PlayStopButton()
+    standard = QPushButton()
+    for button in (toggle, standard):
+        qtbot.addWidget(button)
+        button.resize(81, 26)
+
+    def bounds(button) -> tuple[int, ...]:
+        ratio = button.devicePixelRatioF()
+        image = QImage(
+            round(button.width() * ratio), round(button.height() * ratio),
+            QImage.Format.Format_ARGB32_Premultiplied,
+        )
+        image.setDevicePixelRatio(ratio)
+        image.fill(Qt.GlobalColor.transparent)
+        button.render(image, QPoint(), QRegion(), button.RenderFlag.DrawChildren)
+        middleX, middleY = image.width() // 2, image.height() // 2
+        rows = [y for y in range(image.height()) if image.pixelColor(middleX, y).alpha() > 0]
+        columns = [
+            x for x in range(image.width()) if image.pixelColor(x, middleY).alpha() > 0
+        ]
+        return min(rows), max(rows), min(columns), max(columns)
+
+    try:
+        assert bounds(toggle) == bounds(standard)
+    finally:
+        themeService.applyTheme("system")

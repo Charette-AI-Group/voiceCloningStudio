@@ -364,9 +364,12 @@ class ReferenceVoiceView(ReportingView):
             self.onPlayClicked()
 
     def onStopPlaybackClicked(self) -> None:
+        wasPlaying = self.isPlaying
         if not self.otherPlaybackActive and self.isPlaying:
             self.playback.stop()
         self.endPlayback()
+        if wasPlaying:
+            self.reportStatus(tr("statusReferenceStopped"))
         self.updateButtons()
 
     def onPlayClicked(self) -> None:
@@ -383,12 +386,19 @@ class ReferenceVoiceView(ReportingView):
         self.isPlaying = self.playback.isPlaying
         if self.isPlaying:
             self.playbackTimer.start()
+            self.reportStatus(tr("statusPlayingReference", name=self.displayLabel()))
+        else:
+            self.reportStatus(tr("statusReferenceStopped"))
         self.updateButtons()
 
     def checkPlayback(self) -> None:
         if self.isPlaying and not self.playback.isPlaying:
+            finished = not self.otherPlaybackActive
+            owner = getattr(self.playback, "ownsPlayback", True)
             self.endPlayback()
             self.updateButtons()
+            if finished and owner:
+                self.reportStatus(tr("statusReferenceStopped"))
 
     def endPlayback(self) -> None:
         self.isPlaying = False

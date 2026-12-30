@@ -19,6 +19,14 @@ savedVoiceStrings: dict[str, tuple[str, str]] = {
         "Saved voice playback ended.",
         "L'écoute de la voix sauvegardée est terminée.",
     ),
+    "statusPlayingReference": (
+        "Playing reference clip: {name}",
+        "Écoute de l'extrait de référence : {name}",
+    ),
+    "statusReferenceStopped": (
+        "Reference clip playback ended.",
+        "L'écoute de l'extrait de référence est terminée.",
+    ),
     "savedVoiceEmpty": (
         "This saved voice has no sound.",
         "Cette voix sauvegardée ne contient aucun son.",

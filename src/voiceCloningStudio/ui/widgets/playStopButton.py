@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QEvent, QRectF, QSize, Qt
-from PySide6.QtGui import QColor, QPainter, QPaintEvent, QPalette, QPen
-from PySide6.QtWidgets import QPushButton, QWidget
+from PySide6.QtGui import QColor, QImage, QPainter, QPaintEvent, QPalette, QPen
+from PySide6.QtWidgets import QPushButton, QStyle, QStyleOptionButton, QWidget
 
 from voiceCloningStudio.services.languageService import tr
 
@@ -97,6 +97,37 @@ class PlayStopButton(QPushButton):
             if hasattr(self, "stableHint") and self.stableHint.isValid():
                 self.retranslate()
 
+    def visibleRect(self) -> QRectF:
+        """The area a standard button draws in; Windows leaves a margin inside the widget."""
+        ratio = self.devicePixelRatioF()
+        image = QImage(
+            round(self.width() * ratio), round(self.height() * ratio),
+            QImage.Format.Format_ARGB32_Premultiplied,
+        )
+        image.setDevicePixelRatio(ratio)
+        image.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(image)
+        option = QStyleOptionButton()
+        self.initStyleOption(option)
+        option.state = QStyle.StateFlag.State_Enabled
+        self.style().drawControl(
+            QStyle.ControlElement.CE_PushButtonBevel, option, painter, self
+        )
+        painter.end()
+        middleX, middleY = image.width() // 2, image.height() // 2
+        rows = [y for y in range(image.height()) if image.pixelColor(middleX, y).alpha() > 0]
+        columns = [
+            x for x in range(image.width()) if image.pixelColor(x, middleY).alpha() > 0
+        ]
+        if not rows or not columns:
+            return QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+        return QRectF(
+            columns[0] / ratio,
+            rows[0] / ratio,
+            (columns[-1] - columns[0] + 1) / ratio,
+            (rows[-1] - rows[0] + 1) / ratio,
+        ).adjusted(0.5, 0.5, -0.5, -0.5)
+
     def paintEvent(self, _event: QPaintEvent) -> None:
         background, border, text = self.colours()
         if self.isEnabled():
@@ -108,7 +139,7 @@ class PlayStopButton(QPushButton):
                 )
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        rect = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+        rect = self.visibleRect()
         focused = self.hasFocus() and self.isEnabled()
         painter.setPen(QPen(text if focused else border, 1.5 if focused else 1.0))
         painter.setBrush(background)
