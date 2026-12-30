@@ -17,7 +17,12 @@ from PySide6.QtWidgets import (
 )
 
 from voiceCloningStudio import appConfig
-from voiceCloningStudio.models.voiceModels import AudioClip, MicrophoneList, VoiceProfile
+from voiceCloningStudio.models.voiceModels import (
+    AudioClip,
+    ClipSaveState,
+    MicrophoneList,
+    VoiceProfile,
+)
 from voiceCloningStudio.services import languageService
 from voiceCloningStudio.services.backgroundTask import TaskTracker
 from voiceCloningStudio.services.languageService import tr
@@ -75,6 +80,10 @@ class ReferenceVoiceView(ReportingView):
         self.sourceLabel = ""
         self.sourceLabelKey: str | None = None
         self.otherPlaybackActive = False
+        # A new recording or a loaded file can be saved once; a chosen saved voice cannot.
+        self.clipIsUnsaved = False
+        self.isSavingClip = False
+        self.saveButton: QPushButton | None = None
         self.referencePath: Path | None = None
         self.recordTimer = QTimer(self)
         self.recordTimer.setInterval(200)
@@ -107,6 +116,7 @@ class ReferenceVoiceView(ReportingView):
         self.hintLabel.setWordWrap(True)
 
         buttons = QHBoxLayout()
+        self.clipButtons = buttons
         for widget in (self.recordButton, self.recordTimeLabel, self.playButton,
                        self.stopButton):
             buttons.addWidget(widget)
@@ -123,6 +133,29 @@ class ReferenceVoiceView(ReportingView):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.group)
+
+    def attachSaveButton(self, button: QPushButton) -> None:
+        """Put Save Voice... right after Stop."""
+        self.saveButton = button
+        self.clipButtons.insertWidget(self.clipButtons.indexOf(self.stopButton) + 1, button)
+        self.updateButtons()
+
+    @property
+    def canSaveClip(self) -> bool:
+        return (
+            self.clip is not None
+            and self.clipIsUnsaved
+            and not self.isSavingClip
+            and not self.recorder.isRecording
+        )
+
+    def onClipSaveChanged(self, state: ClipSaveState) -> None:
+        if state.clip is not self.clip:
+            return  # Another clip became current while this one was being saved.
+        self.isSavingClip = state.isSaving
+        if state.isSaved:
+            self.clipIsUnsaved = False
+        self.updateButtons()
 
     def makeButton(self, objectName: str, slot: object) -> QPushButton:
         button = QPushButton()
@@ -165,6 +198,8 @@ class ReferenceVoiceView(ReportingView):
         self.recordButton.setText(tr("buttonStopRecording") if recording else tr("buttonRecord"))
         self.playButton.setEnabled(hasClip and not recording)
         self.stopButton.setEnabled(hasClip and not recording and not self.otherPlaybackActive)
+        if self.saveButton is not None:
+            self.saveButton.setEnabled(self.canSaveClip)
 
     def setOtherPlaybackActive(self, active: bool) -> None:
         """Saved Voices is playing; Reference Clip's Stop must not end that sound."""
@@ -221,6 +256,8 @@ class ReferenceVoiceView(ReportingView):
     ) -> None:
         """Show the clip; a clip with no file of its own gets a working copy first."""
         self.clip = clip
+        self.clipIsUnsaved = referencePath is None
+        self.isSavingClip = False
         self.sourceLabel = label
         self.sourceLabelKey = labelKey
         self.showClipInfo()
@@ -258,6 +295,8 @@ class ReferenceVoiceView(ReportingView):
     def clearClip(self) -> None:
         self.playback.stop()
         self.clip = None
+        self.clipIsUnsaved = False
+        self.isSavingClip = False
         self.sourceLabel = ""
         self.sourceLabelKey = None
         self.referencePath = None

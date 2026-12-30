@@ -67,9 +67,10 @@ helps when a fresh start is slow. To start without it, set the environment varia
    remembered between runs); **Refresh** finds a USB microphone plugged in later.
    **Microphone Level** below it (50 to 800%, default 300%) sets how loud the recording is;
    **Test Microphone** shows the level on a meter (keep the peaks green).
-2. Optionally click **Save Voice...** under **Saved Voices** to keep the voice under a name.
+2. Optionally click **Save Voice...**, next to **Stop** in **Reference Clip**, to keep a new recording
+   or a loaded audio file under a name.
    Pick a saved voice later with **Use Voice** (or double-click it); rename or delete it there too.
-   **Play** and **Stop** in **Saved Voices** let you listen to the selected voice without changing
+   The **Play** / **Stop** button in **Saved Voices** lets you listen to the selected voice without changing
    the current reference clip.
 3. **Generate tab:** type or paste your text, choose the speed, tick the consent
    box, and click **Generate Speech**. Long text is spoken sentence by sentence; the progress

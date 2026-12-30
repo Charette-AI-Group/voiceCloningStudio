@@ -22,6 +22,15 @@ class AudioClip:
         return len(self.samples) / self.sampleRate
 
 
+@dataclass(frozen=True, eq=False)
+class ClipSaveState:
+    """Progress of saving one clip under Saved Voices."""
+
+    clip: AudioClip
+    isSaving: bool
+    isSaved: bool
+
+
 @dataclass(frozen=True)
 class VoiceProfile:
     """A named reference voice saved on disk."""

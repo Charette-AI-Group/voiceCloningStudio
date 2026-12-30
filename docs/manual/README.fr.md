@@ -27,6 +27,9 @@ de voix (Coqui XTTS v2) est sous licence d'usage non commercial uniquement.
 - **Enregistrer** enregistre depuis le micro choisi. Parlez naturellement de 6 à 30 secondes, puis
   appuyez sur **Arrêter l'enregistrement**.
 - **Écouter** et **Arrêter** permettent d'écouter l'extrait.
+- **Sauvegarder la voix...**, à côté d'**Arrêter**, conserve un nouvel enregistrement ou un fichier
+  audio chargé sous un nom, dans la liste **Voix sauvegardées**. Ce bouton peut être utilisé une
+  fois pour chaque nouvel extrait.
 
 Pour un bon clonage : une seule personne, une pièce calme, pas de musique, et des phrases
 naturelles plutôt que des mots isolés. La barre d'état vous prévient si l'extrait est plus
@@ -34,11 +37,9 @@ court ou plus long que l'idéal.
 
 ### Voix sauvegardées
 
-- **Sauvegarder la voix...** conserve l'extrait actuel sous un nom, dans la liste **Voix
-  sauvegardées**.
 - **Utiliser la voix** (ou un double-clic) rend une voix sauvegardée active.
-- **Écouter**, dans **Voix sauvegardées**, permet d'écouter la voix choisie dans la liste ;
-  **Arrêter** termine l'écoute. L'écoute ne change pas l'**Extrait de référence**. Elle s'arrête
+- **Écouter**, dans **Voix sauvegardées**, permet d'écouter la voix choisie dans la liste.
+  Le même bouton affiche alors **Arrêter** ; cliquez dessus pour terminer l'écoute. L'écoute ne change pas l'**Extrait de référence**. Elle s'arrête
   aussi lorsque vous lancez un autre son, choisissez une autre voix ou commencez à enregistrer.
 - **Renommer...** et **Supprimer** gèrent la liste.
 

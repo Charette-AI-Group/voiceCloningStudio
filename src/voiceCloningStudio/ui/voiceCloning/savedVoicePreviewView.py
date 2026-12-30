@@ -1,4 +1,4 @@
-"""Play and Stop for the voice selected in Saved Voices."""
+"""One Play/Stop button for the voice selected in Saved Voices."""
 
 from __future__ import annotations
 
@@ -48,16 +48,12 @@ class SavedVoicePreviewView(ReportingView):
         self.pollTimer.setInterval(pollIntervalMs)
         self.pollTimer.timeout.connect(self.checkPlayback)
 
-        self.playButton = QPushButton()
-        self.playButton.setObjectName("playSavedVoiceButton")
-        self.playButton.clicked.connect(self.onPlayClicked)
-        self.stopButton = QPushButton()
-        self.stopButton.setObjectName("stopSavedVoiceButton")
-        self.stopButton.clicked.connect(self.onStopClicked)
+        self.playStopButton = QPushButton()
+        self.playStopButton.setObjectName("playStopSavedVoiceButton")
+        self.playStopButton.clicked.connect(self.onPlayStopClicked)
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(self.playButton)
-        layout.addWidget(self.stopButton)
+        layout.addWidget(self.playStopButton)
         self.retranslate()
 
     @property
@@ -65,16 +61,33 @@ class SavedVoicePreviewView(ReportingView):
         return self.isLoading or self.isPlaying
 
     def retranslate(self) -> None:
-        self.playButton.setText(tr("buttonPlay"))
-        self.playButton.setToolTip(tr("playSavedVoiceTooltip"))
-        self.stopButton.setText(tr("buttonStop"))
+        # As wide as the longer label, so the column keeps its width when the label changes.
+        button = self.playStopButton
+        widths = []
+        button.setMinimumWidth(0)
+        for key in ("buttonPlay", "buttonStop"):
+            button.setText(tr(key))
+            widths.append(button.sizeHint().width())
+        button.setMinimumWidth(max(widths))
+        button.setToolTip(tr("playSavedVoiceTooltip"))
         self.updateButtons()
 
     def updateButtons(self) -> None:
-        self.playButton.setEnabled(
-            self.selectedProfile() is not None and not self.isRecording and not self.isClosed
-        )
-        self.stopButton.setEnabled(self.isActive)
+        self.playStopButton.setText(tr("buttonStop" if self.isActive else "buttonPlay"))
+        if self.isActive:
+            self.playStopButton.setEnabled(True)
+        else:
+            self.playStopButton.setEnabled(
+                self.selectedProfile() is not None
+                and not self.isRecording
+                and not self.isClosed
+            )
+
+    def onPlayStopClicked(self) -> None:
+        if self.isActive:
+            self.onStopClicked()
+        else:
+            self.onPlayClicked()
 
     def onPlayClicked(self) -> None:
         profile = self.selectedProfile()

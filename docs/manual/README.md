@@ -25,15 +25,17 @@ on your PC.
 - **Record** records from the chosen microphone. Speak naturally for 6 to 30 seconds, then press
   **Stop Recording**. The timer shows how long you have been speaking.
 - **Play** and **Stop** let you listen to the clip.
+- **Save Voice...**, next to **Stop**, keeps a new recording or a loaded audio file under a name,
+  in the **Saved Voices** list. It can be used once for each new clip.
 
 Tips for a good clone: one speaker, a quiet room, no music, and natural sentences rather than
 single words. The status bar tells you when a clip is shorter or longer than ideal.
 
 ### Saved voices
 
-- **Save Voice...** keeps the current clip under a name, in the **Saved Voices** list.
 - **Use Voice** (or a double-click) makes a saved voice the current one.
-- **Play** under **Saved Voices** lets you listen to the selected saved voice; **Stop** ends it.
+- **Play** under **Saved Voices** lets you listen to the selected saved voice. The same button
+  then shows **Stop**; click it to end the sound.
   Listening does not change the current **Reference Clip**. Starting another sound, choosing
   another saved voice, or starting a recording also ends it.
 - **Rename...** and **Delete** manage the list.

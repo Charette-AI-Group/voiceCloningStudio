@@ -40,6 +40,9 @@ class VoiceTab(QWidget):
         layout.addWidget(self.profilesView)
 
         self.referenceView.referenceReady.connect(self.referenceReady)
+        self.referenceView.attachSaveButton(self.profilesView.saveButton)
+        self.profilesView.canSave = lambda: self.referenceView.canSaveClip
+        self.profilesView.clipSaveChanged.connect(self.referenceView.onClipSaveChanged)
         self.profilesView.profileChosen.connect(self.referenceView.useProfile)
         self.profilesView.profileRenamed.connect(self.referenceView.onProfileRenamed)
         self.profilesView.profileDeleted.connect(self.referenceView.onProfileDeleted)

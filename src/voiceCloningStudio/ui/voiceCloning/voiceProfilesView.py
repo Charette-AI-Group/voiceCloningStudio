@@ -7,7 +7,6 @@ from collections.abc import Callable
 from PySide6.QtCore import QEvent, QModelIndex, QPersistentModelIndex, QSize, Qt, Signal
 from PySide6.QtGui import QFontMetrics
 from PySide6.QtWidgets import (
-    QGridLayout,
     QGroupBox,
     QHBoxLayout,
     QInputDialog,
@@ -22,7 +21,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from voiceCloningStudio.models.voiceModels import AudioClip, VoiceProfile
+from voiceCloningStudio.models.voiceModels import AudioClip, ClipSaveState, VoiceProfile
 from voiceCloningStudio.services import languageService
 from voiceCloningStudio.services.backgroundTask import TaskTracker
 from voiceCloningStudio.services.languageService import tr
@@ -62,6 +61,7 @@ class VoiceProfilesView(ReportingView):
     profileChosen = Signal(object)
     profileRenamed = Signal(object)
     profileDeleted = Signal(object)
+    clipSaveChanged = Signal(object)
 
     def __init__(
         self,
@@ -75,6 +75,8 @@ class VoiceProfilesView(ReportingView):
         self.service = service or VoiceProfileService()
         self.previewPlayback = previewPlayback
         self.isRefreshing = False
+        # Set by the Voice tab: whether the current clip is a new one that may be saved.
+        self.canSave: Callable[[], bool] | None = None
         self.tasks = TaskTracker(self)
         self.buildLayout()
         self.retranslate()
@@ -95,23 +97,18 @@ class VoiceProfilesView(ReportingView):
         self.useButton = QPushButton()
         self.useButton.clicked.connect(self.onUseClicked)
         self.saveButton = QPushButton()
+        self.saveButton.setObjectName("saveVoiceButton")
         self.saveButton.clicked.connect(self.onSaveClicked)
         self.renameButton = QPushButton()
         self.renameButton.clicked.connect(self.onRenameClicked)
         self.deleteButton = QPushButton()
         self.deleteButton.clicked.connect(self.onDeleteClicked)
 
-        # Three short rows beside the list, so six buttons do not make the section taller
-        # than the five rows of the list.
-        buttons = QGridLayout()
-        buttons.addWidget(self.previewView, 0, 0, 1, 2)
-        buttons.addWidget(self.useButton, 1, 0)
-        buttons.addWidget(self.saveButton, 1, 1)
-        buttons.addWidget(self.renameButton, 2, 0)
-        buttons.addWidget(self.deleteButton, 2, 1)
-        buttons.setRowStretch(3, 1)
-        buttons.setColumnStretch(0, 1)
-        buttons.setColumnStretch(1, 1)
+        # One narrow column beside the list keeps the window narrow enough for small screens.
+        buttons = QVBoxLayout()
+        for widget in (self.previewView, self.useButton, self.renameButton, self.deleteButton):
+            buttons.addWidget(widget)
+        buttons.addStretch(1)
         self.group = QGroupBox()
         groupLayout = QHBoxLayout(self.group)
         groupLayout.addWidget(self.profileList, 1)
@@ -204,14 +201,23 @@ class VoiceProfilesView(ReportingView):
         if clip is None:
             self.reportStatus(tr("needClipToSave"))
             return
+        if self.canSave is not None and not self.canSave():
+            return
         name = self.askName(tr("saveProfileTitle"))
         if name is None:
             return
-        self.tasks.start(
-            lambda: self.service.saveProfile(name, clip),
-            self.onProfileSaved,
-            lambda message: self.reportError(tr("errorSaveProfileTitle"), message),
-        )
+
+        def saved(profile: object) -> None:
+            ok = isinstance(profile, VoiceProfile)
+            self.clipSaveChanged.emit(ClipSaveState(clip, isSaving=False, isSaved=ok))
+            self.onProfileSaved(profile)
+
+        def failed(message: str) -> None:
+            self.clipSaveChanged.emit(ClipSaveState(clip, isSaving=False, isSaved=False))
+            self.reportError(tr("errorSaveProfileTitle"), message)
+
+        self.clipSaveChanged.emit(ClipSaveState(clip, isSaving=True, isSaved=False))
+        self.tasks.start(lambda: self.service.saveProfile(name, clip), saved, failed)
 
     def onProfileSaved(self, profile: object) -> None:
         if not isinstance(profile, VoiceProfile):

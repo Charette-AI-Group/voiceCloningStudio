@@ -6,6 +6,7 @@ import threading
 
 import numpy as np
 import pytest
+from PySide6.QtCore import QPoint
 
 from voiceCloningStudio.models.voiceModels import MicrophoneInfo, MicrophoneList
 from voiceCloningStudio.services import languageService
@@ -99,7 +100,7 @@ def setup(qtbot, toneClip):
 
     def play(row: int = 1) -> None:
         s.profiles.profileList.setCurrentRow(row)
-        s.preview.playButton.click()
+        s.preview.playStopButton.click()
         qtbot.waitUntil(lambda: s.preview.isPlaying, timeout=5000)
 
     def waitLoaded() -> None:
@@ -114,19 +115,19 @@ def setup(qtbot, toneClip):
 
 def testPlayNeedsASelectionAndStopEndsPlayback(setup) -> None:
     s = setup
-    assert not s.preview.playButton.isEnabled()
-    assert not s.preview.stopButton.isEnabled()
+    assert not s.preview.playStopButton.isEnabled()
+    assert s.preview.playStopButton.text() == "Play"
 
     s.play(1)
 
     assert len(s.backend.played[-1]) == 3 * 24000
     assert s.backend.active
-    assert s.preview.stopButton.isEnabled()
+    assert s.preview.playStopButton.isEnabled() and s.preview.playStopButton.text() == "Stop"
     assert not s.reference.stopButton.isEnabled()
-    s.preview.stopButton.click()
+    s.preview.playStopButton.click()
     assert not s.backend.active
-    assert s.preview.playButton.isEnabled()
-    assert not s.preview.stopButton.isEnabled()
+    assert s.preview.playStopButton.isEnabled()
+    assert s.preview.playStopButton.text() == "Play"
     assert s.reference.stopButton.isEnabled()
 
 
@@ -150,8 +151,8 @@ def testButtonsResetWhenTheSoundEnds(setup, qtbot) -> None:
     s.play()
     s.backend.stream.active = False
 
-    qtbot.waitUntil(lambda: not s.preview.stopButton.isEnabled(), timeout=5000)
-    assert s.preview.playButton.isEnabled()
+    qtbot.waitUntil(lambda: s.preview.playStopButton.text() == "Play", timeout=5000)
+    assert s.preview.playStopButton.isEnabled()
     assert s.reference.stopButton.isEnabled()
 
 
@@ -161,7 +162,7 @@ def testChangingSelectionStopsPlayback(setup) -> None:
     s.profiles.profileList.setCurrentRow(0)
 
     assert not s.backend.active
-    assert not s.preview.stopButton.isEnabled()
+    assert s.preview.playStopButton.text() == "Play"
 
 
 def testDeletingTheVoiceStopsPlayback(setup, monkeypatch) -> None:
@@ -171,8 +172,8 @@ def testDeletingTheVoiceStopsPlayback(setup, monkeypatch) -> None:
     s.profiles.deleteButton.click()
 
     assert not s.backend.active
-    assert not s.preview.stopButton.isEnabled()
-    assert not s.preview.playButton.isEnabled()
+    assert s.preview.playStopButton.text() == "Play"
+    assert not s.preview.playStopButton.isEnabled()
 
 
 def testRenamingThePlayingVoiceDoesNotStopIt(setup, monkeypatch) -> None:
@@ -193,10 +194,10 @@ def testRecordingStopsPlaybackAndPreventsItMeanwhile(setup, qtbot) -> None:
 
     assert s.recorder.isRecording
     assert not s.backend.active
-    assert not s.preview.stopButton.isEnabled()
-    assert not s.preview.playButton.isEnabled()
+    assert s.preview.playStopButton.text() == "Play"
+    assert not s.preview.playStopButton.isEnabled()
     s.reference.onRecordClicked()
-    assert s.preview.playButton.isEnabled()
+    assert s.preview.playStopButton.isEnabled()
 
 
 def testOnlyOneSectionPlaysAtATime(setup) -> None:
@@ -212,7 +213,7 @@ def testOnlyOneSectionPlaysAtATime(setup) -> None:
     s.reference.playButton.click()
     assert len(s.backend.played[-1]) == 24000
     assert s.backend.active
-    assert not s.preview.stopButton.isEnabled()
+    assert s.preview.playStopButton.text() == "Play"
     assert s.reference.stopButton.isEnabled()
 
     s.profiles.profileList.setCurrentRow(0)
@@ -243,27 +244,27 @@ def testStoppingWhileLoadingMeansTheVoiceNeverPlays(setup, qtbot, monkeypatch) -
         "voiceCloningStudio.ui.voiceCloning.savedVoicePreviewView.loadPreview", slowLoad
     )
     s.profiles.profileList.setCurrentRow(0)
-    s.preview.playButton.click()
-    assert s.preview.stopButton.isEnabled()
-    s.preview.stopButton.click()
+    s.preview.playStopButton.click()
+    assert s.preview.playStopButton.isEnabled() and s.preview.playStopButton.text() == "Stop"
+    s.preview.playStopButton.click()
     gate.set()
     s.waitLoaded()
 
     assert s.backend.played == []
-    assert not s.preview.stopButton.isEnabled()
+    assert s.preview.playStopButton.text() == "Play"
 
 
 def testMissingFileAndSpeakerFailureAreReported(setup, qtbot) -> None:
     s = setup
     s.profiles.profileList.setCurrentRow(1)
     s.bella.audioPath.unlink()
-    s.preview.playButton.click()
+    s.preview.playStopButton.click()
     qtbot.waitUntil(lambda: len(s.errors) == 1, timeout=5000)
-    assert not s.preview.stopButton.isEnabled()
+    assert s.preview.playStopButton.text() == "Play"
 
     s.backend.fail = True
     s.profiles.profileList.setCurrentRow(0)
-    s.preview.playButton.click()
+    s.preview.playStopButton.click()
     qtbot.waitUntil(lambda: len(s.errors) == 2, timeout=5000)
     assert s.errors[1][0] == "Playback Failed"
     assert not s.preview.isActive
@@ -274,7 +275,7 @@ def testClosingStopsPlayback(setup) -> None:
     s.play()
     s.tab.shutdown()
     assert not s.backend.active
-    assert not s.preview.stopButton.isEnabled()
+    assert s.preview.playStopButton.text() == "Play"
 
 
 @pytest.mark.parametrize(
@@ -289,9 +290,26 @@ def testButtonsSitBesideTheFiveRowListInBothLanguages(setup, qtbot, language, la
     profiles = s.profiles
     buttons = profiles.previewView
 
-    assert (buttons.playButton.text(), buttons.stopButton.text()) == labels
-    assert buttons.playButton.y() == buttons.stopButton.y()
+    toggle = buttons.playStopButton
+    column = [toggle, profiles.useButton, profiles.renameButton, profiles.deleteButton]
+    assert toggle.text() == labels[0]
     assert buttons.x() >= profiles.profileList.geometry().right()
+
+    def positions() -> list[tuple[int, int, int]]:
+        return [(b.mapTo(profiles, QPoint(0, 0)).x(), b.width(),
+                 b.mapTo(profiles, QPoint(0, 0)).y()) for b in column]
+
+    before = positions()
+    assert len({(x, width) for x, width, _y in before}) == 1
+    assert [y for _x, _width, y in before] == sorted({y for _x, _width, y in before})
+    s.play(1)
+    qtbot.wait(50)
+    assert toggle.text() == labels[1]
+    assert positions() == before
+    toggle.click()
+    qtbot.wait(50)
+    assert toggle.text() == labels[0]
+    assert positions() == before
     rows = (profiles.profileList.height() - 2 * profiles.profileList.frameWidth()) / (
         profiles.rowHeight()
     )
