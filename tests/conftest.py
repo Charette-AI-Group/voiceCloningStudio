@@ -191,12 +191,15 @@ class FakePlayback:
     def __init__(self) -> None:
         self.played: list[AudioClip] = []
         self.stopCount = 0
+        self.isPlaying = False
 
     def play(self, clip: AudioClip) -> None:
         self.played.append(clip)
+        self.isPlaying = True
 
     def stop(self) -> None:
         self.stopCount += 1
+        self.isPlaying = False
 
 
 @pytest.fixture

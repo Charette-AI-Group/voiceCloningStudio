@@ -62,12 +62,12 @@ helps when a fresh start is slow. To start without it, set the environment varia
 
 1. **Voice tab:** choose **File > Load Audio File...** (Ctrl+O; WAV, MP3, M4A, FLAC,
    OGG) or click **Record** and read the **Text To Read** passage aloud (an example, or your
-   own text, remembered between runs) for 6 to 30 seconds, then **Stop Recording**. Use **Play** to check it. The
+   own text, remembered between runs) for 6 to 30 seconds, then **Stop Recording**. Use **Play** (green) to check it; the same button turns red and shows **Stop** while it plays. The
    **Microphone** list picks which input to record from (System Default or a specific mic,
    remembered between runs); **Refresh** finds a USB microphone plugged in later.
    **Microphone Level** below it (50 to 800%, default 300%) sets how loud the recording is;
    **Test Microphone** shows the level on a meter (keep the peaks green).
-2. Optionally click **Save Voice...**, next to **Stop** in **Reference Clip**, to keep a new recording
+2. Optionally click **Save Voice...**, next to **Play** / **Stop** in **Reference Clip**, to keep a new recording
    or a loaded audio file under a name.
    Pick a saved voice later with **Use Voice** (or double-click it); rename or delete it there too.
    The **Play** / **Stop** button in **Saved Voices** lets you listen to the selected voice without changing

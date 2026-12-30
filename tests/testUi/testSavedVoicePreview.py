@@ -123,12 +123,12 @@ def testPlayNeedsASelectionAndStopEndsPlayback(setup) -> None:
     assert len(s.backend.played[-1]) == 3 * 24000
     assert s.backend.active
     assert s.preview.playStopButton.isEnabled() and s.preview.playStopButton.text() == "Stop"
-    assert not s.reference.stopButton.isEnabled()
+    assert s.reference.playStopButton.text() == "Play"
     s.preview.playStopButton.click()
     assert not s.backend.active
     assert s.preview.playStopButton.isEnabled()
     assert s.preview.playStopButton.text() == "Play"
-    assert s.reference.stopButton.isEnabled()
+    assert s.reference.playStopButton.isEnabled()
 
 
 def testListeningKeepsTheCurrentReferenceAndUseVoiceStillWorks(setup, qtbot) -> None:
@@ -153,7 +153,7 @@ def testButtonsResetWhenTheSoundEnds(setup, qtbot) -> None:
 
     qtbot.waitUntil(lambda: s.preview.playStopButton.text() == "Play", timeout=5000)
     assert s.preview.playStopButton.isEnabled()
-    assert s.reference.stopButton.isEnabled()
+    assert s.reference.playStopButton.isEnabled()
 
 
 def testChangingSelectionStopsPlayback(setup) -> None:
@@ -202,7 +202,7 @@ def testRecordingStopsPlaybackAndPreventsItMeanwhile(setup, qtbot) -> None:
 
 def testOnlyOneSectionPlaysAtATime(setup) -> None:
     s = setup
-    s.reference.playButton.click()
+    s.reference.playStopButton.click()
     assert s.backend.active
 
     s.play()
@@ -210,11 +210,11 @@ def testOnlyOneSectionPlaysAtATime(setup) -> None:
     s.reference.onStopPlaybackClicked()
     assert s.preview.isPlaying and s.backend.active
 
-    s.reference.playButton.click()
+    s.reference.playStopButton.click()
     assert len(s.backend.played[-1]) == 24000
     assert s.backend.active
     assert s.preview.playStopButton.text() == "Play"
-    assert s.reference.stopButton.isEnabled()
+    assert s.reference.playStopButton.isEnabled()
 
     s.profiles.profileList.setCurrentRow(0)
     assert s.backend.active  # Changing the saved selection leaves the reference sound alone.

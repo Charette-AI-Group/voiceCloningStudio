@@ -57,7 +57,7 @@ def testLoadingAFileMakesItTheReference(makeView, qtbot, referenceWav, monkeypat
     assert label == "reference.wav"
     assert path == appConfig.workingReferenceFile
     assert path.is_file()
-    assert view.playButton.isEnabled()
+    assert view.playStopButton.isEnabled()
     assert "0:08" in view.clipInfoLabel.text()
 
 
@@ -112,7 +112,7 @@ def testPlayUsesTheSpeakers(makeView, toneClip, fakePlayback) -> None:
     view.clip = toneClip(1.0)
     view.updateButtons()
 
-    view.playButton.click()
+    view.playStopButton.click()
 
     assert fakePlayback.played == [view.clip]
 

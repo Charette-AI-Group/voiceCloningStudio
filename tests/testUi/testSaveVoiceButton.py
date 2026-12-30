@@ -53,8 +53,8 @@ def testSaveButtonIsRightAfterStopAndDisabledWithNoClip(setup, qtbot) -> None:
     assert ref.isAncestorOf(save)
     assert not setup.profilesView.isAncestorOf(save)
     layout = ref.clipButtons
-    assert layout.indexOf(save) == layout.indexOf(ref.stopButton) + 1
-    assert save.x() > ref.stopButton.x()
+    assert layout.indexOf(save) == layout.indexOf(ref.playStopButton) + 1
+    assert save.x() > ref.playStopButton.x()
     assert not save.isEnabled()
 
 

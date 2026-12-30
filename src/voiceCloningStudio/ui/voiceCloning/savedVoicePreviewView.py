@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from PySide6.QtCore import QTimer, Signal
-from PySide6.QtWidgets import QHBoxLayout, QPushButton, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QWidget
 
 from voiceCloningStudio.models.voiceModels import AudioClip, VoiceProfile
 from voiceCloningStudio.services.backgroundTask import TaskTracker
@@ -18,6 +18,7 @@ from voiceCloningStudio.services.voiceCloning.savedVoicePreviewService import (
     SavedVoicePreviewService,
     loadPreview,
 )
+from voiceCloningStudio.ui.widgets.playStopButton import PlayStopButton
 from voiceCloningStudio.ui.widgets.reportingView import ReportingView
 
 pollIntervalMs = 100
@@ -48,7 +49,7 @@ class SavedVoicePreviewView(ReportingView):
         self.pollTimer.setInterval(pollIntervalMs)
         self.pollTimer.timeout.connect(self.checkPlayback)
 
-        self.playStopButton = QPushButton()
+        self.playStopButton = PlayStopButton()
         self.playStopButton.setObjectName("playStopSavedVoiceButton")
         self.playStopButton.clicked.connect(self.onPlayStopClicked)
         layout = QHBoxLayout(self)
@@ -61,19 +62,12 @@ class SavedVoicePreviewView(ReportingView):
         return self.isLoading or self.isPlaying
 
     def retranslate(self) -> None:
-        # As wide as the longer label, so the column keeps its width when the label changes.
-        button = self.playStopButton
-        widths = []
-        button.setMinimumWidth(0)
-        for key in ("buttonPlay", "buttonStop"):
-            button.setText(tr(key))
-            widths.append(button.sizeHint().width())
-        button.setMinimumWidth(max(widths))
-        button.setToolTip(tr("playSavedVoiceTooltip"))
+        self.playStopButton.retranslate()
+        self.playStopButton.setToolTip(tr("playSavedVoiceTooltip"))
         self.updateButtons()
 
     def updateButtons(self) -> None:
-        self.playStopButton.setText(tr("buttonStop" if self.isActive else "buttonPlay"))
+        self.playStopButton.setPlaying(self.isActive)
         if self.isActive:
             self.playStopButton.setEnabled(True)
         else:
