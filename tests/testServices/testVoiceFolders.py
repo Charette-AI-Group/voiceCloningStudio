@@ -109,91 +109,65 @@ def testRenamingMovesTheFolderEvenWhenOnlyCaseChanges(tmp_path, toneClip) -> Non
     assert len(service.listProfiles()) == 2
 
 
-def testMigrationRenamesOldFoldersAndKeepsTheirContents(tmp_path) -> None:
+def testPreviouslyMigratedVoicesCanBeListedAndRenamed(tmp_path) -> None:
     root = tmp_path / "voices"
-    old = oldVoice(root, "a" * 32, "Hélène")
-    (old / "extra.txt").write_text("extra", encoding="utf-8")
-    oldVoice(root, "b" * 32, "HÉLÈNE", "2026-01-02")
-    unrelated = root / "Other"
-    unrelated.mkdir()
-    (unrelated / "notes.txt").write_text("leave me", encoding="utf-8")
-    broken = root / "broken"
-    broken.mkdir()
-    (broken / "profile.json").write_text("{", encoding="utf-8")
-    (broken / "reference.wav").write_bytes(b"x")
+    folder = oldVoice(root, "Hélène", "Hélène")
+    metaPath = folder / "profile.json"
+    data = json.loads(metaPath.read_text(encoding="utf-8"))
+    data["id"] = "a" * 32
+    metaPath.write_text(json.dumps(data), encoding="utf-8")
 
     service = VoiceProfileService(root)
-    service.migrateFolders()
+    profiles = service.listProfiles()
+    assert len(profiles) == 1
+    assert profiles[0].profileId == "a" * 32
+    assert profiles[0].name == "Hélène"
+    renamed = service.renameProfile(profiles[0], "Marie")
+    assert renamed.profileId == "a" * 32
+    assert folderNames(root) == ["Marie"]
+    assert renamed.audioPath.read_bytes() == "audio Hélène".encode()
 
-    assert folderNames(root) == ["HÉLÈNE (2)", "Hélène", "Other", "broken"]
-    assert (root / "Hélène" / "reference.wav").read_bytes() == "audio Hélène".encode()
-    assert (root / "Hélène" / "extra.txt").read_text(encoding="utf-8") == "extra"
-    assert {p.profileId for p in service.listProfiles()} == {"a" * 32, "b" * 32}
 
-    service.migrateFolders()
-    assert folderNames(root) == ["HÉLÈNE (2)", "Hélène", "Other", "broken"]
-
-
-def testFailedFolderRenameKeepsTheVoiceAndIsRetried(tmp_path, monkeypatch, toneClip) -> None:
-    root = tmp_path / "voices"
-    locked = oldVoice(root, "a" * 32, "Locked", "2026-01-01")
-    oldVoice(root, "b" * 32, "Free", "2026-01-02")
+def testFailedFolderRenameKeepsTheVoice(toneClip) -> None:
+    service = VoiceProfileService()
+    profile = service.saveProfile("Locked", toneClip(1))
     original = Path.rename
 
     def failLocked(self: Path, target: Path) -> Path:
-        if self.name in ("a" * 32, "Locked"):
+        if self.name == "Locked":
             raise PermissionError("file in use")
         return original(self, target)
 
-    service = VoiceProfileService(root)
-    with monkeypatch.context() as patch:
+    with pytest.MonkeyPatch.context() as patch:
         patch.setattr(Path, "rename", failLocked)
-        service.migrateFolders()
-        assert folderNames(root) == ["Free", "a" * 32]
-        profile = next(p for p in service.listProfiles() if p.name == "Locked")
         renamed = service.renameProfile(profile, "New Name")
-        assert renamed.name == "New Name"
-        assert renamed.audioPath == locked / "reference.wav"
-        assert renamed.audioPath.is_file()
+    assert renamed.name == "New Name"
+    assert renamed.audioPath == profile.audioPath
+    assert renamed.audioPath.is_file()
 
-    service.migrateFolders()
-    assert folderNames(root) == ["Free", "New Name"]
+    renamed = service.renameProfile(renamed, "Another Name")
+    assert folderNames(appConfig.voicesDir) == ["Another Name"]
 
 
-def testEarlierCopyIsNotRepeatedAfterFolderMigration(toneClip) -> None:
+def testEarlierCopyIsNotRepeatedAfterFoldersAreRenamed() -> None:
     oldVoice(appConfig.legacyVoicesDir, "a" * 32, "Old Voice")
     studioFoldersService.prepareStudioFolders()
     service = VoiceProfileService()
-    service.migrateFolders()
+    profile = service.listProfiles()[0]
+    service.renameProfile(profile, "Renamed Voice")
     studioFoldersService.prepareStudioFolders()
-    service.migrateFolders()
-    assert folderNames(appConfig.voicesDir) == ["Old Voice"]
+    assert folderNames(appConfig.voicesDir) == ["Renamed Voice"]
 
     # Even if an interrupted copy is tried again, the renamed voice is recognized.
     marker = appConfig.studioDir / studioFoldersService.unfinishedCopyName
     marker.touch()
     studioFoldersService.prepareStudioFolders()
-    assert folderNames(appConfig.voicesDir) == ["Old Voice"]
+    assert folderNames(appConfig.voicesDir) == ["Renamed Voice"]
 
-    shutil.rmtree(appConfig.voicesDir / "Old Voice")
+    shutil.rmtree(appConfig.voicesDir / "Renamed Voice")
     studioFoldersService.prepareStudioFolders()
-    service.migrateFolders()
     assert folderNames(appConfig.voicesDir) == []
     assert (appConfig.legacyVoicesDir / ("a" * 32)).is_dir()
-
-
-def testMigrationWaitsForAnUnfinishedEarlierCopy() -> None:
-    appConfig.voicesDir.mkdir(parents=True)
-    oldVoice(appConfig.voicesDir, "a" * 32, "Waiting")
-    appConfig.studioDir.mkdir(parents=True, exist_ok=True)
-    marker = appConfig.studioDir / studioFoldersService.unfinishedCopyName
-    marker.touch()
-    service = VoiceProfileService()
-    service.migrateFolders()
-    assert folderNames(appConfig.voicesDir) == ["a" * 32]
-    marker.unlink()
-    service.migrateFolders()
-    assert folderNames(appConfig.voicesDir) == ["Waiting"]
 
 
 def testAnotherVoiceWithTheOldFolderNameDoesNotBlockTheEarlierCopy(toneClip) -> None:
@@ -205,7 +179,6 @@ def testAnotherVoiceWithTheOldFolderNameDoesNotBlockTheEarlierCopy(toneClip) -> 
     (appConfig.studioDir / studioFoldersService.unfinishedCopyName).touch()
 
     studioFoldersService.prepareStudioFolders()
-    service.migrateFolders()
     assert {p.name for p in service.listProfiles()} == {"a" * 32, "Earlier"}
 
 

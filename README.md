@@ -114,8 +114,7 @@ Only clone voices you have permission to use, whichever model you choose.
 
 Each saved voice has its own folder in `voices`, named after the voice. Characters that Windows
 does not allow in folder names are replaced only in the folder name; the app still shows the name
-as typed. Renaming a voice also renames its folder. Folders from earlier versions are renamed
-automatically when the app starts.
+as typed. Renaming a voice also renames its folder.
 
 Earlier versions kept settings, the log, saved voices, and working files in
 `%APPDATA%\Voice Cloning Studio`, and models in `%USERPROFILE%\.cache\huggingface\hub`. On first

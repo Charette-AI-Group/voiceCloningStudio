@@ -175,39 +175,6 @@ class VoiceProfileService:
             profileId, folder / audioFileName, target / audioFileName, name))
         return target
 
-    def migrateFolders(self) -> None:
-        """Give saved voices readable folder names. Failures are tried again next start."""
-        unfinishedCopy = appConfig.studioDir / ".copyingEarlierFiles"
-        if self.rootDir == appConfig.voicesDir and unfinishedCopy.exists():
-            logger.info("Voice folders will be renamed after the earlier files finish copying")
-            return
-        with storageLock:
-            try:
-                profiles = sorted(self.listProfiles(), key=lambda p: (p.createdAt, p.name))
-            except OSError:
-                logger.warning("Could not list voice folders to rename them", exc_info=True)
-                return
-            for profile in profiles:
-                folder = profile.audioPath.parent
-                try:
-                    if folder.parent.resolve() != self.rootDir.resolve():
-                        continue
-                    data = json.loads((folder / profileFileName).read_text(encoding="utf-8"))
-                    target = self.folderFor(profile.name, current=folder)
-                    if data.get("id") == profile.profileId and target.name == folder.name:
-                        continue
-                    if folder.is_symlink() or folder.is_junction():
-                        continue
-                    if data.get("id") != profile.profileId:
-                        self.writeMeta(folder, profile.name, profile.createdAt,
-                                       profile.durationSeconds, profile.profileId)
-                    if target.name != folder.name:
-                        moved = self.moveFolder(folder, profile.name, profile.profileId)
-                        if moved != folder:
-                            logger.info("Renamed voice folder %s to %s", folder.name, moved.name)
-                except (OSError, ValueError, TypeError, AttributeError):
-                    logger.warning("Could not update voice folder %s", folder, exc_info=True)
-
     def deleteProfile(self, profile: VoiceProfile) -> None:
         with storageLock:
             folder = profile.audioPath.parent

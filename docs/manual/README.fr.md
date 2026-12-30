@@ -132,9 +132,8 @@ Rien n'est envoyé nulle part.
 Chaque voix sauvegardée a un dossier à son nom dans `voices`. Si le nom contient des caractères
 que Windows refuse, comme `?` ou `:`, le nom du dossier utilise `_` à leur place ; l'application
 affiche toujours le nom que vous avez écrit. Si deux noms donnent le même dossier, l'application
-ajoute un numéro, comme `(2)`. **Renommer...** renomme aussi le dossier. Au démarrage,
-l'application donne aux anciens dossiers le nom de leurs voix. Si un dossier est utilisé, il garde
-son ancien nom et l'application réessaie la fois suivante.
+ajoute un numéro, comme `(2)`. **Renommer...** renomme aussi le dossier. Si un dossier est utilisé,
+il garde son ancien nom ; renommez de nouveau la voix plus tard pour changer le nom du dossier.
 
 Si vous avez utilisé une version précédente, l'application copie vos réglages, votre journal, vos voix enregistrées, vos
 fichiers de travail et vos modèles dans les nouveaux dossiers au premier démarrage. Les

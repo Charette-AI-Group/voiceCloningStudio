@@ -102,9 +102,6 @@ def main() -> int:
     from voiceCloningStudio.ui.mainWindow import MainWindow
 
     splashScreen.report(splash, languageService.tr("splashBuilding"))
-    from voiceCloningStudio.services.voiceCloning.voiceProfileService import VoiceProfileService
-
-    VoiceProfileService().migrateFolders()
     mainWindow = MainWindow()
     mainWindow.show()
     splashScreen.finish(splash, mainWindow)
