@@ -35,7 +35,7 @@ single words. The status bar tells you when a clip is shorter or longer than ide
 ### Saved voices
 
 - **Use Voice** (or a double-click) makes a saved voice the current one.
-- In **Reference Clip** and **Saved Voices**, this button is green while it shows **Play** and
+- In **Voice Recording** and **Saved Voices**, this button is green while it shows **Play** and
   red while it shows **Stop**.
 - **Play** under **Saved Voices** lets you listen to the selected saved voice. The same button
   then shows **Stop**; click it to end the sound.

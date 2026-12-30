@@ -39,7 +39,7 @@ court ou plus long que l'idéal.
 ### Voix sauvegardées
 
 - **Utiliser la voix** (ou un double-clic) rend une voix sauvegardée active.
-- Dans **Extrait de référence** et **Voix sauvegardées**, ce bouton est vert quand il affiche
+- Dans **Enregistrement de la voix** et **Voix sauvegardées**, ce bouton est vert quand il affiche
   **Écouter** et rouge quand il affiche **Arrêter**.
 - **Écouter**, dans **Voix sauvegardées**, permet d'écouter la voix choisie dans la liste.
   Le même bouton affiche alors **Arrêter** ; cliquez dessus pour terminer l'écoute. L'écoute ne change pas l'**Extrait de référence**. Elle s'arrête

@@ -109,7 +109,7 @@ strings: dict[str, tuple[str, str]] = {
         "The XTTS v2 voice model is licensed for non-commercial use only (Coqui Public Model License). Only clone voices you have permission to use, such as your own.",
         "Le modèle de voix XTTS v2 est réservé à un usage non commercial (licence Coqui Public Model License). Ne clonez que des voix que vous avez le droit d'utiliser, comme la vôtre.",
     ),
-    "groupReferenceClip": ("Reference Clip", "Extrait de référence"),
+    "groupReferenceClip": ("Voice Recording", "Enregistrement de la voix"),
     "buttonRecord": ("Record", "Enregistrer"),
     "buttonStopRecording": ("Stop Recording", "Arrêter l'enregistrement"),
     "buttonPlay": ("Play", "Écouter"),

@@ -141,3 +141,12 @@ def testHintColourFollowsLiveThemeChanges(tab, qtbot, qapp, observableColorSchem
         )
         seen.append(colour.name())
     assert seen[0] == seen[2] != seen[1]
+
+
+def testTopSectionTitleInEnglishAndFrench(tab) -> None:
+    group = tab.referenceView.group
+    assert group.title() == "Voice Recording"
+    languageService.setLanguage("fr", persist=False)
+    assert group.title() == "Enregistrement de la voix"
+    languageService.setLanguage("en", persist=False)
+    assert group.title() == "Voice Recording"

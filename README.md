@@ -67,7 +67,7 @@ helps when a fresh start is slow. To start without it, set the environment varia
    remembered between runs); **Refresh** finds a USB microphone plugged in later.
    **Microphone Level** below it (50 to 800%, default 300%) sets how loud the recording is;
    **Test Microphone** shows the level on a meter (keep the peaks green).
-2. Optionally click **Save Voice...**, next to **Play** / **Stop** in **Reference Clip**, to keep a new recording
+2. Optionally click **Save Voice...**, next to **Play** / **Stop** in **Voice Recording**, to keep a new recording
    or a loaded audio file under a name.
    Pick a saved voice later with **Use Voice** (or double-click it); rename or delete it there too.
    The **Play** / **Stop** button in **Saved Voices** lets you listen to the selected voice without changing
