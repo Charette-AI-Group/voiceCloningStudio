@@ -48,6 +48,11 @@ court ou plus long que l'idéal.
 
 ## 2. Écrire et générer (onglet Générer)
 
+L'onglet **Générer** reste grisé tant que l'onglet **Voix** n'a pas d'extrait. Enregistrez-en un,
+chargez un fichier audio, ou choisissez une voix sauvegardée et cliquez sur **Utiliser la voix**.
+Si vous supprimez la voix sauvegardée utilisée, l'onglet **Générer** est de nouveau grisé et
+l'application revient à l'onglet **Voix**. Le texte écrit dans l'onglet **Générer** est conservé.
+
 1. Tapez ou collez votre texte. Chaque ligne et chaque phrase est dite à tour de rôle, avec une
    courte pause entre les phrases.
 2. Choisissez la **Vitesse** (1,00x est normal). **Langue parlée**, au-dessus de la liste

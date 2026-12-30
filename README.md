@@ -72,7 +72,7 @@ helps when a fresh start is slow. To start without it, set the environment varia
    Pick a saved voice later with **Use Voice** (or double-click it); rename or delete it there too.
    The **Play** / **Stop** button in **Saved Voices** lets you listen to the selected voice without changing
    the current reference clip.
-3. **Generate tab:** type or paste your text, choose the speed, tick the consent
+3. **Generate tab:** this tab is available once a clip is loaded on the **Voice** tab. Type or paste your text, choose the speed, tick the consent
    box, and click **Generate Speech**. Long text is spoken sentence by sentence; the progress
    bar counts sentences and **Cancel** stops after the current one.
 4. **Play Result** to listen, **Export...** to save it as WAV, or MP3 when ffmpeg is installed.

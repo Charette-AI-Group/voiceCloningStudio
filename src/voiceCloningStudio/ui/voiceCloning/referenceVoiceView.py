@@ -60,6 +60,8 @@ class ReferenceVoiceView(ReportingView):
     audioFileLoaded = Signal(str)
     # Recording started (True) or stopped (False); loading a file waits meanwhile.
     recordingChanged = Signal(bool)
+    # The clip information changed: whether there is a clip (shown at the bottom).
+    clipAvailabilityChanged = Signal(bool)
     # The reference clip is about to play (True).
     playbackStarting = Signal(bool)
     # The microphone is about to open, so no sound should be playing.
@@ -198,6 +200,7 @@ class ReferenceVoiceView(ReportingView):
         else:
             length = formatDuration(self.clip.durationSeconds)
             self.clipInfoLabel.setText(f"{self.displayLabel()} - {length}")
+        self.clipAvailabilityChanged.emit(self.clip is not None)
 
     def updateButtons(self) -> None:
         recording = self.recorder.isRecording

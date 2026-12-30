@@ -197,9 +197,10 @@ def testPositionAndSizeAreRestoredOnNextLaunch(qtbot) -> None:
     assert reopened.pos() == first.pos()
 
 
-def testFileMenuDrivesTheVoiceFeatures(qtbot, monkeypatch) -> None:
+def testFileMenuDrivesTheVoiceFeatures(qtbot, monkeypatch, referenceWav, toneClip) -> None:
     mainWindow = MainWindow()
     qtbot.addWidget(mainWindow)
+    mainWindow.voiceTab.referenceView.setClip(toneClip(8.0), "reference.wav", referenceWav)
     asked: list[str] = []
     monkeypatch.setattr(
         mainWindow.voiceTab.referenceView, "askOpenPath", lambda: asked.append("open")
@@ -323,10 +324,13 @@ def testTheCheckRunsOffTheInterfaceThread(qtbot, monkeypatch) -> None:
 
 
 
-def testLoadAudioFileFromTheMenuShowsTheClipOnTheVoiceTab(qtbot, monkeypatch, referenceWav) -> None:
+def testLoadAudioFileFromTheMenuShowsTheClipOnTheVoiceTab(
+    qtbot, monkeypatch, referenceWav, toneClip
+) -> None:
     mainWindow = MainWindow()
     qtbot.addWidget(mainWindow)
     reference = mainWindow.voiceTab.referenceView
+    reference.setClip(toneClip(8.0), "before.wav", referenceWav)
     monkeypatch.setattr(reference, "askOpenPath", lambda: referenceWav)
     mainWindow.tabs.setCurrentWidget(mainWindow.generateView)
 
@@ -338,9 +342,10 @@ def testLoadAudioFileFromTheMenuShowsTheClipOnTheVoiceTab(qtbot, monkeypatch, re
     assert mainWindow.generateView.voiceLabel.text() == "Voice: reference.wav"
 
 
-def testCancellingTheFileDialogStaysOnTheTab(qtbot, monkeypatch) -> None:
+def testCancellingTheFileDialogStaysOnTheTab(qtbot, monkeypatch, referenceWav, toneClip) -> None:
     mainWindow = MainWindow()
     qtbot.addWidget(mainWindow)
+    mainWindow.voiceTab.referenceView.setClip(toneClip(8.0), "reference.wav", referenceWav)
     monkeypatch.setattr(mainWindow.voiceTab.referenceView, "askOpenPath", lambda: None)
     mainWindow.tabs.setCurrentWidget(mainWindow.generateView)
 

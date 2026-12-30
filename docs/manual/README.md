@@ -45,6 +45,11 @@ single words. The status bar tells you when a clip is shorter or longer than ide
 
 ## 2. Write and generate (Generate tab)
 
+The **Generate** tab stays greyed out until the **Voice** tab has a clip. Record one, load an
+audio file, or select a saved voice and click **Use Voice**. If you delete the saved voice in use,
+the **Generate** tab is greyed out again and the app goes back to the **Voice** tab. Any text you
+typed on the **Generate** tab is kept.
+
 1. Type or paste your text. Each line and each sentence is spoken in turn, with a short pause
    between sentences.
 2. Choose the **Speed** (1.00x is normal). **Spoken Language**, above the **Model** list,

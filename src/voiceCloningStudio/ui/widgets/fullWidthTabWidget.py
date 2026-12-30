@@ -39,6 +39,7 @@ class FullWidthTabWidget(QTabWidget):
         font.setPointSizeF(font.pointSizeF() * labelScale)
         font.setWeight(QFont.Weight.DemiBold)
         self.tabBar().setFont(font)
+        self.currentChanged.connect(self.keepDisabledTabsClosed)
         self.styledFor: tuple[str, str, str] | None = None
         self.applyTheme()
         application = QApplication.instance()
@@ -46,6 +47,14 @@ class FullWidthTabWidget(QTabWidget):
             # Deprecated in Qt 6 but still the one signal that carries the new
             # palette; a test fails loudly if a future PySide6 drops it.
             application.paletteChanged.connect(self.applyTheme)
+
+    def keepDisabledTabsClosed(self, index: int) -> None:
+        """Code can select a tab directly; never leave a disabled one open."""
+        if index >= 0 and not self.isTabEnabled(index):
+            for other in range(self.count()):
+                if self.isTabEnabled(other):
+                    self.setCurrentIndex(other)
+                    break
 
     def applyTheme(self, *_args: object) -> None:
         """Set the open tab apart, and join it to the page it belongs to."""

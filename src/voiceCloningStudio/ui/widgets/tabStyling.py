@@ -20,6 +20,7 @@ from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import QApplication, QWidget
 
 closedGround = 0.10  # how far a closed tab's ground moves from the page towards the ink
+disabledInk = 0.40  # how much of the text colour a disabled tab keeps
 edgeStrength = 0.22  # the hairline around a tab, the same distance from the page
 
 
@@ -60,6 +61,7 @@ def tabStyleSheet(widget: QWidget, scope: str, accentBar: int, padding: str) -> 
     closed = blend(page, ink, closedGround).name()
     edge = blend(page, ink, edgeStrength).name()
     accent = accentColour.name()
+    disabled = blend(page, ink, disabledInk).name()
     return (
         f"{scope}::pane {{"
         "background: palette(window);"
@@ -81,5 +83,13 @@ def tabStyleSheet(widget: QWidget, scope: str, accentBar: int, padding: str) -> 
         "border-bottom: 1px solid palette(window);"
         "font-weight: bold;"
         "margin-bottom: -1px;"
+        "}"
+        f"{scope} > QTabBar::tab:disabled {{"
+        f"background: {closed};"
+        f"color: {disabled};"
+        "border: 1px solid " + closed + ";"
+        "border-bottom: none;"
+        "font-weight: normal;"
+        "margin-bottom: 0px;"
         "}"
     )

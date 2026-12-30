@@ -86,6 +86,7 @@ class MainWindow(QMainWindow):
         self.aboutAction.setText(tr("actionAbout"))
         self.tabs.setTabText(self.tabs.indexOf(self.voiceTab), tr("tabVoice"))
         self.tabs.setTabText(self.tabs.indexOf(self.generateView), tr("tabGenerate"))
+        self.updateGenerateTab()
         self.showDevice()
 
     def onLanguageChanged(self, _language: str) -> None:
@@ -109,7 +110,30 @@ class MainWindow(QMainWindow):
         referenceView = self.voiceTab.referenceView
         referenceView.audioFileLoaded.connect(self.onAudioFileLoaded)
         referenceView.recordingChanged.connect(self.onRecordingChanged)
+        referenceView.clipAvailabilityChanged.connect(self.onClipAvailabilityChanged)
+        self.updateGenerateTab()
         self.setCentralWidget(self.tabs)
+
+    def onClipAvailabilityChanged(self, _available: bool) -> None:
+        self.updateGenerateTab()
+
+    def updateGenerateTab(self) -> None:
+        """Generate can be opened only while a voice clip is loaded."""
+        available = self.voiceTab.referenceView.clip is not None
+        index = self.tabs.indexOf(self.generateView)
+        if not available and self.tabs.currentIndex() == index:
+            self.tabs.setCurrentWidget(self.voiceTab)
+        if self.tabs.isTabEnabled(index) != available:
+            self.tabs.setTabEnabled(index, available)
+        self.tabs.setTabToolTip(index, "" if available else tr("guidanceNoVoice"))
+
+    def openGenerateTab(self) -> bool:
+        if self.voiceTab.referenceView.clip is None:
+            self.tabs.setCurrentWidget(self.voiceTab)
+            self.showStatus(tr("guidanceNoVoice"))
+            return False
+        self.tabs.setCurrentWidget(self.generateView)
+        return True
 
     def buildDeviceLabel(self) -> None:
         self.deviceLabel = QLabel()
@@ -247,8 +271,8 @@ class MainWindow(QMainWindow):
             self.showStatus(tr("themeAppliedLight"))
 
     def onFileNew(self) -> None:
-        self.tabs.setCurrentWidget(self.generateView)
-        self.generateView.clearScript()
+        if self.openGenerateTab():
+            self.generateView.clearScript()
 
     def onLoadAudioFile(self) -> None:
         self.voiceTab.referenceView.loadAudioFile()
@@ -261,8 +285,8 @@ class MainWindow(QMainWindow):
         self.loadAudioAction.setEnabled(not recording)
 
     def onFileSave(self) -> None:
-        self.tabs.setCurrentWidget(self.generateView)
-        self.generateView.onExportClicked()
+        if self.openGenerateTab():
+            self.generateView.onExportClicked()
 
     def onHelpManual(self) -> None:
         """Open the manual, preferring the published copy when there is one.
