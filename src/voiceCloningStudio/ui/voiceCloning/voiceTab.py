@@ -38,6 +38,8 @@ class VoiceTab(QWidget):
         # the saved voices list is a fixed five rows.
         layout.addWidget(self.referenceView, 1)
         layout.addWidget(self.profilesView)
+        layout.addWidget(self.referenceView.clipInfoLabel)
+        self.referenceView.clipInfoLabel.show()
 
         self.referenceView.referenceReady.connect(self.referenceReady)
         self.referenceView.attachSaveButton(self.profilesView.saveButton)

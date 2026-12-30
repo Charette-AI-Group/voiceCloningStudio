@@ -83,9 +83,7 @@ def testHintIsAboveTheReferenceGroupAndTranslates(tab) -> None:
     hint = ref.hintLabel
     assert hint.isVisible()
     assertAboveGroup(tab)
-    assert ref.group.isAncestorOf(ref.clipInfoLabel)
-    groupLayout = ref.group.layout()
-    assert groupLayout.itemAt(groupLayout.count() - 1).widget() is ref.clipInfoLabel
+    assert ref.group.layout().itemAt(ref.group.layout().count() - 1).layout() is ref.clipButtons
     assert hint.text() == englishHint
     assert hint.font().italic()
     assert not ref.clipInfoLabel.font().italic()
@@ -150,3 +148,34 @@ def testTopSectionTitleInEnglishAndFrench(tab) -> None:
     assert group.title() == "Enregistrement de la voix"
     languageService.setLanguage("en", persist=False)
     assert group.title() == "Voice Recording"
+
+
+def testClipInfoIsBelowSavedVoices(tab, qtbot, toneClip) -> None:
+    ref = tab.referenceView
+    profiles = tab.profilesView
+    info = ref.clipInfoLabel
+    assert info.isVisible()
+    assert info.parentWidget() is tab
+    assert not ref.group.isAncestorOf(info)
+    assert not profiles.group.isAncestorOf(info)
+    savedBottom = profiles.group.mapTo(tab, QPoint(0, profiles.group.height())).y()
+    assert info.y() >= savedBottom
+    assert info.geometry().bottom() <= tab.rect().bottom()
+    layout = tab.layout()
+    assert layout.itemAt(layout.count() - 1).widget() is info
+    assert info.text() == "No Reference Clip Loaded"
+    assert not info.font().italic()
+
+    clip = toneClip(8.0)
+    ref.setClip(clip, "My Voice", None)
+    assert info.text() == "My Voice - 0:08"
+    ref.clearClip()
+    assert info.text() == "No Reference Clip Loaded"
+    languageService.setLanguage("fr", persist=False)
+    qtbot.wait(50)
+    assert info.text() == "Aucun extrait de référence chargé"
+
+    from voiceCloningStudio.ui.voiceCloning.voiceProfilesView import visibleRows
+
+    listed = profiles.profileList
+    assert listed.height() == visibleRows * profiles.rowHeight() + 2 * listed.frameWidth()

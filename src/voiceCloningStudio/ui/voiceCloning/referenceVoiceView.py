@@ -118,8 +118,10 @@ class ReferenceVoiceView(ReportingView):
         self.playStopButton.clicked.connect(self.onPlayStopClicked)
         self.recordTimeLabel = QLabel(formatDuration(0))
         self.recordTimeLabel.setObjectName("recordTimeLabel")
-        self.clipInfoLabel = QLabel()
+        # The Voice tab shows this below Saved Voices.
+        self.clipInfoLabel = QLabel(self)
         self.clipInfoLabel.setObjectName("clipInfoLabel")
+        self.clipInfoLabel.hide()
         self.hintLabel = HintLabel()
         self.hintLabel.setObjectName("hintLabel")
 
@@ -135,7 +137,6 @@ class ReferenceVoiceView(ReportingView):
         groupLayout.addWidget(self.levelView)
         groupLayout.addWidget(self.readAloudView, 1)
         groupLayout.addLayout(buttons)
-        groupLayout.addWidget(self.clipInfoLabel)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.hintLabel)
