@@ -59,6 +59,7 @@ def findUv() -> str:
     """uv comes with the app's own environment (see pyproject.toml) or frozen bundle."""
     for candidate in (
         Path(sys.executable).parent / "uv.exe",
+        Path(sys.executable).parent / "Scripts" / "uv.exe",
         appConfig.bundleDir / "uv.exe",
     ):
         if candidate.is_file():

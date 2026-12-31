@@ -48,8 +48,6 @@ jobs:
 
       - name: Run tests
         run: python -m pytest -q
-        env:
-          QT_QPA_PLATFORM: offscreen
 
       - name: Lint
         run: python -m ruff check src tests tools

@@ -43,6 +43,8 @@ binaries = []
 # Generate tab without requiring a separate Python or uv installation.
 uvCandidate = Path(sys.executable).parent / "uv.exe"
 if not uvCandidate.is_file():
+    uvCandidate = Path(sys.executable).parent / "Scripts" / "uv.exe"
+if not uvCandidate.is_file():
     foundUv = shutil.which("uv")
     if foundUv:
         uvCandidate = Path(foundUv)
