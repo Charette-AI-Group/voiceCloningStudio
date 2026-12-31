@@ -1,6 +1,6 @@
 [project]
 name = "voice-cloning-studio"
-version = "0.7.0"
+version = "0.8.0"
 description = "Voice Cloning Studio desktop app (PySide6)"
 requires-python = ">=3.14"
 # torch and torchaudio come from the CUDA index first (see setupEnv.cmd); a plain

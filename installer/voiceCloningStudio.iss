@@ -1,6 +1,6 @@
 ; Installer for Voice Cloning Studio. Built with Inno Setup 6:
 ;
-;     ISCC.exe /DAppVersion=0.7.0 installer\voiceCloningStudio.iss
+;     ISCC.exe /DAppVersion=0.8.0 installer\voiceCloningStudio.iss
 ;
 ; It expects dist\VoiceCloningStudio\ to exist - the folder bundle built by
 ; voiceCloningStudio.spec. tools\buildInstaller.py builds (or reuses) that,

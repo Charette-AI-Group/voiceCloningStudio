@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 appName = "Voice Cloning Studio"
-appVersion = "0.7.0"
+appVersion = "0.8.0"
 organizationName = "Charette-AI-Group"
 windowsAppUserModelId = "CharetteAIGroup.VoiceCloningStudio"
 # Set this environment variable to 1 to start without the splash screen.
