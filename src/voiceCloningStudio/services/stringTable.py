@@ -264,7 +264,6 @@ strings: dict[str, tuple[str, str]] = {
     "exportDialogTitle": ("Export Result", "Exporter le résultat"),
     "exportFilterWav": ("WAV Audio (*.wav)", "Audio WAV (*.wav)"),
     "exportFilterMp3": ("MP3 Audio (*.mp3)", "Audio MP3 (*.mp3)"),
-    "exportDefaultName": ("Cloned Speech.wav", "Voix clonée.wav"),
     "exportNothing": (
         "Generate speech first, then export it.",
         "Générez d'abord la parole, puis exportez-la.",

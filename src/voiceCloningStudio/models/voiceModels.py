@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -54,6 +55,15 @@ class SynthesisRequest:
     engineId: str = "xtts"
     # Renames of saved voices after the request was made are followed by synthesis.
     referenceMark: int | None = field(default=None, compare=False, repr=False)
+
+
+@dataclass(frozen=True)
+class GeneratedInfo:
+    """What produced a result, kept even if the user later chooses another voice or model."""
+
+    voiceName: str
+    modelName: str
+    createdAt: datetime.datetime
 
 
 @dataclass(frozen=True)

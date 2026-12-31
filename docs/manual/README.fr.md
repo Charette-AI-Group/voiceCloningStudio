@@ -92,6 +92,11 @@ enregistrement d'une voix québécoise donne l'accent le plus québécois.
 
 - **Écouter le résultat** lit la parole générée ; **Arrêter** l'interrompt.
 - **Exporter...** l'enregistre en WAV, ou en MP3 si ffmpeg est installé.
+- **Exporter...**, comme **Fichier > Exporter le résultat...**, s'ouvre dans le dossier
+  `Generated Voices` de `Documents\Voice Cloning Studio`. Le nom de fichier proposé contient la
+  voix et le modèle qui ont créé le son, ainsi que la date et l'heure de sa génération, par exemple
+  `Anna - XTTS v2 - 2026-12-31 07-26.wav`. Si ce nom existe déjà, un numéro comme `(2)` est ajouté.
+  Vous pouvez choisir un autre dossier ou un autre nom.
 
 Le menu **Fichier** offre des raccourcis : **Nouveau texte** (Ctrl+N), **Charger un fichier
 audio...** (Ctrl+O) et **Exporter le résultat...** (Ctrl+S).

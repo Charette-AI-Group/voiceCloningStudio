@@ -29,6 +29,7 @@ appConfig.legacyWorkingDir = appConfig.legacyAppDataDir / "working"
 appConfig.voicesDir = appConfig.studioDir / "voices"
 appConfig.workingDir = appConfig.studioDir / "working"
 appConfig.workingReferenceFile = appConfig.workingDir / "currentReference.wav"
+appConfig.generatedVoicesDir = appConfig.studioDir / "Generated Voices"
 appConfig.modelsDir = appConfig.studioDir / "Models"
 appConfig.defaultHubCacheDir = spareDir / "defaultHub"
 appConfig.workbenchModelsDir = spareDir / "workbenchModels"
@@ -65,6 +66,8 @@ def isolatedVoiceData(tmp_path, monkeypatch):
     monkeypatch.setattr(appConfig, "engineDownloadsDir", tmp_path / "engines" / "downloads")
     # Never touch the real Documents folder or copy the real models.
     monkeypatch.setattr(appConfig, "studioDir", tmp_path / "studio")
+    monkeypatch.setattr(appConfig, "generatedVoicesDir",
+                        tmp_path / "studio" / "Generated Voices")
     monkeypatch.setattr(appConfig, "modelsDir", tmp_path / "studio" / "Models")
     monkeypatch.setattr(appConfig, "appDataDir", tmp_path / "studio" / "App Data")
     monkeypatch.setattr(appConfig, "legacyAppDataDir", tmp_path / "legacy")

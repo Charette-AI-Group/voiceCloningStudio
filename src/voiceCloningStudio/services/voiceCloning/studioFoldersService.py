@@ -3,6 +3,7 @@
 Documents/Voice Cloning Studio holds:
   voices/   saved voices
   working/  the current reference clip and sentence files
+  Generated Voices/  speech exported from the Generate tab
   Models/   the voice models (the Hugging Face cache)
   App Data/ settings and the log (see appDataService)
 
@@ -40,7 +41,7 @@ def prepareStudioFolders() -> None:
         appConfig.studioDir.mkdir(parents=True, exist_ok=True)
         unfinishedCopy.touch()
     for folder in (appConfig.studioDir, appConfig.voicesDir, appConfig.workingDir,
-                   appConfig.modelsDir):
+                   appConfig.generatedVoicesDir, appConfig.modelsDir):
         folder.mkdir(parents=True, exist_ok=True)
     if unfinishedCopy.exists():
         copyEarlierFiles(unfinishedCopy)

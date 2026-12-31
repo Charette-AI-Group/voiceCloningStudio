@@ -94,6 +94,8 @@ settingsFile = appDataDir / "settings.ini"
 logFile = appDataDir / "voiceCloningStudio.log"
 voicesDir = studioDir / "voices"
 workingDir = studioDir / "working"
+# The Export dialog always opens here.
+generatedVoicesDir = studioDir / "Generated Voices"
 workingReferenceFile = workingDir / "currentReference.wav"
 modelsDir = studioDir / "Models"
 # Where earlier versions kept settings, the log, saved voices, and working files.

@@ -85,6 +85,11 @@ most Quebec accent.
 ## 3. Listen and save
 
 - **Play Result** plays the generated speech; **Stop** stops it.
+- **Export...**, like **File > Export Result...**, opens in the `Generated Voices` folder
+  inside `Documents\Voice Cloning Studio`. The suggested file name has the voice and the model
+  that made the sound, and the date and time it was generated, for example
+  `Anna - XTTS v2 - 2026-12-31 07-26.wav`. If that name is already used, a number such as `(2)`
+  is added. You can choose another folder or name.
 - **Export...** saves it as a WAV file, or as MP3 when ffmpeg is installed (the tab says
   which formats are available).
 

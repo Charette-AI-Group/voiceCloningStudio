@@ -29,6 +29,8 @@ def testFoldersAreCreatedAndOldFilesAreCopied(tmp_path) -> None:
     studioFoldersService.prepareStudioFolders()
 
     assert appConfig.modelsDir.is_dir()
+    assert appConfig.generatedVoicesDir == tmp_path / "studio" / "Generated Voices"
+    assert appConfig.generatedVoicesDir.is_dir()
     assert (appConfig.voicesDir / "voice1" / "reference.wav").read_bytes() == b"voice"
     assert (appConfig.workingDir / "currentReference.wav").read_bytes() == b"clip"
     # Copied, not moved: the old places stay as they were.

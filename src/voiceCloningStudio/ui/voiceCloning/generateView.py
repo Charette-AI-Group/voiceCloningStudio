@@ -6,6 +6,7 @@ French. It starts as the interface language and follows Options > Language.
 
 from __future__ import annotations
 
+import datetime
 import time
 from pathlib import Path
 
@@ -26,16 +27,23 @@ from PySide6.QtWidgets import (
 )
 
 from voiceCloningStudio import appConfig
-from voiceCloningStudio.models.voiceModels import AudioClip, DeviceInfo, SynthesisRequest
+from voiceCloningStudio.models.voiceModels import (
+    AudioClip,
+    DeviceInfo,
+    GeneratedInfo,
+    SynthesisRequest,
+)
 from voiceCloningStudio.services import languageService
 from voiceCloningStudio.services.backgroundTask import TaskTracker
 from voiceCloningStudio.services.languageService import tr
 from voiceCloningStudio.services.voiceCloning import (
     audioFileService,
+    exportService,
     spokenLanguageService,
     voiceFolderService,
 )
 from voiceCloningStudio.services.voiceCloning.audioFileService import formatDuration
+from voiceCloningStudio.services.voiceCloning.engines import engineCatalog
 from voiceCloningStudio.services.voiceCloning.playbackService import (
     PlaybackError,
     PlaybackService,
@@ -64,6 +72,8 @@ class GenerateView(ReportingView):
         self.referenceLabel = ""
         self.device: DeviceInfo | None = None
         self.result: AudioClip | None = None
+        self.resultInfo: GeneratedInfo | None = None
+        self.pendingSource: tuple[str, str] = ("", "")
         self.startedAt = 0.0
 
         layout = QVBoxLayout(self)
@@ -313,6 +323,10 @@ class GenerateView(ReportingView):
         self.startWorker(request, self.device)
 
     def startWorker(self, request: SynthesisRequest, device: DeviceInfo) -> None:
+        self.pendingSource = (
+            self.referenceLabel,
+            engineCatalog.findEngine(request.engineId).displayName,
+        )
         worker = SynthesisWorker(self.synthesisService, request, device, parent=self)
         worker.statusChanged.connect(self.reportStatus)
         worker.progressChanged.connect(self.onProgress)
@@ -338,6 +352,9 @@ class GenerateView(ReportingView):
         if not isinstance(clip, AudioClip):
             return
         self.result = clip
+        voiceName, modelName = self.pendingSource
+        self.resultInfo = GeneratedInfo(
+            voiceName, modelName, datetime.datetime.now())
         self.showResultInfo()
         length = formatDuration(clip.durationSeconds)
         took = formatDuration(time.monotonic() - self.startedAt)
@@ -369,7 +386,18 @@ class GenerateView(ReportingView):
         filters = wavFilter
         if audioFileService.findFfmpeg() is not None:
             filters += ";;" + tr("exportFilterMp3")
-        default = str(Path.home() / "Documents" / tr("exportDefaultName"))
+        info = self.resultInfo
+        if info is None:
+            info = GeneratedInfo(
+                self.referenceLabel,
+                self.modelPicker.currentEngine().displayName,
+                datetime.datetime.now(),
+            )
+        try:
+            default = str(exportService.defaultExportPath(info))
+        except OSError as error:
+            self.reportError(tr("exportFailedTitle"), str(error))
+            return None
         path, chosenFilter = QFileDialog.getSaveFileName(
             self, tr("exportDialogTitle"), default, filters
         )

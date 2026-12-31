@@ -76,6 +76,9 @@ helps when a fresh start is slow. To start without it, set the environment varia
    box, and click **Generate Speech**. Long text is spoken sentence by sentence; the progress
    bar counts sentences and **Cancel** stops after the current one.
 4. **Play Result** to listen, **Export...** to save it as WAV, or MP3 when ffmpeg is installed.
+   Both **Export...** and **File > Export Result...** open in the `Generated Voices` folder and
+   suggest a name with the voice, the model, and the date and time it was generated, such as
+   `Anna - XTTS v2 - 2026-12-31 07-26.wav`.
 
 **Help > User Manual...** (F1) shows the manual in its own window, in the app's language (English or French). **Smaller Text**, **Larger Text** and **Normal Size** (or Ctrl with + / -, Ctrl+0, or Ctrl and the mouse wheel) change the text size, and the size is remembered.
 The first generation downloads the voice model (about 2 GB) and takes a while; after that the
@@ -109,6 +112,7 @@ Only clone voices you have permission to use, whichever model you choose.
 |------|-------|
 | App libraries | `.venv` in this folder |
 | Saved voices, working files | `Documents\Voice Cloning Studio\voices` and `Documents\Voice Cloning Studio\working` |
+| Exported generated speech | `Documents\Voice Cloning Studio\Generated Voices` |
 | Voice models | `Documents\Voice Cloning Studio\Models` (created by setup or on first start) |
 | Settings, log | `Documents\Voice Cloning Studio\App Data` (`settings.ini`, `voiceCloningStudio.log`) |
 
