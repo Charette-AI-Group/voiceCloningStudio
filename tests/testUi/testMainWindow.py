@@ -76,7 +76,7 @@ def testMenuBarStructure(qtbot) -> None:
     assert any(a.isSeparator() for a in mainWindow.fileMenu.actions())
 
     helpItems = [a.text() for a in mainWindow.helpMenu.actions() if not a.isSeparator()]
-    assert helpItems == ["&Theme", "User &Manual...", "&About"]
+    assert helpItems == ["&Theme", "User &Manual...", "App &Website", "&About"]
 
     assert [a.text() for a in mainWindow.optionsMenu.actions()] == ["&Language"]
 

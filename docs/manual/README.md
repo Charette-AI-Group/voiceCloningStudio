@@ -113,6 +113,10 @@ kept for the next launch. Messages already shown and the names of saved voices s
 turn the mouse wheel). **Normal Size** (Ctrl+0) puts it back to the usual size. The size you
 choose is remembered for the next time.
 
+**Help > App Website**, just below **User Manual...**, opens the
+[Voice Cloning Studio website](https://charette-ai-group.github.io/voiceCloningStudio/) in your
+default web browser.
+
 ## Status bar and errors
 
 The right side of the status bar shows where the model runs: **GPU - (card name)** or

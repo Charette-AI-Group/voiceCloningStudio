@@ -105,6 +105,8 @@ helps when a fresh start is slow. To start without it, set the environment varia
 The first generation downloads the voice model (about 2 GB) and takes a while; after that the
 model loads in seconds and stays loaded until you close the app.
 
+**Help > App Website** opens the [Voice Cloning Studio website](https://charette-ai-group.github.io/voiceCloningStudio/) in your default web browser.
+
 ## Extra voice models
 
 The **Model** list on the Generate tab chooses which voice model speaks the text:

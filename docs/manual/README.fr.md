@@ -118,6 +118,10 @@ choix est conservé au prochain lancement.
 (ou Ctrl avec + / -, ou maintenez Ctrl et tournez la molette de la souris). **Taille normale**
 (Ctrl+0) remet la taille habituelle. La taille choisie est conservée pour la prochaine fois.
 
+**Aide > Site Web de l'application**, juste sous **Manuel d'utilisation...**, ouvre le
+[site Web de Voice Cloning Studio](https://charette-ai-group.github.io/voiceCloningStudio/)
+dans votre navigateur Web par défaut.
+
 ## Barre d'état et erreurs
 
 La droite de la barre d'état indique où tourne le modèle : **GPU - (nom de la carte)** ou

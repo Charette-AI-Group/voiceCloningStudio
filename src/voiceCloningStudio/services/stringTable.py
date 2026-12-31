@@ -28,6 +28,16 @@ strings: dict[str, tuple[str, str]] = {
     "themeLight": ("&Light", "&Clair"),
     "themeDark": ("&Dark", "&Sombre"),
     "actionManual": ("User &Manual...", "&Manuel d'utilisation..."),
+    "actionWebsite": ("App &Website", "&Site Web de l'application"),
+    "websiteTitle": ("App Website", "Site Web de l'application"),
+    "websiteOpening": (
+        "The app's website is opening in your browser.",
+        "Le site Web de l'application s'ouvre dans votre navigateur.",
+    ),
+    "websiteOpenFailed": (
+        "Windows could not open a browser. The app's website is at:\n\n{url}",
+        "Windows n'a pas pu ouvrir de navigateur. Le site Web de l'application se trouve ici :\n\n{url}",
+    ),
     "actionAbout": ("&About", "À &propos"),
     "tabVoice": ("Voice", "Voix"),
     "tabGenerate": ("Generate", "Générer"),

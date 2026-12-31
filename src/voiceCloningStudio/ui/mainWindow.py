@@ -32,6 +32,7 @@ from voiceCloningStudio.ui.voiceCloning.generateView import GenerateView
 from voiceCloningStudio.ui.voiceCloning.voiceTab import VoiceTab
 from voiceCloningStudio.ui.widgets.fullWidthTabWidget import FullWidthTabWidget
 from voiceCloningStudio.ui.widgets.reportingView import ReportingView
+from voiceCloningStudio.ui.widgets.websiteView import WebsiteView
 
 # Menu text keys, so the menus can be rebuilt in another language.
 themeTextKeys = {
@@ -83,6 +84,7 @@ class MainWindow(QMainWindow):
         for theme, action in self.themeActions.items():
             action.setText(tr(themeTextKeys[theme]))
         self.manualAction.setText(tr("actionManual"))
+        self.websiteView.retranslate()
         self.aboutAction.setText(tr("actionAbout"))
         self.tabs.setTabText(self.tabs.indexOf(self.voiceTab), tr("tabVoice"))
         self.tabs.setTabText(self.tabs.indexOf(self.generateView), tr("tabGenerate"))
@@ -224,6 +226,11 @@ class MainWindow(QMainWindow):
         self.manualAction.setShortcut(QKeySequence.StandardKey.HelpContents)  # F1
         self.manualAction.triggered.connect(self.onHelpManual)
         helpMenu.addAction(self.manualAction)
+
+        self.websiteView = WebsiteView(self)
+        self.websiteAction = self.websiteView.websiteAction
+        self.connectView(self.websiteView)
+        helpMenu.addAction(self.websiteAction)
 
         self.aboutAction = QAction(self)
         self.aboutAction.triggered.connect(self.onHelpAbout)
