@@ -51,7 +51,7 @@ class TaskTracker:
         onSuccess: Callable[[object], None],
         onFailure: Callable[[str], None],
     ) -> BackgroundTask:
-        task = BackgroundTask(function, self.parent)
+        task = BackgroundTask(function)
         task.succeeded.connect(onSuccess)
         task.failed.connect(onFailure)
         task.finished.connect(lambda: self.forget(task))

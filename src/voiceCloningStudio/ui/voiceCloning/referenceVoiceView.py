@@ -431,6 +431,10 @@ class ReferenceVoiceView(ReportingView):
         self.isPlaying = False
         self.playbackTimer.stop()
 
+    def closeEvent(self, event) -> None:
+        self.shutdown()
+        super().closeEvent(event)
+
     def shutdown(self) -> None:
         self.endPlayback()
         self.recordTimer.stop()

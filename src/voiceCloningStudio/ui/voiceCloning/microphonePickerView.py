@@ -162,5 +162,9 @@ class MicrophonePickerView(ReportingView):
         self.microphoneChanged.emit()
         self.reportStatus(tr("microphoneChosen", name=self.microphoneCombo.currentText()))
 
+    def closeEvent(self, event) -> None:
+        self.shutdown()
+        super().closeEvent(event)
+
     def shutdown(self) -> None:
         self.tasks.waitForAll()
