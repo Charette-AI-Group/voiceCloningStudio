@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice Cloning Studio — Clone a Voice and Read Text Aloud</title>
+  <meta name="description"
+    content="Voice Cloning Studio clones a voice from a short recording and reads your text aloud, on your own PC. English and French. Free for Windows 10 and 11. Your recordings stay on your PC.">
+  <meta name="author" content="Charette AI Group">
+  <link rel="icon" href="img/icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <nav class="siteNav">
+    <div class="wrap">
+      <a class="brand" href="#top"><img src="img/icon.png" alt="">Voice Cloning Studio</a>
+      <div class="navLinks">
+        <a href="#purpose">Why</a>
+        <a href="#quickstart">Quick start</a>
+        <a href="#manual">Manual</a>
+        <a href="#privacy">Privacy</a>
+        <a class="btnSmall" href="#download">Download<span class="wideOnly"> Voice Cloning Studio</span></a>
+        <a class="btnSmall btnDonate" href="https://www.paypal.com/donate/?hosted_button_id=FEM4WLD7LHY36"
+          target="_blank" rel="noopener">Donate</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ------------------------------------------------------------ hero -->
+  <header class="hero" id="top">
+    <div class="wrap heroGrid">
+      <div>
+        <img class="heroIcon" src="img/icon.png" alt="Voice Cloning Studio icon">
+        <h1>Clone a voice and have it read your text.</h1>
+        <p class="heroLead">Voice Cloning Studio uses a short recording of a voice, then reads any text
+          aloud in that voice. It works in English and French, including Quebec French.
+          Everything runs on your own PC.</p>
+        <div class="btnRow">
+          <a class="btn btnPrimary" href="#download">Download free</a>
+          <a class="btn btnGhost" href="#manual">Read the manual</a>
+        </div>
+        <p class="fineprint">Version 0.7.0 &middot; Windows 10 and 11 &middot; installer or portable zip &middot;
+          nothing is ever sent anywhere</p>
+      </div>
+      <div>
+        <img class="heroShot" src="img/voiceTab.png"
+          alt="The Voice tab with the microphone, the text to read, and saved voices Anna, Benoit and Claire">
+      </div>
+    </div>
+  </header>
+
+  <!-- --------------------------------------------------------- purpose -->
+  <section class="band" id="purpose">
+    <div class="wrap">
+      <div class="bandHead">
+        <h2>Why clone a voice?</h2>
+        <p>Sometimes you want a text read aloud in a voice you know, without recording every sentence
+          yourself. A short sample is enough to start.</p>
+      </div>
+
+      <p style="max-width:760px">Record 6 to 30 seconds of clear speech, or load an audio file.
+        Then type or paste the text. The app speaks it sentence by sentence in that voice.
+        You can listen to the result and save it as a WAV file, or as MP3 when ffmpeg is installed.</p>
+
+      <p style="max-width:760px">The built-in voice model is Coqui XTTS v2. You can also install other
+        models later: Chatterbox Multilingual, F5-TTS, Zonos, and OpenVoice V2.
+        Please clone only voices you have permission to use, such as your own.</p>
+
+      <h3>What people use it for</h3>
+      <div class="cards">
+        <div class="card">
+          <h3>Read a text aloud</h3>
+          <p>Have a letter, a story, or notes read in a cloned voice, in English or French.</p>
+        </div>
+        <div class="card">
+          <h3>Keep a voice</h3>
+          <p>Save a recording under a name, then use it again later from Saved Voices.</p>
+        </div>
+        <div class="card">
+          <h3>Try other models</h3>
+          <p>Install extra voice models from the Generate tab when you want to compare them.</p>
+        </div>
+        <div class="card">
+          <h3>English and French</h3>
+          <p>The menus and buttons switch between English and French. Speech can be English, French, or Quebec French.</p>
+        </div>
+        <div class="card">
+          <h3>Save the result</h3>
+          <p>Export opens in the Generated Voices folder and suggests a name with the voice, the model, and the time.</p>
+        </div>
+        <div class="card">
+          <h3>Private by design</h3>
+          <p>No account and no ads. Your recordings, saved voices, and generated audio stay on your PC.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------ quick start -->
+  <section class="band alt" id="quickstart">
+    <div class="wrap">
+      <div class="bandHead">
+        <h2>Quick start</h2>
+        <p>From download to your first generated voice.</p>
+      </div>
+      <div class="manualGrid">
+        <div>
+          <ol class="steps">
+            <li>Download and install Voice Cloning Studio. You can instead unzip the portable file
+              and run <code>VoiceCloningStudio.exe</code>.</li>
+            <li>On the <strong>Voice</strong> tab, click <strong>Record</strong> and read for 6 to 30 seconds,
+              or use <strong>File &gt; Load Audio File...</strong>.</li>
+            <li>Open the <strong>Generate</strong> tab. Type or paste the text to read.</li>
+            <li>Tick <strong>I Have Permission To Clone This Voice</strong>, then click
+              <strong>Generate Speech</strong>.</li>
+            <li>The first time, the app downloads the voice model (about 2 GB). After that, it loads faster.</li>
+            <li>Click <strong>Play Result</strong> to listen, then <strong>Export...</strong> to save it.</li>
+          </ol>
+          <div class="note">
+            <p><strong>Use a clear recording.</strong> One speaker, a quiet room, no music, and natural
+              sentences give a better clone.</p>
+          </div>
+        </div>
+        <div>
+          <img class="heroShot" src="img/generateTab.png"
+            alt="The Generate tab with a short script, the XTTS v2 model, and the permission checkbox">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------------------- manual -->
+  <section class="band" id="manual">
+    <div class="wrap">
+      <div class="bandHead">
+        <h2>User manual</h2>
+        <p>Everything Voice Cloning Studio does, in the order you are likely to need it.</p>
+      </div>
+
+      <div class="manualGrid">
+        <aside class="toc">
+          <strong>Contents</strong>
+          <ol>
+            <li><a href="#installing">1. Installing</a></li>
+            <li><a href="#voice">2. Choose a voice</a></li>
+            <li><a href="#saved">3. Saved voices</a></li>
+            <li><a href="#generate">4. Write and generate</a></li>
+            <li><a href="#models">5. Voice models</a></li>
+            <li><a href="#listen">6. Listen and save</a></li>
+            <li><a href="#language">7. Language</a></li>
+            <li><a href="#files">8. Where your files are</a></li>
+            <li><a href="#privacy">9. Privacy and licences</a></li>
+            <li><a href="#troubleshooting">10. Troubleshooting</a></li>
+          </ol>
+        </aside>
+
+        <div class="manualBody">
+
+          <section id="installing">
+            <h2>1. Installing</h2>
+            <p>The Windows download is self-contained. You do not need to install Python.
+              It runs on Windows 10 and 11.</p>
+            <p>There are two downloads of the same app. Pick the one that suits you:</p>
+            <ul>
+              <li><code>VoiceCloningStudioSetup-0.7.0.exe</code> installs it with a Start menu entry,
+                an optional desktop shortcut, and an entry in <strong>Settings &gt; Apps</strong> to remove it.
+                It installs for your account only, so no administrator rights are needed.</li>
+              <li><code>VoiceCloningStudio-0.7.0-windows-portable.zip</code> is the portable version.
+                Unzip it anywhere, then double-click <code>VoiceCloningStudio.exe</code>.</li>
+            </ul>
+            <p>The first time, Windows may show a SmartScreen notice because the files are not code-signed:
+              choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+            <p>The download uses the processor (CPU) for the built-in XTTS v2 model.
+              Running the app from source, or using the extra voice models, can use an NVIDIA graphics card.</p>
+            <p>Voice models are not inside the download. They download the first time you use them.</p>
+          </section>
+
+          <section id="voice">
+            <h2>2. Choose a voice</h2>
+            <p>Use the <strong>Voice</strong> tab to choose the voice to clone.</p>
+            <ul>
+              <li><strong>File &gt; Load Audio File...</strong> (Ctrl+O) opens a recording: WAV, MP3, M4A, FLAC, or OGG.</li>
+              <li><strong>Microphone</strong> lists the microphones on this PC. <strong>Refresh</strong> finds a USB microphone plugged in later.</li>
+              <li><strong>Microphone Level</strong> goes from -6 dB to +18 dB. 0 dB means no change. The default is +9.5 dB.</li>
+              <li><strong>Test Microphone</strong> shows a meter. Keep the loudest parts of your voice in the green area.</li>
+              <li><strong>Text To Read</strong> is a passage to read while recording. You can type your own text.</li>
+              <li>Click <strong>Record</strong>, speak for 6 to 30 seconds, then click <strong>Stop Recording</strong>.</li>
+              <li><strong>Play</strong> lets you listen. The same button shows <strong>Stop</strong> while it plays.</li>
+            </ul>
+            <figure>
+              <img src="img/voiceTab.png" alt="The Voice tab in English">
+              <figcaption>The Voice tab: microphone, text to read, and saved voices.</figcaption>
+            </figure>
+          </section>
+
+          <section id="saved">
+            <h2>3. Saved voices</h2>
+            <ul>
+              <li><strong>Save Voice...</strong> keeps a new recording or a loaded file under a name.</li>
+              <li><strong>Use Voice</strong>, or a double-click, makes a saved voice the current one.</li>
+              <li><strong>Play</strong> under Saved Voices lets you listen without changing the current clip.</li>
+              <li><strong>Rename...</strong> and <strong>Delete</strong> manage the list.</li>
+            </ul>
+          </section>
+
+          <section id="generate">
+            <h2>4. Write and generate</h2>
+            <p>The <strong>Generate</strong> tab stays greyed out until the Voice tab has a clip.</p>
+            <ol>
+              <li>Type or paste your text.</li>
+              <li>Choose the <strong>Speed</strong>. 1.00x is normal.</li>
+              <li><strong>Spoken Language</strong> chooses English, French, or Quebec French.</li>
+              <li>Tick <strong>I Have Permission To Clone This Voice</strong>.</li>
+              <li>Click <strong>Generate Speech</strong>. The progress bar counts sentences.
+                <strong>Cancel</strong> stops after the current sentence.</li>
+            </ol>
+            <figure>
+              <img src="img/generateTab.png" alt="The Generate tab in English">
+              <figcaption>The Generate tab, with the script, the model, and the permission checkbox.</figcaption>
+            </figure>
+          </section>
+
+          <section id="models">
+            <h2>5. Voice models</h2>
+            <p>The <strong>Model</strong> list picks which voice model speaks the text.
+              XTTS v2 is built in. The others are optional: choose one marked <em>(Not Installed)</em>
+              and click <strong>Install...</strong>. The download can be several gigabytes.
+              If the connection drops, click <strong>Install...</strong> again and it continues.</p>
+            <div class="tableScroll">
+              <table>
+                <tr><th>Model</th><th>Licence</th></tr>
+                <tr><td><strong>Coqui XTTS v2</strong></td><td>Coqui Public Model License, non-commercial use only</td></tr>
+                <tr><td><strong>Chatterbox Multilingual</strong></td><td>MIT</td></tr>
+                <tr><td><strong>F5-TTS</strong></td><td>CC BY-NC 4.0, non-commercial use only</td></tr>
+                <tr><td><strong>Zonos</strong></td><td>Apache 2.0</td></tr>
+                <tr><td><strong>OpenVoice V2</strong></td><td>MIT</td></tr>
+              </table>
+            </div>
+            <p>With F5-TTS, Quebec French uses a Quebec French model. The other models speak Quebec French as French.
+              The accent comes mostly from the recording.</p>
+          </section>
+
+          <section id="listen">
+            <h2>6. Listen and save</h2>
+            <ul>
+              <li><strong>Play Result</strong> plays the generated speech. <strong>Stop</strong> stops it.</li>
+              <li><strong>Export...</strong> and <strong>File &gt; Export Result...</strong> open in
+                <code>Documents\Voice Cloning Studio\Generated Voices</code>.</li>
+              <li>The suggested name has the voice, the model, and the date and time, for example
+                <code>Anna - XTTS v2 - 2026-12-31 07-26.wav</code>.</li>
+              <li>The file is WAV, or MP3 when ffmpeg is installed.</li>
+            </ul>
+          </section>
+
+          <section id="language">
+            <h2>7. Language</h2>
+            <p><strong>Options &gt; Language</strong> switches the app between <strong>English</strong> and
+              <strong>Français</strong>. Menus, buttons, and messages change right away.
+              The choice is kept for the next start.</p>
+            <figure>
+              <img src="img/voiceTabFr.png" alt="The Voice tab in French">
+              <figcaption>The same Voice tab when the app is in French.</figcaption>
+            </figure>
+          </section>
+
+          <section id="files">
+            <h2>8. Where your files are</h2>
+            <p>Saved voices, working files, generated voices, and voice models are in
+              <code>Documents\Voice Cloning Studio</code>.</p>
+            <ul>
+              <li><code>voices</code> holds saved voices, one folder per voice.</li>
+              <li><code>Generated Voices</code> is where Export starts.</li>
+              <li><code>Models</code> holds the voice models, downloaded on first use.</li>
+              <li><code>App Data</code> holds the settings and the log.</li>
+            </ul>
+          </section>
+
+          <section id="privacy">
+            <h2>9. Privacy and licences</h2>
+            <p>Your recordings, saved voices, and generated audio stay on your PC. Nothing is uploaded.</p>
+            <p>The app code is under the MIT License.
+              The XTTS v2 model is licensed for <strong>non-commercial use only</strong>
+              (Coqui Public Model License).
+              F5-TTS is licensed under <strong>CC BY-NC 4.0</strong>, also non-commercial use only.
+              Only clone voices you have permission to use.</p>
+          </section>
+
+          <section id="troubleshooting">
+            <h2>10. Troubleshooting</h2>
+            <ul>
+              <li><strong>Generate stays grey.</strong> Load, record, or choose a voice on the Voice tab first.</li>
+              <li><strong>The first generation is slow.</strong> It downloads the voice model, about 2 GB.</li>
+              <li><strong>Speech is slow.</strong> The download uses the CPU for XTTS v2. On the CPU, each sentence can take longer than on a graphics card.</li>
+              <li><strong>No microphone.</strong> Plug it in, then click <strong>Refresh</strong>.</li>
+              <li><strong>Windows warns about the download.</strong> Choose <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+            </ul>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- -------------------------------------------------------- download -->
+  <section class="band alt" id="download">
+    <div class="wrap">
+      <div class="bandHead">
+        <h2>Download Voice Cloning Studio 0.7.0</h2>
+        <p>Free, no account, no ads. Your recordings stay on your PC.</p>
+      </div>
+
+      <div class="downloadGrid">
+        <div class="downloadCard">
+          <h3>Windows installer</h3>
+          <p><code>VoiceCloningStudioSetup-0.7.0.exe</code>, about 248&nbsp;MB, installs it with a Start menu
+            entry &mdash; no administrator rights needed.</p>
+          <a class="btn btnPrimary" href="https://github.com/Charette-AI-Group/voiceCloningStudio/releases/latest">
+            Download for Windows</a>
+        </div>
+        <div class="downloadCard">
+          <h3>Windows portable</h3>
+          <p><code>VoiceCloningStudio-0.7.0-windows-portable.zip</code>, about 348&nbsp;MB.
+            Unzip it and run <code>VoiceCloningStudio.exe</code>.</p>
+          <a class="btn btnPrimary" href="https://github.com/Charette-AI-Group/voiceCloningStudio/releases/latest">
+            Download portable</a>
+        </div>
+      </div>
+
+      <p>The download uses the processor (CPU) for the built-in XTTS v2 model.
+        Running from source, or using the extra voice models, can use an NVIDIA graphics card.
+        Voice models download on first use into <code>Documents\Voice Cloning Studio\Models</code>.</p>
+
+      <p class="fineprint">Both links open the GitHub release page &mdash; scroll to <strong>Assets</strong>
+        and pick the file you want. The
+        <a href="https://github.com/Charette-AI-Group/voiceCloningStudio">full source code</a> is public, so anyone
+        can check exactly what the app does.</p>
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------------------- donate -->
+  <section class="band" id="donate">
+    <div class="wrap donate">
+      <h2>Support this work</h2>
+      <p>Voice Cloning Studio is free, has no ads, and keeps your recordings on your own
+        machine. That is how a local tool ought to work &mdash; and it is
+        also why tools like it are hard to sustain: there is no data to sell and no subscription to bill, so
+        nothing pays for the work behind them.</p>
+      <p>Small tools take real time to build and, more importantly, to keep alive. Operating systems change,
+        security behaviour shifts underneath them, bugs surface in real use, and features get added because
+        someone asked. A donation, however small, is what makes that continued attention possible &mdash; and
+        it funds the next free tool as well as the upkeep of this one.</p>
+      <p>If Voice Cloning Studio saved you a worry or a wasted hour, please consider chipping in.</p>
+      <div class="btnRow">
+        <a class="btn btnPrimary" href="https://www.paypal.com/donate/?hosted_button_id=FEM4WLD7LHY36"
+          target="_blank" rel="noopener">Donate</a>
+      </div>
+      <p class="fineprint">Secure payment through PayPal &mdash; no account required, any amount appreciated.
+        Thank you for supporting independent, privacy-respecting software.</p>
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------------------- footer -->
+  <footer class="siteFooter">
+    <div class="wrap">
+      <div>&copy; 2026 Charette AI Group &middot; Voice Cloning Studio 0.7.0</div>
+      <div>
+        <a href="https://github.com/Charette-AI-Group/voiceCloningStudio">Source</a> &middot;
+        <a href="https://github.com/Charette-AI-Group/voiceCloningStudio/releases/latest">Releases</a> &middot;
+        <a href="https://charette-ai-group.github.io/web/">More from Charette AI Group</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+
+</html>

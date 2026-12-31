@@ -1,5 +1,7 @@
 # Voice Cloning Studio
 
+**[Voice Cloning Studio website and user manual](https://charette-ai-group.github.io/voiceCloningStudio/)** — the full manual lives on the website, published from `docs/`.
+
 Clone a voice from a short recording and have it read any text aloud, on your own PC.
 Everything runs locally: your recordings, saved voices, and generated audio never leave
 your computer. The built-in voice model is Coqui XTTS v2 (via the `coqui-tts` package), which
