@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable
 from pathlib import Path
 
@@ -82,6 +83,9 @@ class ReferenceVoiceView(ReportingView):
         self.recorder = recorder or RecorderService()
         self.playback = playback or PlaybackService()
         self.tasks = TaskTracker(self)
+        self.clipRevision = 0
+        # All recordings share one working file; keep their writes from overlapping.
+        self.workingCopyLock = threading.Lock()
         self.clip: AudioClip | None = None
         self.sourceLabel = ""
         self.sourceLabelKey: str | None = None
@@ -297,6 +301,7 @@ class ReferenceVoiceView(ReportingView):
         labelKey: str | None = None,
     ) -> None:
         """Show the clip; a clip with no file of its own gets a working copy first."""
+        self.clipRevision += 1
         self.clip = clip
         self.clipIsUnsaved = referencePath is None
         self.isSavingClip = False
@@ -309,11 +314,24 @@ class ReferenceVoiceView(ReportingView):
             return
         # Read now, not when the background task runs, so it cannot change under it.
         target = appConfig.workingReferenceFile
-        self.tasks.start(
-            lambda: audioFileService.saveWav(clip, target),
-            self.publishReference,
-            lambda message: self.reportError(tr("errorPrepareReferenceTitle"), message),
-        )
+        revision = self.clipRevision
+
+        def saveWorkingCopy() -> Path:
+            with self.workingCopyLock:
+                if revision != self.clipRevision:
+                    return target
+                return audioFileService.saveWav(clip, target)
+
+        def publishWorkingCopy(path: object) -> None:
+            # The user may have chosen a saved voice while this copy was being written.
+            if revision == self.clipRevision:
+                self.publishReference(path)
+
+        def reportFailure(message: str) -> None:
+            if revision == self.clipRevision:
+                self.reportError(tr("errorPrepareReferenceTitle"), message)
+
+        self.tasks.start(saveWorkingCopy, publishWorkingCopy, reportFailure)
 
     def publishReference(self, path: object) -> None:
         if self.clip is None or not isinstance(path, Path):
@@ -336,6 +354,7 @@ class ReferenceVoiceView(ReportingView):
             self.clearClip()
 
     def clearClip(self) -> None:
+        self.clipRevision += 1
         self.playback.stop()
         self.endPlayback()
         self.clip = None

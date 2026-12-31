@@ -7,6 +7,7 @@ import threading
 import pytest
 
 from voiceCloningStudio.services import languageService
+from voiceCloningStudio.services.voiceCloning import audioFileService
 from voiceCloningStudio.services.voiceCloning.audioFileService import loadAudio, saveWav
 from voiceCloningStudio.services.voiceCloning.inputLevelService import PeakTracker
 from voiceCloningStudio.services.voiceCloning.voiceProfileService import VoiceProfileService
@@ -105,6 +106,72 @@ def testUsingASavedVoiceDisablesSave(setup, qtbot, toneClip) -> None:
         lambda: tab.referenceView.referencePath == saved.audioPath, timeout=5000
     )
     assert not tab.referenceView.saveButton.isEnabled()
+
+
+@pytest.mark.parametrize("saveFails", [False, True])
+def testLateWorkingCopyDoesNotReplaceASavedVoice(
+    setup, qtbot, toneClip, monkeypatch, saveFails
+) -> None:
+    tab = setup
+    ref = tab.referenceView
+    saved = VoiceProfileService().saveProfile("Anna", toneClip(2.0))
+    tab.profilesView.refreshProfiles(selectId=saved.profileId)
+    release = threading.Event()
+    realSave = audioFileService.saveWav
+
+    def slowSave(clip, path):
+        assert release.wait(5)
+        if saveFails:
+            raise audioFileService.AudioFileError("could not write the working copy")
+        return realSave(clip, path)
+
+    monkeypatch.setattr(audioFileService, "saveWav", slowSave)
+    errors: list[str] = []
+    ref.errorMessage.connect(lambda title, message: errors.append(message))
+    try:
+        record(tab)
+        tab.profilesView.useButton.click()
+        qtbot.waitUntil(lambda: ref.referencePath == saved.audioPath, timeout=5000)
+    finally:
+        release.set()
+    qtbot.waitUntil(lambda: not ref.tasks.isBusy, timeout=5000)
+    qtbot.wait(20)
+
+    assert ref.referencePath == saved.audioPath
+    assert not ref.saveButton.isEnabled()
+    assert errors == []
+
+
+def testOlderRecordingDoesNotOverwriteANewerWorkingCopy(setup, qtbot, toneClip) -> None:
+    tab = setup
+    ref = tab.referenceView
+    started = threading.Event()
+    release = threading.Event()
+    realSave = audioFileService.saveWav
+    first = toneClip(2.0)
+    second = toneClip(3.0)
+
+    def slowSave(clip, path):
+        if clip is first:
+            started.set()
+            assert release.wait(5)
+        return realSave(clip, path)
+
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        monkeypatch.setattr(audioFileService, "saveWav", slowSave)
+        try:
+            ref.setClip(first, "First", None)
+            assert started.wait(5)
+            ref.setClip(second, "Second", None)
+            qtbot.wait(100)
+        finally:
+            release.set()
+        qtbot.waitUntil(lambda: not ref.tasks.isBusy, timeout=5000)
+        qtbot.wait(20)
+
+    assert ref.clip is second
+    assert ref.referencePath is not None
+    assert loadAudio(ref.referencePath).durationSeconds == pytest.approx(3.0, abs=0.01)
 
 
 def testRecordingDisablesSaveOfAnUnsavedClipUntilItEnds(setup) -> None:
