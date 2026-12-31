@@ -55,6 +55,7 @@ class WorkerEngine:
         return appConfig.engineLogsDir / f"{self.engineId}-worker.log"
 
     def start(self) -> None:
+        engineCatalog.syncWorkerScripts(self.engineId)
         appConfig.engineLogsDir.mkdir(parents=True, exist_ok=True)
         environment = modelCacheService.workerEnvironment(dict(
             os.environ, PYTHONUNBUFFERED="1",

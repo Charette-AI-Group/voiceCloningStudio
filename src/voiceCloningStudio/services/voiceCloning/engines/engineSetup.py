@@ -56,10 +56,13 @@ def logPath(engineId: str) -> Path:
 
 
 def findUv() -> str:
-    """uv comes with the app's own environment (see pyproject.toml)."""
-    beside = Path(sys.executable).parent / "uv.exe"
-    if beside.is_file():
-        return str(beside)
+    """uv comes with the app's own environment (see pyproject.toml) or frozen bundle."""
+    for candidate in (
+        Path(sys.executable).parent / "uv.exe",
+        appConfig.bundleDir / "uv.exe",
+    ):
+        if candidate.is_file():
+            return str(candidate)
     found = shutil.which("uv")
     if found is None:
         raise SetupError(tr("setupNoUv"))
@@ -91,6 +94,7 @@ def setupEnvironment() -> dict[str, str]:
 
 def runSetup(engineId: str, callbacks: SetupCallbacks, runner: Runner | None = None) -> None:
     """Run every step; on success the engine counts as installed."""
+    engineCatalog.syncWorkerScripts(engineId)
     steps = engineCatalog.setupSteps(engineId)
     run = runner or Runner(engineId, callbacks)
     marker = engineCatalog.installedMarker(engineId)

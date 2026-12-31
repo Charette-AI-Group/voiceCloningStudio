@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 from types import ModuleType
 
@@ -50,6 +51,24 @@ def venvPython(engineId: str) -> Path:
 
 def workerScript(engineId: str) -> Path:
     return engineDir(engineId) / "worker.py"
+
+
+def syncWorkerScripts(engineId: str) -> None:
+    """Copy bundled worker scripts into enginesDir when running from a frozen build."""
+    sourceRoot = appConfig.bundledEnginesDir
+    if not sourceRoot.is_dir() or sourceRoot.resolve() == appConfig.enginesDir.resolve():
+        return
+    pairs = [
+        (sourceRoot / "common" / "workerProtocol.py",
+         appConfig.enginesDir / "common" / "workerProtocol.py"),
+        (sourceRoot / engineId / "worker.py", workerScript(engineId)),
+    ]
+    for source, target in pairs:
+        if not source.is_file():
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if not target.is_file() or target.read_bytes() != source.read_bytes():
+            shutil.copy2(source, target)
 
 
 def installedMarker(engineId: str) -> Path:

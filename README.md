@@ -16,7 +16,26 @@ Quebec French model; the other models speak it as French.
 > to use, such as your own. The app will not generate until you tick
 > **I Have Permission To Clone This Voice**.
 
-## One-time setup
+## Download and install (Windows)
+
+Ready-to-run Windows downloads are on the
+[Releases page](https://github.com/Charette-AI-Group/voiceCloningStudio/releases):
+
+- **`VoiceCloningStudioSetup-<version>.exe`** — per-user Windows installer (no
+  administrator rights required, adds a Start menu entry and optional desktop shortcut).
+- **`VoiceCloningStudio-<version>-windows-portable.zip`** — portable folder bundle;
+  unzip anywhere and run `VoiceCloningStudio.exe`.
+
+Both standalone downloads bundle CPU PyTorch with Coqui XTTS v2 so they work on any
+Windows PC and stay well under GitHub's release size limit. Voice models are downloaded on
+first use into `Documents\Voice Cloning Studio\Models`. Extra voice models (Chatterbox
+Multilingual, F5-TTS, Zonos, OpenVoice V2) can be installed later from the **Generate** tab
+and are stored in `%LOCALAPPDATA%\Voice Cloning Studio\engines` (not in Program Files).
+
+If you have an NVIDIA graphics card and want GPU-accelerated XTTS v2, run from source
+using **`setupEnv.cmd`** below.
+
+## One-time setup (from source)
 
 You need Python 3.14 (the default `py` launcher version) and, for MP3 files, ffmpeg on
 your PATH. An NVIDIA graphics card makes generation much faster; without one the app uses
@@ -192,6 +211,16 @@ under `interface/language`), announces changes with `notifier.languageChanged`, 
 text with `tr(key)`. Every English/French string lives in `services/stringTable.py`; views
 fill their text in a `retranslate()` method. Qt's own French translation covers standard
 buttons such as OK and Cancel.
+
+## License
+
+The Voice Cloning Studio application code is released under the **MIT License** (see
+[`LICENSE`](LICENSE)).
+
+The voice cloning models downloaded on demand carry their own licenses — in particular,
+Coqui XTTS v2 is licensed under the **Coqui Public Model License** (non-commercial use
+only) and F5-TTS is licensed under **CC BY-NC 4.0** (non-commercial use only). See the
+**Extra voice models** table above for each model's license.
 
 See `AGENTS.md` for architecture and naming conventions (for you and AI agents).
 

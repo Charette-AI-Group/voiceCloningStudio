@@ -29,7 +29,13 @@ donateTextColour = "#1f1e1b"
 donatePressedColour = "#d9991f"
 
 projectRoot = Path(__file__).resolve().parents[2]
-resourcesDir = Path(__file__).resolve().parent / "resources"
+if getattr(sys, "frozen", False):
+    # A PyInstaller build unpacks its bundled files into sys._MEIPASS.
+    bundleDir = Path(getattr(sys, "_MEIPASS", projectRoot))
+    resourcesDir = bundleDir / "resources"
+else:
+    bundleDir = projectRoot
+    resourcesDir = Path(__file__).resolve().parent / "resources"
 # The app icon; both files are produced by tools/makeIcon.py (macOS has no use for .ico).
 iconFile = resourcesDir / (
     "voiceCloningStudio.png" if sys.platform == "darwin" else "voiceCloningStudio.ico"
@@ -37,7 +43,7 @@ iconFile = resourcesDir / (
 
 # Help > User Manual. The copy in the checkout is what a new app has, and it is
 # enough: the menu item works from the first run rather than being a promise.
-manualPath = projectRoot / "docs" / "manual" / "README.md"
+manualPath = bundleDir / "docs" / "manual" / "README.md"
 # Publishing is opt-in. Set this once the manual is pushed somewhere that
 # renders markdown - GitHub shows screenshots that a local .md opened in an
 # editor does not - and the published copy becomes the preferred one, with the
@@ -87,7 +93,11 @@ def documentsDir() -> Path:
 
 # Voice cloning work folders: Documents/Voice Cloning Studio, with a Models
 # subfolder for the voice models (the Hugging Face cache). Created on first start.
-studioDir = documentsDir() / appName
+studioDir = (
+    Path(os.environ["VCS_STUDIO_DIR"])
+    if os.environ.get("VCS_STUDIO_DIR")
+    else documentsDir() / appName
+)
 # Files only the app itself uses: its settings and its log.
 appDataDir = studioDir / "App Data"
 settingsFile = appDataDir / "settings.ini"
@@ -131,7 +141,13 @@ speedMaximum = 2.0
 
 # Extra voice models (Generate tab > Model). Each one lives in engines/<name>/
 # with its own Python environment, so their packages never clash with the app's.
-enginesDir = projectRoot / "engines"
+bundledEnginesDir = bundleDir / "engines"
+if getattr(sys, "frozen", False):
+    # Keep extra-model Python environments in a user-writable local folder
+    # rather than next to the installed exe or inside OneDrive-synced Documents.
+    enginesDir = Path(os.environ.get("LOCALAPPDATA", str(studioDir))) / appName / "engines"
+else:
+    enginesDir = projectRoot / "engines"
 engineDownloadsDir = enginesDir / "downloads"
 engineLogsDir = enginesDir / "logs"
 # uv keeps its package cache here, on the same drive as the environments, so
