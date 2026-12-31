@@ -123,7 +123,8 @@ The **Model** list on the Generate tab chooses which voice model speaks the text
 
 XTTS v2 is always available. The others are optional: choose one and click **Install...**.
 The install creates `engines\<model>\.venv` with the Python 3.12 already on the PC and
-PyTorch 2.6 for CUDA 12.4, so the app's own environment (Python 3.14) is never touched.
+PyTorch 2.6 (CPU build ~210 MB on PCs without GPU support, or CUDA 12.4 ~2.5 GB once GPU
+support is active), so the app's own environment (Python 3.14) is never touched.
 Each model then runs in its own process. Downloads resume after a dropped connection, and
 `setupEngine.cmd chatterbox` (or `f5tts`, `zonos`, `openvoice`) does the same install from a
 terminal. The model files go to the Hugging Face cache; once installed, models run offline.

@@ -11,6 +11,7 @@ from voiceCloningStudio.models.voiceModels import EngineInfo, SetupStep
 from voiceCloningStudio.services import settingsService
 from voiceCloningStudio.services.voiceCloning.engines import (
     chatterboxSpec,
+    commonSteps,
     f5ttsSpec,
     openvoiceSpec,
     xttsSpec,
@@ -93,3 +94,14 @@ def loadSelectedEngine() -> str:
 
 def saveSelectedEngine(engineId: str) -> None:
     settingsService.writeValue(engineKey, engineId)
+
+
+def estimatedInstallSizeGb(engineId: str, useGpu: bool | None = None) -> float:
+    """Approximate install size, smaller on CPU-only PCs where PyTorch is ~210 MB."""
+    info = findEngine(engineId)
+    if not info.external or info.installSizeGb <= 0:
+        return info.installSizeGb
+    gpu = commonSteps.shouldUseGpuTorch() if useGpu is None else useGpu
+    if gpu:
+        return info.installSizeGb
+    return round(max(info.installSizeGb - commonSteps.cpuSizeReductionGb, 0.5), 1)

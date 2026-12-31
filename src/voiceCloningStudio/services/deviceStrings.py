@@ -29,13 +29,16 @@ deviceStrings: dict[str, tuple[str, str]] = {
         "To use it for voice cloning, the app will download PyTorch with CUDA GPU support "
         "and the XTTS v2 worker packages (about {size} GB) into:\n"
         "{path}\n\n"
-        "This download is only needed once.\n\n"
+        "This one download enables GPU acceleration for XTTS v2 and all extra voice models "
+        "(including any you already installed). It is only needed once.\n\n"
         "Download and install GPU support now?",
         "Une carte graphique NVIDIA compatible a été trouvée ({gpus}).\n\n"
         "Pour l'utiliser pour le clonage de voix, l'application va télécharger PyTorch avec "
         "le support GPU CUDA et les paquets du module XTTS v2 (environ {size} Go) dans :\n"
         "{path}\n\n"
-        "Ce téléchargement n'est nécessaire qu'une seule fois.\n\n"
+        "Ce seul téléchargement active le GPU pour XTTS v2 et tous les modèles de voix "
+        "supplémentaires (y compris ceux déjà installés). "
+        "Il n'est nécessaire qu'une seule fois.\n\n"
         "Télécharger et installer le support GPU maintenant ?",
     ),
     "gpuSupportStarted": (

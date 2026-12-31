@@ -131,10 +131,11 @@ class ModelPickerView(ReportingView):
         self.engineChanged.emit(info.engineId)
 
     def askInstall(self, info: EngineInfo) -> bool:
+        sizeGb = engineCatalog.estimatedInstallSizeGb(info.engineId)
         answer = QMessageBox.question(
             self,
             tr("installTitle", name=info.displayName),
-            tr("installQuestion", name=info.displayName, size=f"{info.installSizeGb:g}"),
+            tr("installQuestion", name=info.displayName, size=f"{sizeGb:g}"),
         )
         return answer == QMessageBox.StandardButton.Yes
 

@@ -82,12 +82,12 @@ def isInstalled() -> bool:
 def setupSteps() -> tuple[SetupStep, ...]:
     """Python 3.12 + CUDA 12.4 PyTorch (shared wheels) + Coqui XTTS v2 packages."""
     return (
-        *commonSteps.baseSteps(),
+        *commonSteps.baseSteps(useGpu=True),
         SetupStep(
             "setupStepPackages",
             "pip",
             (
-                *commonSteps.torchRequirements(),
+                *commonSteps.torchRequirements(useGpu=True),
                 "coqui-tts>=0.28,<0.29",
                 "transformers>=4.57,<5",
                 "six>=1.16",
@@ -98,18 +98,39 @@ def setupSteps() -> tuple[SetupStep, ...]:
     )
 
 
-def installGpuSupport(callbacks: SetupCallbacks, runner: Runner | None = None) -> None:
-    """Download and install CUDA PyTorch + XTTS v2 into engines/xttsGpu/."""
+def installedExtraEngines() -> tuple[str, ...]:
+    """Extra voice models already installed on disk that can be upgraded to CUDA PyTorch."""
+    return tuple(
+        info.engineId
+        for info in engineCatalog.catalog
+        if info.external and engineCatalog.isInstalled(info.engineId)
+    )
+
+
+def installGpuSupport(
+    callbacks: SetupCallbacks,
+    runner: Runner | None = None,
+    upgradeRunnerFactory: Callable[[str, SetupCallbacks], Runner] = Runner,
+) -> None:
+    """Download CUDA PyTorch once, set up engines/xttsGpu, and upgrade installed extra models."""
     engineCatalog.syncWorkerScripts(gpuSupportEngineId)
     steps = setupSteps()
+    extras = installedExtraEngines()
+    totalSteps = len(steps) + len(extras)
     run = runner or Runner(gpuSupportEngineId, callbacks)
     marker = installedMarker()
     marker.unlink(missing_ok=True)
     for index, step in enumerate(steps, start=1):
         if callbacks.isCancelled():
             raise SetupCancelled()
-        callbacks.onStep(index, len(steps), step.labelKey)
+        callbacks.onStep(index, totalSteps, step.labelKey)
         run.runStep(step)
+    gpuRequirements = commonSteps.torchRequirements(useGpu=True)
+    for offset, extraId in enumerate(extras, start=1):
+        if callbacks.isCancelled():
+            raise SetupCancelled()
+        callbacks.onStep(len(steps) + offset, totalSteps, "setupStepUpgradeEngine")
+        upgradeRunnerFactory(extraId, callbacks).pipInstall(gpuRequirements)
     marker.parent.mkdir(parents=True, exist_ok=True)
     marker.write_text(time.strftime("%Y-%m-%d %H:%M:%S"), encoding="utf-8")
 

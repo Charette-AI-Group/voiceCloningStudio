@@ -121,8 +121,10 @@ default web browser.
 
 The **Device** list at the top right of the Voice tab chooses where voice cloning runs:
 **CPU** is always first, followed by any usable NVIDIA graphics card (for example,
-**GPU 0 - NVIDIA TITAN RTX**). On a fresh standalone install on a PC with a compatible NVIDIA
-card, the second item lets you download GPU support (PyTorch with CUDA, about 2.7 GB, once).
+**GPU 0 - NVIDIA TITAN RTX**). On a PC without an NVIDIA graphics card, only **CPU** is listed and all voice models download
+the smaller CPU version of PyTorch (about 210 MB, once). On a PC with a compatible NVIDIA
+card, the second item lets you download GPU support (about 2.7 GB, once) so XTTS v2 and all
+extra voice models — including any already installed — use your graphics card.
 The right side of the status bar shows the active device. On the CPU each sentence can take
 15 to 60 seconds; on a graphics card, a few seconds.
 

@@ -174,9 +174,10 @@
             <p>The first time, Windows may show a SmartScreen notice because the files are not code-signed:
               choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
             <p>The download starts on the processor (CPU) so it stays small and works on any PC.
-              If your PC has a compatible NVIDIA graphics card, the <strong>Device</strong> menu at the
-              top right of the Voice tab lets you download GPU support (about 2.7 GB, once) to run
-              XTTS v2 on your graphics card.</p>
+              Without an NVIDIA graphics card, all voice models run on CPU with a small PyTorch download
+              (about 210 MB, shared by all models). With a compatible NVIDIA card, one optional download
+              from the <strong>Device</strong> menu on the Voice tab (about 2.7 GB, once) lets XTTS v2
+              and all extra voice models use your graphics card.</p>
             <p>Voice models are not inside the download. They download the first time you use them.</p>
           </section>
 
@@ -332,8 +333,9 @@
       </div>
 
       <p>The download starts on the processor (CPU) so it stays small and works on any PC.
-        On a PC with a compatible NVIDIA graphics card, you can download GPU support (about 2.7 GB,
-        once) from the <strong>Device</strong> menu on the Voice tab.
+        Without a GPU, all models run on CPU with a small shared PyTorch download (about 210 MB).
+        With a compatible NVIDIA graphics card, one optional download from the <strong>Device</strong>
+        menu on the Voice tab (about 2.7 GB, once) enables GPU support for XTTS v2 and all extra models.
         Voice models download on first use into <code>Documents\Voice Cloning Studio\Models</code>.</p>
 
       <p class="fineprint">Both links open the GitHub release page &mdash; scroll to <strong>Assets</strong>

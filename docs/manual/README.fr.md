@@ -126,9 +126,11 @@ dans votre navigateur Web par défaut.
 
 La liste **Appareil** en haut à droite de l'onglet Voix choisit où tourne le clonage de voix :
 **CPU** est toujours en premier, suivi de chaque carte graphique NVIDIA utilisable (par exemple,
-**GPU 0 - NVIDIA TITAN RTX**). Sur une nouvelle installation autonome sur un PC doté d'une carte
-NVIDIA compatible, le deuxième choix permet de télécharger le support GPU (PyTorch avec CUDA,
-environ 2,7 Go, une seule fois). La droite de la barre d'état indique l'appareil actif. Sur le
+**GPU 0 - NVIDIA TITAN RTX**). Sur un PC sans carte graphique NVIDIA, seul **CPU** apparaît et tous les modèles de voix
+téléchargent la petite version CPU de PyTorch (environ 210 Mo, une seule fois). Sur un PC doté
+d'une carte NVIDIA compatible, le deuxième choix permet de télécharger le support GPU (environ
+2,7 Go, une seule fois) pour que XTTS v2 et tous les modèles supplémentaires — y compris ceux
+déjà installés — utilisent la carte graphique. La droite de la barre d'état indique l'appareil actif. Sur le
 processeur, chaque phrase peut prendre de 15 à 60 secondes ; sur une carte graphique, quelques
 secondes.
 
