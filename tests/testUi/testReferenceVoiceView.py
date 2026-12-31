@@ -139,6 +139,8 @@ def testRecordWaitsForAMicrophone(qtbot, fakePlayback, fakeSoundDevice) -> None:
 
     with qtbot.waitSignal(view.statusMessage, timeout=5000) as blocker:
         pass
+    qtbot.waitUntil(lambda: not view.microphonePicker.isScanning, timeout=5000)
+    view.shutdown()
 
     assert "No microphone found" in blocker.args[0]
     assert not view.recordButton.isEnabled()

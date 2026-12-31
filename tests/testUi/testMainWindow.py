@@ -185,16 +185,20 @@ def testPositionAndSizeAreRestoredOnNextLaunch(qtbot) -> None:
     first = MainWindow()
     qtbot.addWidget(first)
     first.show()
-    first.setGeometry(140, 120, 640, 480)
+    qtbot.waitExposed(first)
+    first.setGeometry(80, 60, 760, 560)
+    qtbot.wait(50)
     expected = first.geometry()
+    expectedPos = first.pos()
     first.close()
 
     reopened = MainWindow()
     qtbot.addWidget(reopened)
     reopened.show()
+    qtbot.waitExposed(reopened)
 
     assert reopened.size() == expected.size()
-    assert reopened.pos() == first.pos()
+    assert reopened.pos() == expectedPos
 
 
 def testFileMenuDrivesTheVoiceFeatures(qtbot, monkeypatch, referenceWav, toneClip) -> None:
