@@ -233,6 +233,7 @@ def testReferencePlaybackReplacesTheSavedVoiceStatus(
     ref = tab.referenceView
     preview = tab.profilesView.previewView
     ref.setClip(toneClip(2.0), "Clip", None)
+    qtbot.waitUntil(lambda: not ref.tasks.isBusy, timeout=5000)
     tab.profilesView.service.saveProfile("Bella", toneClip(3.0))
     tab.profilesView.refreshProfiles()
     tab.profilesView.profileList.setCurrentRow(0)
