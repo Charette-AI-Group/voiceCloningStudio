@@ -122,7 +122,7 @@ excludedModules = [
     "PySide6.QtSensors", "PySide6.QtDesigner", "PySide6.QtHelp",
     "PySide6.QtUiTools", "PySide6.QtSvgWidgets",
     "PyQt5", "PyQt6", "PySide2",
-    "tkinter", "unittest", "doctest",
+    "tkinter",
     "matplotlib", "tensorboard", "IPython", "jupyter", "pytest",
 ]
 
