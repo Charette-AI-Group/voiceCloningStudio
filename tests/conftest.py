@@ -12,7 +12,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
 from voiceCloningStudio import appConfig
-from voiceCloningStudio.models.voiceModels import AudioClip, DeviceInfo
+from voiceCloningStudio.models.voiceModels import AudioClip, DeviceInfo, DeviceInventory
 from voiceCloningStudio.services import languageService
 from voiceCloningStudio.services.voiceCloning import deviceService, microphoneService
 
@@ -81,6 +81,11 @@ def isolatedVoiceData(tmp_path, monkeypatch):
 def fakeDeviceCheck(monkeypatch):
     """The real check imports torch, which takes seconds; windows under test get a CPU."""
     monkeypatch.setattr(deviceService, "detectDevice", lambda: DeviceInfo("cpu", "Test"))
+    monkeypatch.setattr(
+        deviceService,
+        "detectDevices",
+        lambda: DeviceInventory(devices=(DeviceInfo("cpu", "Test"),)),
+    )
 
 
 def inputDevice(name: str, hostApi: int, inputs: int = 2) -> dict:

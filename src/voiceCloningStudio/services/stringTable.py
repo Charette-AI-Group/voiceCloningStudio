@@ -8,6 +8,7 @@ so a missing translation is obvious in review.
 
 from __future__ import annotations
 
+from voiceCloningStudio.services.deviceStrings import deviceStrings
 from voiceCloningStudio.services.microphoneLevelStrings import microphoneLevelStrings
 from voiceCloningStudio.services.savedVoiceStrings import savedVoiceStrings
 from voiceCloningStudio.services.startupStrings import startupStrings
@@ -44,7 +45,7 @@ strings: dict[str, tuple[str, str]] = {
     "statusReady": ("Ready", "Prêt"),
     "deviceChecking": ("Device: Checking...", "Processeur : vérification..."),
     "deviceLabel": ("Device: {device}", "Processeur : {device}"),
-    "deviceGpu": ("GPU - {name}", "GPU - {name}"),
+    "deviceGpu": ("GPU {index} - {name}", "GPU {index} - {name}"),
     "deviceCpu": ("CPU", "CPU"),
     "deviceCpuNamed": ("CPU ({name})", "CPU ({name})"),
     "deviceCpuNoTorch": ("CPU (PyTorch Not Installed)", "CPU (PyTorch non installé)"),
@@ -533,3 +534,4 @@ strings["engineXttsLicense"] = strings["licenseNote"]
 strings.update(microphoneLevelStrings)
 strings.update(startupStrings)
 strings.update(savedVoiceStrings)
+strings.update(deviceStrings)

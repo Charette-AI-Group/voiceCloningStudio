@@ -10,6 +10,7 @@ import datetime
 import time
 from pathlib import Path
 
+from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -56,6 +57,8 @@ from voiceCloningStudio.ui.widgets.reportingView import ReportingView
 
 class GenerateView(ReportingView):
     """Speaks the script in the chosen voice on a background worker."""
+
+    generatingChanged = Signal(bool)
 
     def __init__(
         self,
@@ -337,6 +340,7 @@ class GenerateView(ReportingView):
         worker.cancelled.connect(lambda: self.reportStatus(tr("generationCancelled")))
         worker.finished.connect(self.onWorkerFinished)
         self.worker = worker
+        self.generatingChanged.emit(True)
         self.playback.stop()
         self.progressBar.setRange(0, 1)
         self.progressBar.setValue(0)
@@ -364,6 +368,7 @@ class GenerateView(ReportingView):
         if self.worker is not None:
             self.worker.deleteLater()
             self.worker = None
+        self.generatingChanged.emit(False)
         self.updateControls()
 
     def onCancelClicked(self) -> None:

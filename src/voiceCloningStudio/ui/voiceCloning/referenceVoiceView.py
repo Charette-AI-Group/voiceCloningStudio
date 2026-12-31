@@ -37,6 +37,7 @@ from voiceCloningStudio.services.voiceCloning.recorderService import (
     RecorderService,
     RecordingError,
 )
+from voiceCloningStudio.ui.voiceCloning.devicePickerView import DevicePickerView
 from voiceCloningStudio.ui.voiceCloning.microphoneLevelView import MicrophoneLevelView
 from voiceCloningStudio.ui.voiceCloning.microphonePickerView import MicrophonePickerView
 from voiceCloningStudio.ui.voiceCloning.readAloudView import ReadAloudView
@@ -126,6 +127,9 @@ class ReferenceVoiceView(ReportingView):
         self.clipInfoLabel.hide()
         self.hintLabel = HintLabel()
         self.hintLabel.setObjectName("hintLabel")
+        self.devicePicker = DevicePickerView()
+        self.devicePicker.statusMessage.connect(self.statusMessage)
+        self.devicePicker.errorMessage.connect(self.errorMessage)
 
         buttons = QHBoxLayout()
         self.clipButtons = buttons
@@ -139,9 +143,14 @@ class ReferenceVoiceView(ReportingView):
         groupLayout.addWidget(self.levelView)
         groupLayout.addWidget(self.readAloudView, 1)
         groupLayout.addLayout(buttons)
+        topRow = QHBoxLayout()
+        topRow.setContentsMargins(0, 0, 0, 0)
+        topRow.addWidget(self.hintLabel, 1)
+        topRow.addWidget(self.devicePicker)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(self.hintLabel)
+        layout.addLayout(topRow)
+        layout.addWidget(self.devicePicker.installPanel)
         layout.addWidget(self.group, 1)
 
     def attachSaveButton(self, button: QPushButton) -> None:

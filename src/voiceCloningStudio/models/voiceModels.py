@@ -76,10 +76,45 @@ class DeviceInfo:
     label: str = ""
     # Why a CPU is used despite a card: "", "noTorch" or "unsupported".
     reason: str = ""
+    # CUDA device index (0, 1, ...) when kind == "cuda".
+    index: int = 0
+    # True when XTTS v2 runs in the separate CUDA worker venv (frozen CPU-only app).
+    useGpuWorker: bool = False
 
     @property
     def isGpu(self) -> bool:
         return self.kind == "cuda"
+
+    @property
+    def torchDevice(self) -> str:
+        """Device string for PyTorch: 'cpu', 'cuda:0', 'cuda:1', ..."""
+        return f"cuda:{self.index}" if self.isGpu else "cpu"
+
+    @property
+    def deviceId(self) -> str:
+        """Stable key saved in settings.ini and combo box item data."""
+        return self.torchDevice
+
+
+@dataclass(frozen=True)
+class HardwareGpu:
+    """An NVIDIA graphics card found outside PyTorch (for example via nvidia-smi)."""
+
+    index: int
+    name: str
+    driverVersion: str = ""
+
+
+@dataclass(frozen=True)
+class DeviceInventory:
+    """All cloning devices available right now, plus whether GPU support can be downloaded."""
+
+    # Always starts with CPU, followed by each usable GPU.
+    devices: tuple[DeviceInfo, ...] = (DeviceInfo("cpu"),)
+    # True when torch is CPU-only, GPU support is not installed, and a compatible GPU was found.
+    gpuSupportNeeded: bool = False
+    detectedGpuNames: tuple[str, ...] = ()
+    gpuSupportSizeGb: float = 2.7
 
 
 

@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
 )
 
 from voiceCloningStudio import appConfig
-from voiceCloningStudio.models.voiceModels import DeviceInfo
+from voiceCloningStudio.models.voiceModels import DeviceInfo, DeviceInventory
 from voiceCloningStudio.services import languageService, themeService, windowStateService
 from voiceCloningStudio.services.backgroundTask import TaskTracker
 from voiceCloningStudio.services.languageService import tr
@@ -113,6 +113,8 @@ class MainWindow(QMainWindow):
         referenceView.audioFileLoaded.connect(self.onAudioFileLoaded)
         referenceView.recordingChanged.connect(self.onRecordingChanged)
         referenceView.clipAvailabilityChanged.connect(self.onClipAvailabilityChanged)
+        self.voiceTab.devicePicker.deviceChanged.connect(self.onDeviceSelected)
+        self.generateView.generatingChanged.connect(self.voiceTab.devicePicker.setGenerating)
         self.updateGenerateTab()
         self.setCentralWidget(self.tabs)
 
@@ -145,10 +147,15 @@ class MainWindow(QMainWindow):
     def startDeviceCheck(self) -> None:
         """Importing torch takes seconds, so the check runs off this thread."""
         self.tasks.start(
-            deviceService.detectDevice, self.onDeviceDetected, self.onDeviceCheckFailed
+            deviceService.detectDevices, self.onDevicesDetected, self.onDeviceCheckFailed
         )
 
-    def onDeviceDetected(self, device: object) -> None:
+    def onDevicesDetected(self, inventory: object) -> None:
+        if not isinstance(inventory, DeviceInventory):
+            return
+        self.voiceTab.devicePicker.setInventory(inventory)
+
+    def onDeviceSelected(self, device: object) -> None:
         if not isinstance(device, DeviceInfo):
             return
         self.device = device
@@ -163,7 +170,7 @@ class MainWindow(QMainWindow):
             self.deviceLabel.setText(tr("deviceLabel", device=described))
 
     def onDeviceCheckFailed(self, message: str) -> None:
-        self.onDeviceDetected(DeviceInfo("cpu"))
+        self.onDevicesDetected(DeviceInventory(devices=(DeviceInfo("cpu"),)))
         self.showError(tr("deviceCheckFailedTitle"), tr("deviceCheckFailed", detail=message))
 
     def restoreWindow(self) -> None:

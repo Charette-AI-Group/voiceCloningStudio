@@ -119,8 +119,12 @@ default web browser.
 
 ## Status bar and errors
 
-The right side of the status bar shows where the model runs: **GPU - (card name)** or
-**CPU**. On the CPU each sentence can take 15 to 60 seconds; on a graphics card, a few seconds.
+The **Device** list at the top right of the Voice tab chooses where voice cloning runs:
+**CPU** is always first, followed by any usable NVIDIA graphics card (for example,
+**GPU 0 - NVIDIA TITAN RTX**). On a fresh standalone install on a PC with a compatible NVIDIA
+card, the second item lets you download GPU support (PyTorch with CUDA, about 2.7 GB, once).
+The right side of the status bar shows the active device. On the CPU each sentence can take
+15 to 60 seconds; on a graphics card, a few seconds.
 
 Problems (a file that cannot be read, a missing microphone, a failed download) open a dialog
 that explains what happened and what to try.

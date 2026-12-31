@@ -111,7 +111,7 @@ def testLoadsPreparesAndSpeaksThroughTheWorker(installed, referenceWav) -> None:
     assert process.command[0].endswith("python.exe")
     assert process.command[-1].endswith("worker.py")
     assert [r["command"] for r in process.requests] == ["load", "prepare", "speak"]
-    assert process.requests[0]["device"] == "cuda"
+    assert process.requests[0]["device"] == "cuda:0"
     assert process.requests[2]["language"] == "fr" and process.requests[2]["speed"] == 1.1
     assert engine.isLoaded and engine.sampleRate == 16000
     assert len(samples) == 48

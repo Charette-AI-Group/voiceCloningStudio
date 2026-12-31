@@ -34,6 +34,7 @@ datas = [
     ("engines/chatterbox/worker.py", "engines/chatterbox"),
     ("engines/f5tts/worker.py", "engines/f5tts"),
     ("engines/openvoice/worker.py", "engines/openvoice"),
+    ("engines/xttsGpu/worker.py", "engines/xttsGpu"),
     ("engines/zonos/worker.py", "engines/zonos"),
 ]
 

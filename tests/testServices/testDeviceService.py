@@ -15,6 +15,7 @@ realDetectDevice = deviceService.detectDevice
 def fakeTorch(available: bool, capability=(7, 5), archs=("sm_75", "sm_86")) -> SimpleNamespace:
     cuda = SimpleNamespace(
         is_available=lambda: available,
+        device_count=lambda: 1 if available else 0,
         get_device_name=lambda index: "NVIDIA TITAN RTX",
         get_device_capability=lambda index: capability,
         get_arch_list=lambda: list(archs),
@@ -28,7 +29,7 @@ def testUsesTheGraphicsCardWhenAvailable(monkeypatch) -> None:
     device = realDetectDevice()
 
     assert device.isGpu
-    assert deviceService.describeDevice(device) == "GPU - NVIDIA TITAN RTX"
+    assert deviceService.describeDevice(device) == "GPU 0 - NVIDIA TITAN RTX"
 
 
 def testFallsBackToTheCpu(monkeypatch) -> None:

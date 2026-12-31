@@ -77,6 +77,8 @@ def installedMarker(engineId: str) -> Path:
 
 
 def isInstalled(engineId: str) -> bool:
+    if engineId == "xttsGpu":
+        return installedMarker(engineId).is_file() and venvPython(engineId).is_file()
     if not findEngine(engineId).external:
         return True
     return installedMarker(engineId).is_file() and venvPython(engineId).is_file()

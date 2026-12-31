@@ -85,22 +85,32 @@ class SynthesisService:
             self.engines[engineCatalog.defaultEngineId] = engine
         self.engineFactory = engineFactory
         self.engineId = engineCatalog.defaultEngineId
+        self.activeEngineKey = engineCatalog.defaultEngineId
+        self.loadedDevice = ""
         self.isModelDownloaded = isModelDownloaded
         self.pauseSeconds = pauseSeconds
 
     @property
     def engine(self) -> SpeechEngine:
-        return self.engineFor(self.engineId)
+        return self.engineFor(self.activeEngineKey)
 
     def engineFor(self, engineId: str) -> SpeechEngine:
         if engineId not in self.engines:
             self.engines[engineId] = self.engineFactory(engineId)
         return self.engines[engineId]
 
-    def useEngine(self, engineId: str) -> SpeechEngine:
-        if engineId != self.engineId:
+    def engineKeyFor(self, engineId: str, device: DeviceInfo) -> str:
+        if engineId == engineCatalog.defaultEngineId and device.useGpuWorker:
+            return "xttsGpu"
+        return engineId
+
+    def useEngine(self, engineId: str, device: DeviceInfo | None = None) -> SpeechEngine:
+        key = self.engineKeyFor(engineId, device) if device is not None else engineId
+        if key != self.activeEngineKey:
             self.unloadAll()
-            self.engineId = engineId
+            self.activeEngineKey = key
+            self.loadedDevice = ""
+        self.engineId = engineId
         return self.engine
 
     def unloadAll(self) -> None:
@@ -132,7 +142,7 @@ class SynthesisService:
             raise ValueError(tr("errorEmptyScript"))
         if not request.referencePath.is_file():
             raise FileNotFoundError(tr("errorMissingReference", path=request.referencePath))
-        self.useEngine(request.engineId)
+        self.useEngine(request.engineId, device)
         self.ensureLoaded(device, callbacks)
         self.checkCancelled(callbacks)
         callbacks.onStatus(tr("statusAnalyzingVoice"))
@@ -148,8 +158,11 @@ class SynthesisService:
         engine = self.engine
         if isinstance(engine, WorkerEngine):
             engine.statusListener = callbacks.onStatus
-        if engine.isLoaded:
+        if engine.isLoaded and self.loadedDevice == device.torchDevice:
             return
+        if engine.isLoaded:
+            self.unloadAll()
+            self.loadedDevice = ""
         name = engineCatalog.findEngine(self.engineId).displayName
         if self.engineId != engineCatalog.defaultEngineId:
             callbacks.onStatus(tr("statusStartingEngine", name=name, device=describeDevice(device)))
@@ -158,6 +171,7 @@ class SynthesisService:
         else:
             callbacks.onStatus(tr("statusDownloadingModel"))
         engine.load(device)
+        self.loadedDevice = device.torchDevice
 
     def modelLanguage(self, request: SynthesisRequest) -> str:
         """Quebec French goes to F5-TTS as it is; other models are asked for French."""

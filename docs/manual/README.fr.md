@@ -124,9 +124,13 @@ dans votre navigateur Web par défaut.
 
 ## Barre d'état et erreurs
 
-La droite de la barre d'état indique où tourne le modèle : **GPU - (nom de la carte)** ou
-**CPU**. Sur le processeur, chaque phrase peut prendre de 15 à 60 secondes ; sur une carte
-graphique, quelques secondes.
+La liste **Appareil** en haut à droite de l'onglet Voix choisit où tourne le clonage de voix :
+**CPU** est toujours en premier, suivi de chaque carte graphique NVIDIA utilisable (par exemple,
+**GPU 0 - NVIDIA TITAN RTX**). Sur une nouvelle installation autonome sur un PC doté d'une carte
+NVIDIA compatible, le deuxième choix permet de télécharger le support GPU (PyTorch avec CUDA,
+environ 2,7 Go, une seule fois). La droite de la barre d'état indique l'appareil actif. Sur le
+processeur, chaque phrase peut prendre de 15 à 60 secondes ; sur une carte graphique, quelques
+secondes.
 
 Les problèmes (fichier illisible, micro absent, téléchargement échoué) ouvrent une fenêtre qui
 explique ce qui s'est passé et quoi essayer.

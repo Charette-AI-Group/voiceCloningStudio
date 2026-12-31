@@ -57,11 +57,13 @@ class WorkerEngine:
     def start(self) -> None:
         engineCatalog.syncWorkerScripts(self.engineId)
         appConfig.engineLogsDir.mkdir(parents=True, exist_ok=True)
-        environment = modelCacheService.workerEnvironment(dict(
-            os.environ, PYTHONUNBUFFERED="1",
-            # Setup already fetched the model files; offline, a missing file fails
-            # at once instead of hanging on a dropped connection.
-            HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1"))
+        extraEnv = {"PYTHONUNBUFFERED": "1"}
+        if self.engineId != "xttsGpu":
+            # Extra-engine setup already fetched the model files; offline, a missing
+            # file fails at once instead of hanging on a dropped connection.
+            extraEnv["HF_HUB_OFFLINE"] = "1"
+            extraEnv["TRANSFORMERS_OFFLINE"] = "1"
+        environment = modelCacheService.workerEnvironment(dict(os.environ, **extraEnv))
         ffmpeg = audioFileService.findFfmpeg()
         if ffmpeg is not None:  # Some engines decode audio through ffmpeg on the PATH.
             environment["PATH"] = str(Path(ffmpeg).parent) + os.pathsep + environment["PATH"]
@@ -80,7 +82,7 @@ class WorkerEngine:
             raise WorkerError(tr("engineNotInstalled", name=self.displayName()))
         if self.process is None or self.process.poll() is not None:
             self.start()
-        reply = self.request({"command": "load", "device": device.kind})
+        reply = self.request({"command": "load", "device": device.torchDevice})
         self.rate = int(reply.get("sampleRate", self.rate))
         self.loaded = True
 
@@ -133,6 +135,8 @@ class WorkerEngine:
         return tr("engineStopped", name=self.displayName(), log=self.logFile())
 
     def displayName(self) -> str:
+        if self.engineId == "xttsGpu":
+            return engineCatalog.findEngine(engineCatalog.defaultEngineId).displayName
         return engineCatalog.findEngine(self.engineId).displayName
 
     def unload(self) -> None:

@@ -29,6 +29,7 @@ class VoiceTab(QWidget):
     ) -> None:
         super().__init__(parent)
         self.referenceView = ReferenceVoiceView(recorder, playback)
+        self.devicePicker = self.referenceView.devicePicker
         self.profilesView = VoiceProfilesView(
             lambda: self.referenceView.clip, profileService, previewPlayback=previewPlayback
         )
@@ -61,6 +62,7 @@ class VoiceTab(QWidget):
         return [self.referenceView, self.profilesView]
 
     def shutdown(self) -> None:
+        self.devicePicker.shutdown()
         self.profilesView.previewView.stop()
         self.referenceView.shutdown()
         self.profilesView.shutdown()

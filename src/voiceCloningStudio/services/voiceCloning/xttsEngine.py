@@ -88,12 +88,12 @@ class XttsEngine:
         xtts.load_audio = loadReferenceAudio
 
         api = TTS(self.modelName, progress_bar=False)
-        api.to(device.kind)
+        api.to(device.torchDevice)
         self.model = api.synthesizer.tts_model
-        self.deviceKind = device.kind
+        self.deviceKind = device.torchDevice
         self.voiceKey = None
         self.voiceLatents = None
-        logger.info("Loaded %s on %s", self.modelName, device.kind)
+        logger.info("Loaded %s on %s", self.modelName, device.torchDevice)
 
     def unload(self) -> None:
         """Free the graphics card for another model; the next load reads it from disk."""

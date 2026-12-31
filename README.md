@@ -73,7 +73,9 @@ cd W:\projects\26VCS
 voice-cloning-studio          # or: python -m voiceCloningStudio.main
 ```
 
-The status bar shows which device is used, for example **Device: GPU - NVIDIA TITAN RTX**.
+The **Device** list at the top right of the Voice tab chooses between **CPU** and any usable
+NVIDIA graphics card (or offers to download CUDA GPU support on a standalone CPU-only build).
+The status bar shows the active device, for example **Device: GPU 0 - NVIDIA TITAN RTX**.
 
 When the app starts, a splash screen with the icon shows while the main window loads. This
 helps when a fresh start is slow. To start without it, set the environment variable

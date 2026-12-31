@@ -58,7 +58,9 @@ class ZonosEngine(EngineBase):
 
         import torch
 
-        if self.device != "cuda" or torch.cuda.get_device_capability()[0] >= 8:
+        if not self.device.startswith("cuda") or torch.cuda.get_device_capability(
+            torch.device(self.device)
+        )[0] >= 8:
             self.dtype = torch.bfloat16
             return
         self.dtype = torch.float32
